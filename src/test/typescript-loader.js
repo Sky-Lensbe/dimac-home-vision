@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { transform } from "@swc/core";
 
 export async function resolve(specifier, context, nextResolve) {
-  if (specifier === "npm:zod@3") return nextResolve("zod", context);
   if (specifier.startsWith(".")) {
     const url = new URL(specifier, context.parentURL);
     for (const suffix of ["", ".ts"]) {

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Body } from "../../supabase/functions/contact-submit/validation.ts";
+import { validateContact } from "../../supabase/functions/contact-submit/validation.ts";
+import { validateQuickscan } from "../../supabase/functions/quickscan-submit/validation.ts";
 import { DRONE_PRICE, getPackage, parseScanParams, scanTotal } from "../data/woningscan.ts";
 import { isComplete, privateSignals, QUESTION_MAP, questionOptions } from "../../supabase/functions/_shared/quickscan/engine.ts";
 import { assertAllowedRecipient, reportMailEnvelope, TEST_ALLOWLIST } from "../../supabase/functions/_shared/quickscan/mail-policy.ts";
@@ -12,10 +13,55 @@ test("contactformulier weigert ontvanger, prijs en ingevulde honeypot", () => {
     type: "contact", name: "Test", email: "test@example.com",
     message: "Vraag", website: "", startedAt: 1795510000000,
   };
-  assert.equal(Body.safeParse(contact).success, true);
-  assert.equal(Body.safeParse({ ...contact, to: "other@example.com" }).success, false);
-  assert.equal(Body.safeParse({ ...contact, price: 1 }).success, false);
-  assert.equal(Body.safeParse({ ...contact, website: "bot" }).success, false);
+  assert.equal(validateContact(contact).success, true);
+  assert.equal(validateContact({ ...contact, to: "other@example.com" }).success, false);
+  assert.equal(validateContact({ ...contact, price: 1 }).success, false);
+  assert.equal(validateContact({ ...contact, website: "bot" }).success, false);
+});
+
+test("contactaanvragen normaliseren tekst en vereisen velden per type", () => {
+  const contact = {
+    id: "e47b6ce2-7050-4651-bb5b-65319ffb1c30", type: "contact",
+    name: " Test ", email: " test@example.com ", message: " Vraag ", website: "", startedAt: 1,
+  };
+  const result = validateContact(contact);
+  assert.equal(result.success, true);
+  assert.equal(result.data.name, "Test");
+  assert.equal(result.data.email, "test@example.com");
+  assert.equal(result.data.message, "Vraag");
+  for (const change of [
+    { name: " " }, { email: "ongeldig" }, { id: "not-a-uuid" }, { startedAt: 0 },
+    { message: " " }, { message: "x".repeat(4001) },
+    { type: "woningscan", packageId: "quickscan", address: "Diest" },
+    { type: "woningscan", packageId: "woningscan" },
+    { type: "renovation", renovationType: "Andere", location: " " },
+    { reportRef: "test@example.com" }, { drone: "true" },
+  ]) assert.equal(validateContact({ ...contact, ...change }).success, false);
+  assert.equal(validateContact({ ...contact, type: "woningscan", packageId: "woningscan", address: "Diest" }).success, true);
+  assert.equal(validateContact({ ...contact, type: "renovation", renovationType: "Andere", location: "Diest" }).success, true);
+  assert.equal(validateContact(null).success, false);
+});
+
+test("Quickscan valideert persoonsgegevens, antwoorden en honeypot op de server", () => {
+  const request = {
+    firstName: " Test ", lastName: " Voorbeeld ", email: " test@example.com ",
+    municipality: " Diest ", phone: " +32 12/34 ", marketingConsent: false,
+    answers: { Q02: "open", H01: ["gas", "elektrisch"] }, website: "", startedAt: 1,
+    ignored: "unknown",
+  };
+  const result = validateQuickscan(request);
+  assert.equal(result.success, true);
+  assert.equal(result.data.firstName, "Test");
+  assert.equal(result.data.phone, "+32 12/34");
+  assert.equal("ignored" in result.data, false);
+  for (const change of [
+    { firstName: " " }, { email: "ongeldig" }, { municipality: "x" }, { phone: "abc" },
+    { marketingConsent: "false" }, { startedAt: 1.5 }, { website: "bot" },
+    { answers: null }, { answers: { Q02: 42 } }, { answers: { Q02: "x".repeat(41) } },
+    { answers: { H01: Array(13).fill("gas") } }, { answers: { H01: ["gas", null] } },
+  ]) assert.equal(validateQuickscan({ ...request, ...change }).success, false);
+  assert.equal(validateQuickscan(null).success, false);
+  assert.deepEqual(validateQuickscan({ ...request, email: "ongeldig" }).fields, { email: ["Ongeldige waarde."] });
 });
 
 test("Woningscan-totaal gebruikt de catalogus en weigert online pakketten", () => {
