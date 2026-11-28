@@ -2,61 +2,12 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href="/assets/fonts/PlayfairDisplay-Regular-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#f7f5f1" />
-    <meta name="author" content="Dimac" />
-    <meta name="description" content="Vastgoedontwikkeling, totaalrenovaties en Woningscans vanuit praktische bouwexpertise." />
-    <meta name="robots" content="noindex, nofollow" />
-    <script>globalThis.__DIMAC_CONFIG__={siteUrl:__DIMAC_SITE_URL__,allowIndexing:__DIMAC_ALLOW_INDEXING__};</script>
-    <script>
-      const requestedPath = new URL(location.href).searchParams.get("dimac-route");
-      if (requestedPath?.startsWith("/") && !requestedPath.startsWith("//")) {
-        history.replaceState(null, "", requestedPath);
-      }
-      const routes = __DIMAC_ROUTE_MANIFEST__;
-      const path = location.pathname.replace(/\/+$/, "") || "/";
-      const route = path === "/admin/quickscan" ? "admin" : path === "/woningscan/quickscan" ? "quickscan" : "pages";
-      for (const href of routes[path === "/" ? "home" : route]) {
-        const modulePreload = document.createElement("link");
-        modulePreload.rel = "modulepreload";
-        modulePreload.href = href;
-        document.head.append(modulePreload);
-      }
-      for (const name of path === "/" ? [route] : ["forms", route]) {
-        const cssPreload = document.createElement("link");
-        cssPreload.rel = "preload";
-        cssPreload.as = "fetch";
-        cssPreload.crossOrigin = "anonymous";
-        cssPreload.href = `/lite/${name}.css`;
-        document.head.append(cssPreload);
-      }
-      if (location.pathname === "/") {
-        const preload = document.createElement("link");
-        preload.rel = "preload";
-        preload.as = "image";
-        preload.type = "image/avif";
-        preload.fetchPriority = "high";
-        preload.href = "/assets/hero-living-web.avif";
-        document.head.append(preload);
-      }
-    </script>
-    <link rel="icon" href="/assets/favicon-small.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
-    <link rel="canonical" href="https://www.dimac.be/" />
-    <meta property="og:title" content="Dimac — Vastgoed met potentieel. Ontwikkeld met inzicht." />
-    <meta property="og:description" content="Vastgoedontwikkeling, totaalrenovaties en Woningscans vanuit praktische bouwexpertise." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.dimac.be/" />
-    <meta property="og:image" content="https://www.dimac.be/og-dimac.jpg" />
-    <meta property="og:locale" content="nl_BE" />
-    <meta property="og:site_name" content="Dimac" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <style id="dimac-shared-styles">__DIMAC_SHARED_CSS__</style>
-    <title>DIMAC | Vastgoedontwikkeling, renovatie & Woningscan</title>
+    <title>DIMAC | Woningscan Diest, renovatie &amp; vastgoedontwikkeling</title>
+    <meta name="description" content="Een woning kopen of renoveren? Ontdek de DIMAC Woningscan, totaalrenovaties en vastgoedontwikkeling in regio Diest." />
+    __DIMAC_HEAD__
   </head>
   <body>
     <dimac-app></dimac-app>
-    <script type="module" src="/lite/main.js"></script>
+    <script type="module" src="/lite/home.js"></script>
   </body>
 </html>

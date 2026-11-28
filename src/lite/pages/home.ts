@@ -1,22 +1,24 @@
-import { DRONE_OPTION, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getProduct } from "../data/woningscan";
-import { developments } from "../data/developments";
-import { track } from "../lib/analytics";
-import { button, html, repeat } from "./shared";
-import { projectCards } from "./project-cards";
+import { DRONE_OPTION, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getProduct } from "../../data/woningscan";
+import { developments } from "../../data/developments";
+import { track } from "../../lib/analytics";
+import { PublicElement, customElement, html, repeat } from "../shared";
+import { projectCards } from "../project-cards";
 
 const heroImage = "/assets/hero-living-web.webp";
 const renovationImage = "/assets/total-realisation.jpg";
 
-export function homePage() {
-  return html`
+@customElement("dimac-page-home")
+class DimacPageHome extends PublicElement {
+  render() {
+    return html`
     <section class="home-hero" aria-labelledby="hero-title">
-      <picture><source srcset="/assets/hero-living-web.avif" type="image/avif" /><img class="home-hero__image" src=${heroImage} alt="" fetchpriority="high" /></picture>
+      <picture><source srcset="/assets/hero-living.jpg" media="(min-width: 1024px)" /><source srcset="/assets/hero-living-web.avif" type="image/avif" /><img class="home-hero__image" src=${heroImage} alt="" fetchpriority="high" /></picture>
       <div class="home-hero__shade"></div>
       <div class="site-wide home-hero__content">
         <span class="eyebrow">Vastgoedontwikkeling & bouwexpertise</span>
         <h1 id="hero-title">Vastgoed met potentieel. Ontwikkeld met inzicht.</h1>
         <p>Een woning kopen of renoveren? Maak onderbouwde keuzes dankzij onze praktijkervaring in vastgoedontwikkeling. Met de Woningscan ontdekt u de zichtbare aandachtspunten, renovatieprioriteiten en de stappen die mogelijk volgen.</p>
-        <div class="button-row">${button("/woningscan", "Ontdek de Woningscan")}${button("/over", "Ontdek DIMAC", true)}</div>
+        <div class="button-row"><a class="button" href="/woningscan" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Hero Ontdek de Woningscan" })}>Ontdek de Woningscan <span aria-hidden="true">→</span></a><a class="button button--outline" href="/over" @click=${() => track("cta_click", { page_type: "home", cta_label: "Hero Ontdek DIMAC" })}>Ontdek DIMAC</a></div>
         <small>Gratis online Quickscan · Woningscan ter plaatse ${formatEuro(getProduct("woningscan")!.price)} ${VAT_LABEL}</small>
         <a class="home-hero__link" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Hero totaalrenovaties" })}>Een volledige renovatie plannen? Ontdek onze totaalrenovaties ↗</a>
       </div>
@@ -89,8 +91,9 @@ export function homePage() {
       <a class="home-projects-link" href="/projecten" @click=${() => track("cta_click", { page_type: "home", cta_label: developments.length ? "Bekijk onze projecten" : "Ontdek onze ontwikkelingsaanpak" })}>${developments.length ? "Bekijk onze projecten" : "Ontdek onze ontwikkelingsaanpak"} →</a>
     </div></section>
 
-    <section class="home-renovation"><div class="home-packages__container home-renovation__grid"><div class="home-renovation__image"><img src=${renovationImage} alt="Lichte, gerenoveerde woonruimte" loading="lazy" /></div><div class="home-packages__heading"><span class="eyebrow">Totaalrenovaties</span><h2>Totaalrenovaties met een doordachte aanpak.</h2><p>Een woning volledig vernieuwen vraagt meer dan vakmanschap. Het vraagt overzicht, technische kennis en een goede afstemming tussen de verschillende werken.</p><p>DIMAC combineert zijn ervaring in vastgoedontwikkeling met een gestructureerde aanpak van volledige renovatieprojecten.</p><div class="home-renovation__action">${button("/totaalrenovaties", "Bespreek uw renovatieplannen", true)}</div></div></div></section>
-    <section class="home-closing"><div class="home-packages__container"><h2>De juiste beslissing begint met inzicht.</h2><p>Of u nu een woning overweegt te kopen, een renovatie wilt voorbereiden of een volledige transformatie plant: DIMAC helpt u de mogelijkheden helder te krijgen.</p><div class="button-row">${button("/woningscan", "Ontdek de Woningscan")}${button("/totaalrenovaties", "Bespreek uw renovatieplannen", true)}</div></div></section>
-  `;
+    <section class="home-renovation"><div class="home-packages__container home-renovation__grid"><div class="home-renovation__image"><img src=${renovationImage} alt="Lichte, gerenoveerde woonruimte" loading="lazy" /></div><div class="home-packages__heading"><span class="eyebrow">Totaalrenovaties</span><h2>Totaalrenovaties met een doordachte aanpak.</h2><p>Een woning volledig vernieuwen vraagt meer dan vakmanschap. Het vraagt overzicht, technische kennis en een goede afstemming tussen de verschillende werken.</p><p>DIMAC combineert zijn ervaring in vastgoedontwikkeling met een gestructureerde aanpak van volledige renovatieprojecten.</p><div class="home-renovation__action"><a class="button button--outline" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Bespreek uw renovatieplannen" })}>Bespreek uw renovatieplannen <span aria-hidden="true">→</span></a></div></div></div></section>
+    <section class="home-closing"><div class="home-packages__container"><h2>De juiste beslissing begint met inzicht.</h2><p>Of u nu een woning overweegt te kopen, een renovatie wilt voorbereiden of een volledige transformatie plant: DIMAC helpt u de mogelijkheden helder te krijgen.</p><div class="button-row"><a class="button" href="/woningscan" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Slot Ontdek de Woningscan" })}>Ontdek de Woningscan <span aria-hidden="true">→</span></a><a class="button button--outline" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Slot renovatie" })}>Bespreek uw renovatieplannen <span aria-hidden="true">→</span></a></div></div></section>
+    `;
+  }
 }
 

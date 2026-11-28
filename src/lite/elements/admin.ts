@@ -1,9 +1,9 @@
-import { supabase } from "../integrations/supabase/client";
-import type { Database, Json } from "../integrations/supabase/types";
-import { DOMAINS, QUESTION_MAP, SKIP, activeAnswers, questionOptions, questionText, type Answers } from "../lib/quickscan";
-import { downloadBlob } from "../lib/downloadBlob";
-import { reportVersionLabel, storedReport, type StoredReport } from "../lib/quickscanSnapshot";
-import { AdminElement, defineElement, html, repeat } from "./shared";
+import { supabase } from "../../integrations/supabase/client";
+import type { Database, Json } from "../../integrations/supabase/types";
+import { DOMAINS, QUESTION_MAP, SKIP, activeAnswers, questionOptions, questionText, type Answers } from "../../lib/quickscan";
+import { downloadBlob } from "../../lib/downloadBlob";
+import { reportVersionLabel, storedReport, type StoredReport } from "../../lib/quickscanSnapshot";
+import { AdminElement, customElement, html, repeat } from "../shared";
 
 type AdminLead = Database["public"]["Tables"]["quickscan_leads"]["Row"] & {
   quickscan_reports: Database["public"]["Tables"]["quickscan_reports"]["Row"][];
@@ -49,6 +49,7 @@ function firstAttentionTitle(attentionPoints: Json): string | undefined {
   return typeof first.title === "string" ? first.title : undefined;
 }
 
+@customElement("dimac-admin")
 class DimacAdmin extends AdminElement {
   session: import("@supabase/supabase-js").Session | null = null;
   isAdmin: boolean | null = null;
@@ -275,7 +276,7 @@ class DimacAdmin extends AdminElement {
 
   async downloadLeadPdf(snapshot: Readonly<StoredReport>) {
     try {
-      const { buildReportPdf } = await import("../lib/quickscanPdf");
+      const { buildReportPdf } = await import("../../lib/quickscanPdf");
       const blob = await buildReportPdf(snapshot, snapshot.meta);
       downloadBlob(blob, `DIMAC-Quickscan-${snapshot.meta.reportNumber}.pdf`);
     } catch {
@@ -329,7 +330,7 @@ class DimacAdmin extends AdminElement {
             ].map(([label, count]) => html`<article><span>${label}</span><strong>${count}</strong></article>`)}
           </div>
           <div class="admin-controls">
-            <input aria-label="Zoeken op naam, gemeente of e-mail" placeholder="Zoeken op naam, gemeente, e-mail" .value=${this.search} @change=${(event: Event) => { this.search = (event.currentTarget as HTMLInputElement).value; this.requestRender(); }} />
+            <input aria-label="Zoeken op naam, gemeente of e-mail" placeholder="Zoeken op naam, gemeente, e-mail" .value=${this.search} @input=${(event: Event) => { this.search = (event.currentTarget as HTMLInputElement).value; this.requestRender(); }} />
             <select aria-label="Filter op status" .value=${this.statusFilter} @change=${(event: Event) => { this.statusFilter = (event.currentTarget as HTMLSelectElement).value; this.requestRender(); }}><option value="">Alle statussen</option>${ADMIN_STATUSES.map(([status, label]) => html`<option value=${status}>${label}</option>`)}</select>
             <button class="button button--outline" @click=${() => this.exportCsv()}>Exporteren (CSV)</button>
           </div>
@@ -368,12 +369,13 @@ class DimacAdmin extends AdminElement {
         answers[response.question_id] = response.answer_value;
       }
     }
-    return html`<div class="admin-detail">
-      <button class="button button--outline" @click=${() => { this.openLead = null; this.requestRender(); }}>Sluiten</button>
-      <h2>${lead.first_name} ${lead.last_name}</h2><p><a href="mailto:${lead.email}">${lead.email}</a>${lead.phone ? ` · ${lead.phone}` : ""} · ${lead.municipality}</p>
+    return html`<div class="admin-detail-backdrop" @click=${(event: Event) => { if (event.target === event.currentTarget) { this.openLead = null; this.requestRender(); } }}>
+    <div class="admin-detail" role="dialog" aria-labelledby="admin-detail-title" @keydown=${(event: KeyboardEvent) => { if (event.key === "Escape") { this.openLead = null; this.requestRender(); } }}>
+      <div class="admin-detail__heading"><h2 id="admin-detail-title">${lead.first_name} ${lead.last_name}</h2><button class="button button--outline" @click=${() => { this.openLead = null; this.requestRender(); }}>Sluiten</button></div>
+      <p><a href="mailto:${lead.email}">${lead.email}</a>${lead.phone ? ` · ${lead.phone}` : ""} · ${lead.municipality}</p>
       <p>Marketingtoestemming: ${lead.marketing_consent ? `ja (${lead.consent_timestamp ? new Date(lead.consent_timestamp).toLocaleString("nl-BE") : "tijdstip onbekend"})` : "nee"}</p>
       <p>${lead.situation ?? "Situatie onbekend"} · ${lead.property_type ?? "Woningtype onbekend"} · ${lead.construction_period ?? "Bouwperiode onbekend"} · ${lead.decision_timing ?? "Timing onbekend"}</p>
-      <div class="admin-controls"><select aria-label="Status voor ${lead.first_name} ${lead.last_name}" .value=${lead.status} @change=${(event: Event) => this.updateStatus(event, lead.id)}>${["nieuw", "te_beoordelen", "contact_toegelaten", "in_opvolging", "afspraak", "afgehandeld", "niet_opvolgen"].map((status) => html`<option value=${status} ?disabled=${status === "contact_toegelaten" && !lead.marketing_consent}>${status}</option>`)}</select>
+      <div class="admin-controls"><select aria-label="Status voor ${lead.first_name} ${lead.last_name}" .value=${lead.status} @change=${(event: Event) => this.updateStatus(event, lead.id)}>${ADMIN_STATUSES.map(([status, label]) => html`<option value=${status} ?disabled=${status === "contact_toegelaten" && !lead.marketing_consent}>${label}</option>`)}</select>
         ${snapshot ? html`<button class="button button--outline" @click=${() => this.downloadLeadPdf(snapshot)}>PDF downloaden</button>` : ""}
         <button class="button button--outline button--danger" @click=${() => this.deleteLead(lead.id)}>Lead verwijderen</button>
       </div>
@@ -393,7 +395,7 @@ class DimacAdmin extends AdminElement {
         const value = response.answer_value;
         const options = question ? questionOptions(question, answers) : [];
         const values = Array.isArray(value) ? value : [value];
-        const frozenAnswer = snapshot?.answerLabels[response.question_id];
+        const frozenAnswer = snapshot?.answerLabels?.[response.question_id];
         const answerLabel = frozenAnswer?.a ?? values.map((entry) => entry === SKIP ? "Overgeslagen" : options.find((option) => option.id === entry)?.label ?? String(entry)).join(", ");
         const questionLabel = frozenAnswer?.q ?? `${question ? questionText(question, answers) : response.question_id} (labels volgens huidige versie)`;
         return html`<div><dt>${questionLabel}</dt><dd>${answerLabel}</dd></div>`;
@@ -401,9 +403,8 @@ class DimacAdmin extends AdminElement {
       <label class="field"><span>Interne notities</span><textarea .value=${this.notes} @input=${(event: Event) => { this.notes = (event.currentTarget as HTMLTextAreaElement).value; }}></textarea></label>
       <button class="button button--outline" @click=${() => this.saveNotes(lead.id)}>Notitie opslaan</button>
       <h3>Historiek</h3><ul>${this.events.map((event) => html`<li>${new Date(event.created_at).toLocaleString("nl-BE")} — ${event.event_type}${event.detail ? `: ${event.detail}` : ""}</li>`)}</ul>
-    </div>`;
+    </div></div>`;
   }
 }
 
 
-defineElement("dimac-admin", DimacAdmin);
