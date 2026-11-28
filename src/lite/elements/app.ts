@@ -1,5 +1,4 @@
-import { keyed } from "lit-html/directives/keyed.js";
-import { DimacElement, customElement, html } from "../shared";
+import { DimacElement, customElement, html, repeat } from "../shared";
 import { findFragment, fragmentId, startNavigation } from "../navigation";
 
 let page: unknown;
@@ -49,7 +48,7 @@ function registerApp() {
       return html`
       <div class="site-shell">
         <dimac-header></dimac-header>
-        <main tabindex="-1">${keyed(pageKey, page)}</main>
+        <main tabindex="-1">${repeat([pageKey], (key) => key, () => html`${page}`)}</main>
         <dimac-footer></dimac-footer>
       </div>
     `;

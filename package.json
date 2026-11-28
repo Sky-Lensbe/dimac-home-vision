@@ -7,15 +7,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node scripts/serve-lite.mjs",
-    "build": "rollup -c && node scripts/copy-lite-site.mjs",
-    "build:dev": "rollup -c --environment BUILD:development && node scripts/copy-lite-site.mjs",
+    "dev": "node scripts/serve-lite.js",
+    "build": "rollup -c && node scripts/copy-lite-site.js",
+    "build:dev": "rollup -c --environment BUILD:development && node scripts/copy-lite-site.js",
     "lint": "eslint .",
-    "preview": "node scripts/serve-lite.mjs 4173",
-    "test": "node --import ./src/test/register.mjs --test src/test/*.test.mjs",
-    "test:watch": "node --import ./src/test/register.mjs --test --watch src/test/*.test.mjs",
+    "preview": "node scripts/serve-lite.js 4173",
+    "test": "node --import ./src/test/register.js --test src/test/*.test.js",
+    "test:watch": "node --import ./src/test/register.js --test --watch src/test/*.test.js",
     "predev": "npm run build",
-    "prebuild": "node scripts/generate-sitemap.mjs"
+    "prebuild": "node scripts/generate-sitemap.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -32,7 +32,6 @@
     "eslint": "^9.32.0",
     "rollup": "^4.68.8",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.38.0",
-    "zod": "^3.25.76"
+    "typescript-eslint": "^8.38.0"
   }
 }

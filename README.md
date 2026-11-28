@@ -34,5 +34,5 @@ Componenten gebruiken Lite-decorators; Rollup compileert de moderne
 decoratorsyntax. De shell wordt pas geregistreerd nadat de stijlen zijn geladen.
 
 Voeg nieuwe pagina's toe aan `rollup.config.js` en
-`scripts/copy-lite-site.mjs`. Projectdetailpagina's worden gegenereerd uit
+`scripts/copy-lite-site.js`. Projectdetailpagina's worden gegenereerd uit
 `src/data/developments.ts`.

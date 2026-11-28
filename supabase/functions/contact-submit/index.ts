@@ -1,6 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { Body } from "./validation.ts";
+import { validateContact } from "./validation.ts";
 import { PHYSICAL_PRODUCTS, DRONE_PRICE } from "../_shared/quickscan/catalog.ts";
 import { MAIL_SENDER, OWNER_EMAIL, INTERNAL_NOTIFICATION_RECIPIENTS, sendMail } from "../_shared/mail.ts";
 
@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Methode niet toegestaan" }, 405);
   try {
     if (Number(req.headers.get("content-length") || 0) > 16000) return json({ error: "Aanvraag te groot" }, 413);
-    const parsed = Body.safeParse(await req.json());
+    const parsed = validateContact(await req.json());
     if (!parsed.success) return json({ error: "Controleer uw gegevens." }, 400);
     const d = parsed.data;
     if (Date.now() - d.startedAt < 3000 || d.startedAt > Date.now()) return json({ error: "Probeer over enkele seconden opnieuw." }, 400);
