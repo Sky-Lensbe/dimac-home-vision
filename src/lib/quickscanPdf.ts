@@ -124,13 +124,7 @@ export function buildLegacyPdf(r: QuickscanReport, meta: ReportMeta): Blob {
   return doc.output("blob");
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
-}
+export { downloadBlob } from "./downloadBlob";
 
 /** 2.3-snapshots krijgen de nieuwe opmaak; oudere snapshots exact hun oorspronkelijke opmaak. */
 export async function buildReportPdf(r: QuickscanReport, meta: ReportMeta): Promise<Blob> {

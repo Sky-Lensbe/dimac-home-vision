@@ -4,13 +4,6 @@ import { withReportRef, type QuickscanReport23, type DomainStatus, type IconId, 
 import { ICONS, ILLUSTRATIONS, type Shape } from "@/lib/reportArt";
 import { formatEuro, VAT_LABEL } from "@/data/woningscan";
 import { absoluteUrl } from "@/lib/site";
-import logoAsset from "@/assets/dimac-logo.jpg?url";
-import playfairRegular from "@/assets/fonts/PlayfairDisplay-Regular.ttf?url";
-import playfairSemi from "@/assets/fonts/PlayfairDisplay-SemiBold.ttf?url";
-import interRegular from "@/assets/fonts/Inter-Regular.ttf?url";
-import interSemi from "@/assets/fonts/Inter-SemiBold.ttf?url";
-import artBuilding from "@/assets/dimac-gebouw.png?url";
-import artHouse from "@/assets/dimac-woning.png?url";
 import type { ReportMeta } from "@/lib/quickscanPdf";
 
 import { renderSnapshotPdf, reportPdfModel as snapshotModel, type PdfDependencies } from "../../supabase/functions/_shared/quickscan/pdf/render233";
@@ -18,6 +11,14 @@ import { renderSnapshotPdf as render234, type PdfDependencies as PdfDependencies
 import { renderSnapshotPdf as historicalPdf } from "../../supabase/functions/_shared/quickscan/pdf/historical-frozen";
 export type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 import type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
+
+const logoAsset = "/assets/dimac-logo.jpg";
+const playfairRegular = "/assets/fonts/PlayfairDisplay-Regular.ttf";
+const playfairSemi = "/assets/fonts/PlayfairDisplay-SemiBold.ttf";
+const interRegular = "/assets/fonts/Inter-Regular.ttf";
+const interSemi = "/assets/fonts/Inter-SemiBold.ttf";
+const artBuilding = "/assets/dimac-gebouw.png";
+const artHouse = "/assets/dimac-woning.png";
 export const PDF_ASSETS = {
   logo: [logoAsset, "/logo-dimac.png"],
   fonts: { serif: [playfairRegular, playfairSemi], sans: [interRegular, interSemi] },

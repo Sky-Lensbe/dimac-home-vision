@@ -1,7 +1,9 @@
 import { migrateAnswers, type Answers } from "@/lib/quickscan";
+import { SESSION_KEY } from "./quickscanSessionKey";
+
+export { SESSION_KEY } from "./quickscanSessionKey";
 
 export type Stage = "intro" | "questions" | "preview" | "form" | "report";
-export const SESSION_KEY = "dimac-quickscan-v2.3.4";
 export const SESSION_KEY_233 = "dimac-quickscan-v2.3.3";
 export const SESSION_KEY_232 = "dimac-quickscan-v2.3.2";
 export const SESSION_KEY_221 = "dimac-quickscan-v2.2.1";

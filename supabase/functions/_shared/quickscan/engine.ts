@@ -8,9 +8,9 @@
  * en veiligheid los van de technische barometer. Geen nieuwe scorewaarden of gewichten.
  */
 
-// 2.3.4: nieuwe beglazingsscore (recent dubbel glas) en meerkeuzeverwarming; bestaande scores ongewijzigd.
+// 2.3.5: onafhankelijke gas/CO-veiligheidsvraag en expliciete onbekend-opties; scores ongewijzigd.
 export const RULE_VERSION = "qs-rules-2.3.4";
-export const QUESTION_VERSION = "qs-questions-2.3.4";
+export const QUESTION_VERSION = "qs-questions-2.3.5";
 export const REPORT_VERSION = "qs-report-2.2.2";
 
 export type Domain = "B" | "V" | "E" | "T" | "S";
@@ -208,9 +208,9 @@ export const QUESTIONS: Question[] = [
     showIf: (a) => buyer(a) || has(a, "Q05", "mondeling", "geen", "onbekend"),
     options: [o("epc", "EPC"), o("keuring", "Elektrische keuring"), o("plannen", "Bouwplannen"), o("asbest", "Asbestattest"), o("onderhoud", "Onderhoudsverslagen"), o("andere", "Andere"), x("geen", "Geen documenten"), x("onbekend", "Weet ik niet")],
   },
-  { id: "Q07", step: 1, text: "Is een eerder hersteld probleem opnieuw opgedoken?", showIf: (a) => house(a) && has(a, "Q04", ...RENOVATED), options: [o("nee", "Nee"), o("vocht", "Ja, vocht", "V", 7), o("dak", "Ja, dak", "B", 7), o("technieken", "Ja, technieken", "T", 7), o("anders", "Ja, iets anders")] },
+  { id: "Q07", step: 1, text: "Is een eerder hersteld probleem opnieuw opgedoken?", showIf: (a) => house(a) && has(a, "Q04", ...RENOVATED), options: [o("nee", "Nee"), o("vocht", "Ja, vocht", "V", 7), o("dak", "Ja, dak", "B", 7), o("technieken", "Ja, technieken", "T", 7), o("anders", "Ja, iets anders"), unkCtx] },
   // Appartement: privatief en gemeenschappelijk gescheiden; een gemeenschappelijk probleem scoort niet privatief (dezelfde scores als Q07).
-  { id: "Q07A", step: 1, text: "Is een eerder hersteld probleem opnieuw opgedoken?", showIf: (a) => isApartment(a) && has(a, "Q04A", ...RENOVATED), options: [o("nee", "Nee"), o("vocht", "Ja, vocht binnen het appartement", "V", 7), o("technieken", "Ja, technieken binnen het appartement", "T", 7), o("gemeenschappelijk", "Ja, aan gemeenschappelijke delen, zoals dak of gevel"), o("anders", "Ja, iets anders")] },
+  { id: "Q07A", step: 1, text: "Is een eerder hersteld probleem opnieuw opgedoken?", showIf: (a) => isApartment(a) && has(a, "Q04A", ...RENOVATED), options: [o("nee", "Nee"), o("vocht", "Ja, vocht binnen het appartement", "V", 7), o("technieken", "Ja, technieken binnen het appartement", "T", 7), o("gemeenschappelijk", "Ja, aan gemeenschappelijke delen, zoals dak of gevel"), o("anders", "Ja, iets anders"), unkCtx] },
   { id: "Q12", step: 1, text: "Heeft de eerdere vochtbehandeling geholpen?", showIf: (a) => hasR(a, "Q07", "vocht"), options: [o("ja", "Ja", "V", 0), o("gedeeltelijk", "Gedeeltelijk", "V", 5), o("nee", "Nee", "V", 8), unk("V")] },
   { id: "K01", step: 1, showIf: house, text: "Heeft de woning een kelder of kruipruimte?", options: [o("kelder", "Kelder"), o("kruip", "Kruipruimte of kruipkelder"), o("beide", "Beide"), o("geen", "Geen"), unkCtx] },
   { id: "B01", step: 1, optional: true, showIf: (a) => buyer(a) && has(a, "Q02", "open", "halfopen", "ander"), text: "Zijn er bijgebouwen aanwezig?", help: "Bijvoorbeeld een garage, tuinhuis of berging. Enkel voor het woningprofiel.", options: [o("ja", "Ja"), o("nee", "Nee"), unkCtx] },
@@ -248,8 +248,8 @@ export const QUESTIONS: Question[] = [
   { id: "VL02", step: 2, optional: true, showIf: (a) => house(a) && (a.VL01 !== undefined) && !has(a, "VL01", "recent"), text: "Is de vloer op het gelijkvloers geïsoleerd?", options: [o("ja", "Ja", "E", 0), o("gedeeltelijk", "Gedeeltelijk", "E", 2), o("nee", "Nee", "E", 4), unk("E"), o("nvt", "Niet van toepassing")] },
   { id: "Q24", step: 2, main: true, safety: true, text: "Zijn er vocht-, schimmel- of waterproblemen?", options: [o("geen", "Geen gekende problemen", "V", 0), o("terugkerend", "Terugkerende condens of schimmel", "V", 5), o("vochtplekken", "Vochtplekken", "V", 8), unk("V")] },
   // Vochtgroep in prioriteitsvolgorde: waar, hoe vaak, aard, wanneer, insijpeling
-  { id: "Q25A", step: 2, group: "vocht", multi: true, text: "Waar merkt u dit probleem?", help: "Meerdere antwoorden mogelijk.", showIf: (a) => isApartment(a) && moistureReported(a), options: [o("plafond", "Plafond, onder dak of bovenliggende ruimte"), o("buitenmuur", "Buitenmuur van het appartement"), o("ramen", "Rond ramen"), o("badkamer", "Badkamer"), o("meerdere", "Meerdere ruimtes in het appartement"), o("gemkelder", "Gemeenschappelijke kelder of berging"), o("onbekend", "Weet ik niet of niet duidelijk", undefined, undefined, true)] },
-  { id: "Q25", step: 2, group: "vocht", multi: true, text: "Waar merkt u dit probleem?", help: "Meerdere antwoorden mogelijk.", showIf: (a) => house(a) && moistureReported(a), options: [o("zolder", "Dak of zolder"), o("buitenmuur", "Buitenmuur"), o("ramen", "Rond ramen"), o("badkamer", "Badkamer"), o("kelder", "Kelder"), o("meerdere", "Meerdere ruimtes")] },
+  { id: "Q25A", step: 2, group: "vocht", multi: true, text: "Waar merkt u dit probleem?", help: "Meerdere antwoorden mogelijk.", showIf: (a) => isApartment(a) && moistureReported(a), options: [o("plafond", "Plafond, onder dak of bovenliggende ruimte"), o("buitenmuur", "Buitenmuur van het appartement"), o("ramen", "Rond ramen"), o("badkamer", "Badkamer"), o("meerdere", "Meerdere ruimtes in het appartement"), o("gemkelder", "Gemeenschappelijke kelder of berging"), o("anders", "Andere plaats"), o("onbekend", "Weet ik niet of niet duidelijk", undefined, undefined, true)] },
+  { id: "Q25", step: 2, group: "vocht", multi: true, text: "Waar merkt u dit probleem?", help: "Meerdere antwoorden mogelijk.", showIf: (a) => house(a) && moistureReported(a), options: [o("zolder", "Dak of zolder"), o("buitenmuur", "Buitenmuur"), o("ramen", "Rond ramen"), o("badkamer", "Badkamer"), o("kelder", "Kelder"), o("meerdere", "Meerdere ruimtes"), o("anders", "Andere plaats"), o("onbekend", "Weet ik niet of niet duidelijk", undefined, undefined, true)] },
   { id: "Q26", step: 2, group: "vocht", text: "Is het probleem terugkerend?", showIf: moistureReported, options: [o("eenmalig", "Eenmalig", "V", 2), o("afentoe", "Af en toe", "V", 4), o("regelmatig", "Regelmatig", "V", 7), o("voortdurend", "Vrijwel voortdurend", "V", 8), unkCtx] },
   { id: "Q29", step: 2, group: "vocht", text: "Is er zichtbare schimmelvorming, en zo ja, hoe uitgebreid?", help: "Condens is niet automatisch schimmel. Kies de eerste optie wanneer u alleen condens ziet.", showIf: (a) => has(a, "Q24", "terugkerend"), options: [o("geen", "Geen zichtbare schimmel, alleen condens"), o("plaatselijk", "Plaatselijk", "V", 3), o("meerdere", "Meerdere plekken", "V", 6), o("ruimtes", "In verschillende ruimtes", "V", 8), unk("V")] },
   { id: "Q27", step: 2, group: "vocht", optional: true, text: "Wanneer treedt het probleem vooral op?", showIf: moistureReported, options: [o("regen", "Na regen"), o("koude", "In koude periodes"), o("douchen", "Na douchen of koken"), o("geenpatroon", "Geen duidelijk patroon"), unkCtx] },
@@ -293,7 +293,8 @@ export const QUESTIONS: Question[] = [
     textFor: (a) => (has(a, "H01", "collectief") ? "Hoe functioneert de verwarming in uw woning momenteel?" : undefined),
     options: [o("normaal", "Functioneert normaal", "T", 0), o("ouder", "Functioneert, maar is verouderd", "T", 3), o("storingen", "Regelmatige storingen of onvoldoende werking", "T", 7), o("gas", "Mogelijk onveilige situatie, zoals gaslucht of een CO-alarm", "T", 10), unk("T")],
   },
-  { id: "Q43", step: 3, safety: true, text: "Is er momenteel een CO-alarm of vermoeden van een gaslek?", showIf: (a) => has(a, "Q42", "gas"), options: [o("nee", "Nee"), o("ja", "Ja")] },
+  // 2.3.5: controleer gas/CO ook zonder vaste verwarming; Q42 dekt een gemeld gas/CO-signaal al meteen af.
+  { id: "Q43", step: 3, safety: true, text: "Is er momenteel een CO-alarm of vermoeden van een gaslek?", showIf: (a) => !has(a, "Q42", "gas"), options: [o("nee", "Nee"), o("ja", "Ja")] },
   // 2.3.4: onderhoud blijft relevant zodra één van de geselecteerde systemen (ook een nevensysteem) verbranding of een warmtepomp betreft.
   { id: "Q44", step: 3, text: "Wanneer werd de verwarmingsinstallatie voor het laatst onderhouden?", showIf: (a) => has(a, "H01", ...COMBUSTION, "warmtepomp") && !has(a, "Q42", "gas") && !has(a, "H02", "0-5"), options: [o("12m", "In de afgelopen 12 maanden", "T", 0), o("1-3j", "Eén tot drie jaar geleden", "T", 1), o("gt3j", "Meer dan drie jaar geleden", "T", 3), o("onbekend", "Nooit of niet bekend", "T", null), o("nvt", "Niet van toepassing")] },
   {
@@ -753,6 +754,8 @@ const UNKNOWN_DEFS: { id: string; label: string; q: string; ids: string[] }[] = 
   { id: "UNK-DAK", label: "de toestand van het dak", q: "Q14", ids: ["onbekend"] },
   { id: "UNK-RAMEN", label: "de toestand van de ramen", q: "Q20", ids: ["onbekend"] },
   { id: "UNK-VOCHT", label: "mogelijke vochtproblemen", q: "Q24", ids: ["onbekend"] },
+  { id: "UNK-VOCHT-LOCATIE", label: "de locatie van het vochtprobleem", q: "Q25", ids: ["onbekend"] },
+  { id: "UNK-VOCHT-LOCATIE-APT", label: "de locatie van het vochtprobleem", q: "Q25A", ids: ["onbekend"] },
   { id: "UNK-SCHEUR", label: "scheuren of vervormingen", q: "Q30", ids: ["onbekend"] },
   { id: "UNK-EPC", label: "het EPC-label", q: "Q34", ids: ["onbekend"] },
   { id: "UNK-DAKISOL", label: "de dakisolatie", q: "DI01", ids: ["onbekend"] },
@@ -767,6 +770,8 @@ const UNKNOWN_DEFS: { id: string; label: string; q: string; ids: string[] }[] = 
   { id: "UNK-SANITAIR", label: "sanitair en afvoer", q: "Q45", ids: ["onbekend"] },
   { id: "UNK-ASBEST", label: "mogelijke asbesthoudende materialen", q: "AS01", ids: ["onbekend", "geen_attest"] },
   { id: "UNK-BOUWJAAR", label: "het bouwjaar", q: "Q03", ids: ["onbekend"] },
+  { id: "UNK-HERSTELD", label: "of een eerder hersteld probleem is teruggekomen", q: "Q07", ids: ["onbekend"] },
+  { id: "UNK-HERSTELD-APT", label: "of een eerder hersteld probleem is teruggekomen", q: "Q07A", ids: ["onbekend"] },
 ];
 const MAIN_UNKNOWN = ["Q14", "Q20", "Q24", "Q30", "Q34", "Q41", "Q42", "DI01", "MI01", "G01"];
 
