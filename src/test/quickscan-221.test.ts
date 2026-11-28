@@ -236,7 +236,7 @@ describe("2.2.1 betrouwbare opslag", () => {
 describe("2.2.1 rapport, PDF en testmodus", () => {
   it("21. online rapport en PDF gebruiken dezelfde titel en het snapshot als bron", () => {
     const pdf = readFileSync("src/lib/quickscanPdf.ts", "utf8");
-    const view = readFileSync("src/components/quickscan/ReportView.tsx", "utf8");
+    const view = readFileSync("src/lite/quickscan-report.ts", "utf8");
     expect(pdf).toContain("Uw renovatiebarometer");
     expect(pdf).not.toContain("Renovatienoodzakelijkheidsbarometer");
     expect(view).toContain("Uw renovatiebarometer");
