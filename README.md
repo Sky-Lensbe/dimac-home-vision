@@ -119,3 +119,15 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+The Lite app uses Rollup to build independent HTML pages. HTML sources are in
+`src/index.html` and `src/pages-html/`, with page-specific imports in
+`src/lite/entries/`. Direct visits and reloads load their HTML normally; after
+the shell has loaded, internal links fetch the destination HTML and lazily load
+its page module without replacing the shell. Each page is a `LiteElement` with
+its own shadow root and shared styles. Shared code is deduplicated by
+Rollup, and styles load before rendering. Add new pages to `rollup.config.js` and
+`scripts/copy-lite-site.mjs`; project detail pages are generated from
+`src/data/developments.ts`.
+Components use Lite's standard decorators; Rollup compiles the 2023-11 decorator
+syntax. The shell is registered only after its route styles have loaded.

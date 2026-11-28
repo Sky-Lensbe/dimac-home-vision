@@ -1,4 +1,4 @@
-import { LiteElement, html, repeat } from "@vandeurenglenn/lite";
+import { LiteElement, customElement, html, listen, property, repeat } from "@vandeurenglenn/lite";
 
 const sharedText = document.querySelector<HTMLStyleElement>("#dimac-shared-styles")?.textContent;
 if (!sharedText) throw new Error("The inline shared stylesheet is missing.");
@@ -60,11 +60,7 @@ export class AdminElement extends DimacElement {
   static get styles() { return routeStyles("admin"); }
 }
 
-export { html, repeat };
-
-export function defineElement(name: string, element: CustomElementConstructor) {
-  if (!customElements.get(name)) customElements.define(name, element);
-}
+export { customElement, html, listen, property, repeat };
 
 export function section(eyebrow: string, title: string, content: unknown, className = "", id = "") {
   return html`
@@ -81,8 +77,9 @@ export function section(eyebrow: string, title: string, content: unknown, classN
 }
 
 export function hero(eyebrow: string, title: string, intro: string, content: unknown = "") {
-  const projectDetail = location.pathname.startsWith("/projecten/");
-  const currentLabel = projectDetail ? title : location.pathname === "/woningscan" ? "Woningscan" : eyebrow;
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  const projectDetail = path.startsWith("/projecten/");
+  const currentLabel = projectDetail ? title : path === "/woningscan" ? "Woningscan" : eyebrow;
   return html`
     <section class="page-hero">
       <div class="container page-hero__content">

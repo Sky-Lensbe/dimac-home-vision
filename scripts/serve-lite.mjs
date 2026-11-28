@@ -47,29 +47,58 @@ const server = createServer(async (request, response) => {
   }
 
   let file = requestedFile;
+  let status = 200;
   try {
     const info = await stat(file);
     if (info.isDirectory()) file = path.join(file, "index.html");
-  } catch {
+  } catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "ENOTDIR") {
+      console.error("Failed to inspect requested file.", error);
+      response.writeHead(500);
+      response.end("Internal Server Error");
+      return;
+    }
     if (path.extname(pathname)) {
       response.writeHead(404);
       response.end("Not Found");
       return;
     }
-    file = path.join(root, "index.html");
+    file = path.join(root, "404.html");
+    status = 404;
   }
 
   try {
     const content = await readFile(file);
-    response.writeHead(200, {
+    response.writeHead(status, {
       "Cache-Control": "no-store",
       "Content-Type": mime.get(path.extname(file)) ?? "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
     });
     response.end(request.method === "HEAD" ? undefined : content);
-  } catch {
-    response.writeHead(404);
-    response.end("Not Found");
+  } catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "ENOTDIR") {
+      console.error("Failed to read requested file.", error);
+      response.writeHead(500);
+      response.end("Internal Server Error");
+      return;
+    }
+    if (!path.extname(pathname)) {
+      try {
+        const notFound = await readFile(path.join(root, "404.html"));
+        response.writeHead(404, { "Cache-Control": "no-store", "Content-Type": mime.get(".html"), "X-Content-Type-Options": "nosniff" });
+        response.end(request.method === "HEAD" ? undefined : notFound);
+        return;
+      } catch (notFoundError) {
+        if (notFoundError.code !== "ENOENT") {
+          console.error("Failed to read the error page.", notFoundError);
+          response.writeHead(500);
+          response.end("Internal Server Error");
+          return;
+        }
+      }
+    }
+    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end(request.method === "HEAD" ? undefined : "Not Found");
   }
 });
 

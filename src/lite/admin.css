@@ -14,7 +14,10 @@
 .admin-table th { background: var(--warm); font-size: 11px; font-weight: 600; }
 .admin-table td { font-size: 13px; }
 .admin-table select { max-width: 190px; border: 1px solid var(--line); padding: 8px; background: white; }
-.admin-detail { margin-top: 28px; border: 1px solid var(--line); padding: 24px; background: var(--warm); }
+.admin-detail-backdrop { position: fixed; z-index: 100; inset: 0; display: flex; justify-content: flex-end; background: rgba(25, 27, 30, .4); }
+.admin-detail { width: min(100%, 672px); height: 100%; overflow-y: auto; padding: 24px; background: var(--paper); }
+.admin-detail__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.admin-detail__heading h2 { margin: 0; }
 .admin-detail h2 { margin: 24px 0 12px; font-size: 2rem; }
 .admin-detail h3 { margin-top: 20px; font-size: 1.5rem; }
 .admin-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
@@ -36,3 +39,4 @@
   .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-detail dl > div, .admin-request dl > div { grid-template-columns: 1fr; gap: 3px; }
 }
+@media (min-width: 768px) { .admin-detail { padding: 40px; } }
