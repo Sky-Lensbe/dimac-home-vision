@@ -1,6 +1,6 @@
-// Draait vóór `vite dev` en `vite build` (predev/prebuild); schrijft public/sitemap.xml.
-import { readFileSync, writeFileSync } from "fs";
-import { resolve } from "path";
+// Runs before the npm build and writes public/sitemap.xml.
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const BASE_URL = "https://www.dimac.be";
 

@@ -6,9 +6,12 @@
  * Gebruik hier nooit een preview-URL.
  */
 
-const rawBase =
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
-  "https://www.dimac.be";
+declare global {
+  var __DIMAC_CONFIG__: { siteUrl?: string; allowIndexing?: boolean } | undefined;
+}
+
+const runtimeConfig = globalThis.__DIMAC_CONFIG__;
+const rawBase = runtimeConfig?.siteUrl || "https://www.dimac.be";
 
 /** Basis-URL zonder trailing slash. */
 export const SITE_URL = String(rawBase).replace(/\/+$/, "");
@@ -49,8 +52,7 @@ export const COMPANY = {
  * Indexering staat uit tot de livegang expliciet bevestigd is.
  * Zet VITE_ALLOW_INDEXING=true bij publicatie op het definitieve domein.
  */
-export const ALLOW_INDEXING =
-  typeof import.meta !== "undefined" && import.meta.env?.VITE_ALLOW_INDEXING === "true";
+export const ALLOW_INDEXING = runtimeConfig?.allowIndexing === true;
 
 /** Werkgebied: vanuit Diest, in de provincies Limburg en Vlaams-Brabant. */
 export const AREA_SERVED = [

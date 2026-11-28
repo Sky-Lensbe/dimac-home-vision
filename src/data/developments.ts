@@ -26,30 +26,30 @@ export interface Development {
   result?: string;
 }
 
-import diestLiving from "@/assets/diest-woonruimte.jpg?url";
-import diestLivingTwo from "@/assets/diest-woonruimte-2.jpg?url";
-import diestKitchen from "@/assets/diest-keuken.jpg?url";
-import herkGevel from "@/assets/herk-de-stad-gevel.jpg?url";
-import herkBadkamer from "@/assets/herk-de-stad-badkamer.jpg?url";
-import paalGevel from "@/assets/paal-gevel.jpg?url";
-import paalBadkamer from "@/assets/paal-badkamer.jpg?url";
-import paalBadkamerTwee from "@/assets/paal-badkamer-2.jpg?url";
-import paalKeuken from "@/assets/paal-keuken.jpg?url";
-import paalTerras from "@/assets/paal-terras.jpg?url";
-import paalTerrasTwee from "@/assets/paal-terras-2.jpg?url";
-import schaffenGevel from "@/assets/schaffen-gevel.jpg?url";
-import schaffenBadkamer from "@/assets/schaffen-badkamer.jpg?url";
-import schaffenWoonruimte from "@/assets/schaffen-woonruimte.jpg?url";
-import schaffenTrap from "@/assets/schaffen-trap.jpg?url";
-import schulenGevel from "@/assets/schulen-gevel.jpg?url";
-import schulenWoonruimte from "@/assets/schulen-woonruimte.jpg?url";
-import schulenBadkamer from "@/assets/schulen-badkamer.jpg?url";
-import schulenBadkamerTwee from "@/assets/schulen-badkamer-2.jpg?url";
-import schulenKeuken from "@/assets/schulen-keuken.jpg?url";
-import schulenKeukenTwee from "@/assets/schulen-keuken-2.jpg?url";
-import schulenTrap from "@/assets/schulen-trap.jpg?url";
-import schulenGevelTwee from "@/assets/schulen-gevel-2.jpg?url";
-import schulenGevelDrie from "@/assets/schulen-gevel-3.jpg?url";
+const diestLiving = "/assets/diest-woonruimte.jpg";
+const diestLivingTwo = "/assets/diest-woonruimte-2.jpg";
+const diestKitchen = "/assets/diest-keuken.jpg";
+const herkGevel = "/assets/herk-de-stad-gevel.jpg";
+const herkBadkamer = "/assets/herk-de-stad-badkamer.jpg";
+const paalGevel = "/assets/paal-gevel.jpg";
+const paalBadkamer = "/assets/paal-badkamer.jpg";
+const paalBadkamerTwee = "/assets/paal-badkamer-2.jpg";
+const paalKeuken = "/assets/paal-keuken.jpg";
+const paalTerras = "/assets/paal-terras.jpg";
+const paalTerrasTwee = "/assets/paal-terras-2.jpg";
+const schaffenGevel = "/assets/schaffen-gevel.jpg";
+const schaffenBadkamer = "/assets/schaffen-badkamer.jpg";
+const schaffenWoonruimte = "/assets/schaffen-woonruimte.jpg";
+const schaffenTrap = "/assets/schaffen-trap.jpg";
+const schulenGevel = "/assets/schulen-gevel.jpg";
+const schulenWoonruimte = "/assets/schulen-woonruimte.jpg";
+const schulenBadkamer = "/assets/schulen-badkamer.jpg";
+const schulenBadkamerTwee = "/assets/schulen-badkamer-2.jpg";
+const schulenKeuken = "/assets/schulen-keuken.jpg";
+const schulenKeukenTwee = "/assets/schulen-keuken-2.jpg";
+const schulenTrap = "/assets/schulen-trap.jpg";
+const schulenGevelTwee = "/assets/schulen-gevel-2.jpg";
+const schulenGevelDrie = "/assets/schulen-gevel-3.jpg";
 
 export const developments: Development[] = [
   {

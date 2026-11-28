@@ -1,9 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 /* Dimac design system — clean white, charcoal type, Dimac orange (#D7641D) accent. All HSL. */
 
 @layer base {
@@ -87,10 +83,13 @@
 }
 
 @layer base {
-  * { @apply border-border; }
+  * { border-color: hsl(var(--border)); }
   html { scroll-behavior: smooth; }
   body {
-    @apply bg-background text-foreground antialiased;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: 'ss01', 'cv11';
   }
@@ -138,31 +137,62 @@
 
 @layer components {
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-accent font-medium;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: hsl(var(--accent));
+    font-weight: 500;
   }
   .eyebrow::before {
     content: "";
-    @apply block h-px w-8 bg-accent origin-left;
+    display: block;
+    height: 1px;
+    width: 2rem;
+    background-color: hsl(var(--accent));
+    transform-origin: left;
     transition: width 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .container-tight {
-    @apply mx-auto w-full max-w-6xl px-6 md:px-10;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 72rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
   .container-wide {
-    @apply mx-auto w-full max-w-7xl px-6 md:px-10;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
   .hairline {
     background: hsl(var(--hairline));
   }
   .link-underline {
-    @apply relative inline-block;
+    position: relative;
+    display: inline-block;
   }
   .link-underline::after {
     content: "";
-    @apply absolute left-0 -bottom-0.5 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-out;
+    position: absolute;
+    left: 0;
+    bottom: -0.125rem;
+    height: 1px;
+    width: 100%;
+    transform-origin: right;
+    transform: scaleX(0);
+    background-color: currentColor;
+    transition: transform 500ms ease-out;
   }
   .link-underline:focus-visible::after {
-    @apply origin-left scale-x-100;
+    transform-origin: left;
+    transform: scaleX(1);
   }
 
   /* Accentlijntje dat bij kaarthover licht uitloopt. */
@@ -172,6 +202,14 @@
     width: 2rem;
     background: hsl(var(--accent));
     transition: width 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (min-width: 768px) {
+    .container-tight,
+    .container-wide {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
   }
 
   /* Gedeelde kaartinteractie (kaarten met eigen rand). */
