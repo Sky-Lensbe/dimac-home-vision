@@ -12,17 +12,15 @@
     "build:dev": "rollup -c --environment BUILD:development && node scripts/copy-lite-site.mjs",
     "lint": "eslint .",
     "preview": "node scripts/serve-lite.mjs 4173",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node --import ./src/test/register.mjs --test src/test/*.test.mjs",
+    "test:watch": "node --import ./src/test/register.mjs --test --watch src/test/*.test.mjs",
     "predev": "npm run build",
     "prebuild": "node scripts/generate-sitemap.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "@vandeurenglenn/lite": "^1.3.0",
-    "jspdf": "^4.2.1",
-    "lit-html": "^3.3.3",
-    "zod": "^3.25.76"
+    "jspdf": "^4.2.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
@@ -31,15 +29,10 @@
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-swc": "^0.4.1",
     "@swc/core": "^1.16.22",
-    "@types/node": "^22.16.5",
-    "drizzle-kit": "0.x",
     "eslint": "^9.32.0",
-    "globals": "^15.15.0",
-    "jsdom": "^20.0.3",
-    "postgres": "^3.4.9",
     "rollup": "^4.68.8",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
-    "vitest": "^3.2.4"
+    "zod": "^3.25.76"
   }
 }

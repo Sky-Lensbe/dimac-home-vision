@@ -12,7 +12,15 @@ npm run dev
 ```
 
 `npm run build` bouwt de site in `dist/`; `npm run preview` serveert de build
-lokaal. Met `npm test` worden de Vitest-tests uitgevoerd.
+lokaal. De tests gebruiken de ingebouwde Node.js-testmodules:
+
+```sh
+npm test
+```
+
+De SQL-migraties en Drizzle-configuratie blijven bewaard, maar de migratietools
+worden niet standaard geïnstalleerd. Databasemigraties vereisen afzonderlijke
+voorbereiding en goedkeuring.
 
 De HTML-bronnen staan in `src/index.html` en `src/pages-html/`, met
 paginaspecifieke ingangen in `src/lite/entries/`. Rechtstreekse bezoeken en
