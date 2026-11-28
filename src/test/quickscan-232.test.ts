@@ -1,13 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { setupLiteReport } from "./lite-report-setup";
 import { activeAnswers, buildReport, isComplete, visibleQuestions, QUESTION_MAP, QUESTION_VERSION, RULE_VERSION, SKIP, type Answers, type Question } from "@/lib/quickscan";
 import { composeReport, connections, documents232, energyContext, legalContext, renovationPhases, REPORT_VERSION_23, type QuickscanReport23 } from "@/lib/quickscanReport";
 import { LEGAL_VERIFIED_AT, RENOVATION_OBLIGATION } from "../../supabase/functions/_shared/quickscan/legal";
 import { readSaved, SESSION_KEY, SESSION_KEY_221 } from "@/lib/quickscanSession";
 import { storedReport } from "@/lib/quickscanSnapshot";
 import { buildReportPdf23 } from "@/lib/quickscanPdf23";
-import { Report23 } from "@/components/quickscan/Report23";
 import snap23 from "./fixtures/snapshot-2.3.json";
 import snap231 from "./fixtures/snapshot-2.3.1.json";
 
@@ -23,6 +21,7 @@ function fill(seed: Answers): Answers {
 }
 const ids = (a: Answers) => visibleQuestions(a).map((q) => q.id);
 const meta = { reportNumber: "QS-TEST", name: "Test", municipality: "Diest", date: "2026-11-09" };
+const renderReport = setupLiteReport();
 
 /** Recente woning zonder renovatieplannen in de eerdere stappen (sanitair-, isolatievragen nog niet actief). */
 const RECENT: Answers = { Q01: "eigenaar", Q02: "open", Q03: "vanaf2011", R01: "0-5", Q04: ["geen"], Q24: "geen", Q34: "aplus", G01: "hr", Q46: ["geen"], Q48: "nee" };
@@ -283,17 +282,17 @@ describe("2.3.2 historische snapshots (echte vormen, geanonimiseerd)", () => {
       const s = storedReport(snap as never) as unknown as QuickscanReport23;
       expect(s.reportVersion).toBe(`qs-report-${v}`);
       expect("v232" in s).toBe(false);
-      render(<MemoryRouter><Report23 report={s} reportNumber="QS-HIST" /></MemoryRouter>);
-      expect(screen.queryByText("Uw voorlopig renovatietraject")).toBeNull();
-      expect(screen.getAllByText(s.v23.recommendation.title).length).toBeGreaterThan(0);
+      const container = renderReport(s, "QS-HIST");
+      expect(container.textContent).not.toContain("Uw voorlopig renovatietraject");
+      expect(container.textContent).toContain(s.v23.recommendation.title);
       const pdf = await buildReportPdf23(s, meta, { load: () => Promise.reject(new Error("offline")) });
       expect(pdf.size).toBeGreaterThan(5000);
     });
   }
   it("nieuw rapport rendert 2.3.2-secties online", () => {
     const r = composeReport(fill({ ...RECENT, Q01: "koper", Q03: "1945-1969", Q34: "f", Q46: ["isolatie", "verwarming"] }));
-    render(<MemoryRouter><Report23 report={r} reportNumber="QS-NEW" /></MemoryRouter>);
-    expect(screen.getByText("Uw voorlopig renovatietraject")).toBeTruthy();
-    expect(screen.getAllByText("Mogelijke renovatieverplichting").length).toBeGreaterThan(0);
+    const container = renderReport(r, "QS-NEW");
+    expect(container.textContent).toContain("Uw voorlopig renovatietraject");
+    expect(container.textContent).toContain("Mogelijke renovatieverplichting");
   });
 });

@@ -122,8 +122,8 @@ describe("2.2.2 scheuren: Q30–Q33 met SC01", () => {
   it("15. online rapport en PDF gebruiken dezelfde veiligheidsmeldingen uit de snapshot", () => {
     const pdf = readFileSync("src/lib/quickscanPdf.ts", "utf8");
     expect(pdf).toMatch(/for \(const s of r\.safety\)/);
-    const view = readFileSync("src/components/quickscan/ReportView.tsx", "utf8");
-    expect(view).toContain("items={report.safety}");
+    const view = readFileSync("src/lite/quickscan-report.ts", "utf8");
+    expect(view).toContain("report.safety.map(");
   });
 });
 

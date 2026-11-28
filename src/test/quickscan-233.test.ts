@@ -1,12 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { setupLiteReport } from "./lite-report-setup";
 import { activeAnswers, buildReport, isComplete, visibleQuestions, QUESTION_MAP, QUESTION_VERSION, RULE_VERSION, SKIP, type Answers, type Question } from "@/lib/quickscan";
 import { asbestosContext, composeReport, connections, documents233, renovationPhases, REPORT_EXTENSION_233, REPORT_VERSION_23, type QuickscanReport23 } from "@/lib/quickscanReport";
 import { readSaved, SESSION_KEY, SESSION_KEY_232 } from "@/lib/quickscanSession";
 import { storedReport } from "@/lib/quickscanSnapshot";
 import { buildReportPdf23 } from "@/lib/quickscanPdf23";
-import { Report23 } from "@/components/quickscan/Report23";
 import snap23 from "./fixtures/snapshot-2.3.json";
 import snap231 from "./fixtures/snapshot-2.3.1.json";
 
@@ -23,6 +21,7 @@ function fill(seed: Answers): Answers {
 const ids = (a: Answers) => visibleQuestions(a).map((q) => q.id);
 const meta = { reportNumber: "QS-TEST", name: "Test", municipality: "Diest", date: "2026-11-09" };
 const allText = (r: QuickscanReport23) => JSON.stringify(r);
+const renderReport = setupLiteReport();
 
 // ---------- De vijf praktijkcases uit de 2.3.3-brief ----------
 const CASE01_TESSENDERLO: Answers = { Q01: "eigenaar", Q02: "halfopen", Q03: "vanaf2011", R01: "0-5", Q20: "tocht", Q24: "terugkerend", Q25: ["ramen"], Q26: "afentoe", Q27: "douchen", Q29: "geen", Q34: "a", G01: "hr", Q46: ["geen"], Q48: "nee" };
@@ -308,7 +307,7 @@ describe("2.3.3 sessiemigratie en historische rapporten", () => {
       // De opgeslagen conclusie en aanbeveling blijven exact zoals opgeslagen.
       expect(r.v23.conclusion).toBe((snap as { v23: { conclusion: string } }).v23.conclusion);
       expect(r.v23.recommendation).toEqual((snap as { v23: { recommendation: unknown } }).v23.recommendation);
-      const { container } = render(<MemoryRouter><Report23 report={r} reportNumber="QS-TEST" /></MemoryRouter>);
+      const container = renderReport(r, "QS-TEST");
       expect(container.textContent).toContain((snap as { v23: { conclusion: string } }).v23.conclusion.slice(0, 40));
       const pdf = await buildReportPdf23(r, meta, { load: async () => { throw new Error("offline"); } });
       expect(pdf.size).toBeGreaterThan(10000);
@@ -316,7 +315,7 @@ describe("2.3.3 sessiemigratie en historische rapporten", () => {
   }
   it("nieuw 2.3.3-rapport rendert online met persoonlijke conclusie en inhoudslabels, en als PDF", async () => {
     const r = composeReport(fill(CASE04_1976));
-    const { container } = render(<MemoryRouter><Report23 report={r} reportNumber="QS-TEST" /></MemoryRouter>);
+    const container = renderReport(r, "QS-TEST");
     expect(container.textContent).toContain(r.v233.conclusion.slice(0, 40));
     const pdf = await buildReportPdf23(r, meta, { load: async () => { throw new Error("offline"); } });
     expect(pdf.size).toBeGreaterThan(10000);
