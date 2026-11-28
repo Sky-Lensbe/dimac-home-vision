@@ -140,25 +140,25 @@ class DimacRequestForm extends RequestFormElement {
           </div>
           <form id="request-form" class="form-grid" @submit=${this.submit} @input=${this.startForm}>
             ${scan ? html`
-              <label class="field"><span>Naam *</span><input name="name" autocomplete="name" required /></label>
-              <label class="field"><span>E-mailadres *</span><input type="email" name="email" autocomplete="email" required /></label>
-              <label class="field"><span>Telefoon</span><input type="tel" name="phone" autocomplete="tel" /></label>
+              <label class="field"><span>Naam *</span><input name="name" autocomplete="name" maxlength="200" pattern=".*\\S.*" title="Vul uw naam in." required /></label>
+              <label class="field"><span>E-mailadres *</span><input type="email" name="email" autocomplete="email" maxlength="255" pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="Vul een geldig e-mailadres in." required /></label>
+              <label class="field"><span>Telefoon</span><input type="tel" name="phone" autocomplete="tel" maxlength="200" /></label>
               <label class="field"><span>Gewenste periode</span><select name="timing"><option value="">Kies een optie</option>${["Zo snel mogelijk", "Binnen 2 weken", "Binnen de maand", "Nog niet bepaald"].map((value) => html`<option>${value}</option>`)}</select></label>
-              <label class="field field--wide"><span>Adres of gemeente van de woning *</span><input name="address" required /></label>
+              <label class="field field--wide"><span>Adres of gemeente van de woning *</span><input name="address" maxlength="200" pattern=".*\\S.*" title="Vul een adres of gemeente in." required /></label>
             ` : html`
               ${renovation ? html`
                 <label class="field"><span>Type renovatie *</span><select name="renovationType" required><option value="">Kies een optie</option>${["Volledige renovatie van een woning", "Grondige renovatie na aankoop", "Transformatie of herindeling", "Andere"].map((value) => html`<option>${value}</option>`)}</select></label>
-                <label class="field"><span>Locatie *</span><input name="location" required /></label>
+                <label class="field"><span>Locatie *</span><input name="location" maxlength="200" pattern=".*\\S.*" title="Vul een locatie in." required /></label>
                 <label class="field"><span>Indicatief budget</span><select name="budget"><option value="">Nog niet bepaald</option>${["Minder dan €50.000", "€50.000 – €100.000", "€100.000 – €150.000", "€150.000 – €250.000", "Meer dan €250.000"].map((value) => html`<option>${value}</option>`)}</select></label>
                 <label class="field"><span>Gewenste startperiode</span><select name="start"><option value="">Nog niet bepaald</option>${["Binnen 3 maanden", "3 tot 6 maanden", "6 tot 12 maanden", "Later dan 12 maanden"].map((value) => html`<option>${value}</option>`)}</select></label>
                 <label class="field"><span>Algemene projectomvang</span><select name="scope"><option value="">Kies een optie</option>${["Volledige woning", "Meerdere ruimtes en technieken", "Schil en technieken", "Nog te bepalen"].map((value) => html`<option>${value}</option>`)}</select></label>
                 <label class="field"><span>Gewenste aanpak</span><select name="approach"><option value="">Kies een optie</option>${["Volledige uitvoering en coördinatie door Dimac", "Samen bekijken wat het best past", "Ik heb al een architect"].map((value) => html`<option>${value}</option>`)}</select></label>
               ` : html`<label class="field field--wide"><span>Onderwerp</span><select name="subject"><option value="">Maak een keuze</option>${["Woningscan", "Totaalrenovatie", "Vastgoedprojecten", "Andere vraag"].map((value) => html`<option>${value}</option>`)}</select></label>`}
-              <label class="field"><span>Naam *</span><input name="name" autocomplete="name" required /></label>
-              <label class="field"><span>E-mail *</span><input type="email" name="email" autocomplete="email" required /></label>
-              <label class="field field--wide"><span>Telefoon</span><input type="tel" name="phone" autocomplete="tel" /></label>
+              <label class="field"><span>Naam *</span><input name="name" autocomplete="name" maxlength="200" pattern=".*\\S.*" title="Vul uw naam in." required /></label>
+              <label class="field"><span>E-mail *</span><input type="email" name="email" autocomplete="email" maxlength="255" pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="Vul een geldig e-mailadres in." required /></label>
+              <label class="field field--wide"><span>Telefoon</span><input type="tel" name="phone" autocomplete="tel" maxlength="200" /></label>
             `}
-            <label class="field field--wide"><span>${type === "contact" ? "Bericht *" : "Toelichting"}${scan ? html`<small class="field-hint">Bijvoorbeeld: type woning, bouwjaar, uw plannen.</small>` : ""}</span><textarea name="message" rows=${scan ? 4 : 5} ?required=${type === "contact"}></textarea></label>
+            <label class="field field--wide"><span>${type === "contact" ? "Bericht *" : "Toelichting"}${scan ? html`<small class="field-hint">Bijvoorbeeld: type woning, bouwjaar, uw plannen.</small>` : ""}</span><textarea name="message" rows=${scan ? 4 : 5} maxlength="4000" ?required=${type === "contact"}></textarea></label>
             <label class="sr-only">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
             <p class="privacy-note field--wide">Uw gegevens worden gebruikt om uw aanvraag te beantwoorden. Lees ons <a href="/privacy">privacybeleid</a>.</p>
             ${scan ? html`<p class="privacy-note field--wide">Dit is een vrijblijvende aanvraag, geen definitieve overeenkomst of betalingsverplichting. Lees de <a href="/algemene-voorwaarden">algemene voorwaarden</a> en de informatie over het <a href="/algemene-voorwaarden#herroepingsrecht">herroepingsrecht</a>. DIMAC bevestigt de opdracht afzonderlijk.</p>` : ""}
