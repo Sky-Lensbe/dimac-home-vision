@@ -200,6 +200,16 @@ async function buildSite(discoveredPages) {
       '<link rel="icon" href="/assets/favicon-small.png" type="image/png" />',
       '<link rel="apple-touch-icon" href="/favicon.png" />',
       `<link rel="canonical" href="${canonical}" />`,
+      ...(page.name === "woningscan" ? [
+        `<script type="application/ld+json" data-page-breadcrumbs>${JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+            { "@type": "ListItem", position: 2, name: "Woningscan" },
+          ],
+        }).replaceAll("<", "\\u003c")}</script>`,
+      ] : []),
       `<meta property="og:title" content="${title}" />`,
       `<meta property="og:description" content="${description}" />`,
       '<meta property="og:type" content="website" />',
