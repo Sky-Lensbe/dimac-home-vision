@@ -102,7 +102,7 @@ class DimacRequestForm extends RequestFormElement {
       }
     } catch (error) {
       if (status) {
-        status.textContent = error instanceof Error ? error.message : "Uw aanvraag kon niet worden bevestigd. Probeer later opnieuw of mail info@dimac.be.";
+        status.textContent = error instanceof Error ? error.message : `Uw aanvraag kon niet worden bevestigd. Probeer later opnieuw of mail ${COMPANY.email}.`;
         status.className = "form-status form-status--error";
       }
     } finally {

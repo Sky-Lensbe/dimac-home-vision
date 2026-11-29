@@ -4,6 +4,8 @@ import { DRONE_OPTION, PHYSICAL_PRODUCTS, VAT_LABEL, formatEuro } from "../../da
 import { PublicElement, customElement } from "../shared";
 import { legalPage } from "./legal";
 
+export const page = { path: "/algemene-voorwaarden" };
+
 @customElement("dimac-page-terms")
 class DimacPageTerms extends PublicElement {
   render() {

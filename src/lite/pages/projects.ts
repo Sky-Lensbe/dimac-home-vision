@@ -2,6 +2,8 @@ import { developments } from "../../data/developments";
 import { projectCards } from "../project-cards";
 import { PublicElement, button, customElement, hero, html, section } from "../shared";
 
+export const page = { path: "/projecten" };
+
 @customElement("dimac-page-projects")
 class DimacPageProjects extends PublicElement {
   render() {

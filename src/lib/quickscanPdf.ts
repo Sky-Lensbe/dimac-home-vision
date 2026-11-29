@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
-import type { QuickscanReport } from "@/lib/quickscan";
-import { CATEGORIES } from "@/lib/quickscan";
+import type { QuickscanReport } from "./quickscan";
+import { CATEGORIES } from "./quickscan";
 
 export interface ReportMeta { reportNumber: string; name: string; municipality: string; date: string }
 
@@ -129,9 +129,9 @@ export { downloadBlob } from "./downloadBlob";
 /** 2.3-snapshots krijgen de nieuwe opmaak; oudere snapshots exact hun oorspronkelijke opmaak. */
 export async function buildReportPdf(r: QuickscanReport, meta: ReportMeta): Promise<Blob> {
   if ("v23" in r && (r as { v23?: unknown }).v23) {
-    const { buildReportPdf23 } = await import("@/lib/quickscanPdf23");
+    const { buildReportPdf23 } = await import("./quickscanPdf23");
     return buildReportPdf23(r as never, meta);
   }
   return buildLegacyPdf(r, meta);
 }
-export { reportPdfModel } from "@/lib/quickscanPdf23";
+export { reportPdfModel } from "./quickscanPdf23";

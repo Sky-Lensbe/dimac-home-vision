@@ -1,3 +1,5 @@
+import manifest from "../manifest.json" with { type: "json" };
+
 /**
  * Centrale siteconfiguratie.
  *
@@ -11,7 +13,7 @@ declare global {
 }
 
 const runtimeConfig = globalThis.__DIMAC_CONFIG__;
-const rawBase = runtimeConfig?.siteUrl || "https://www.dimac.be";
+const rawBase = runtimeConfig?.siteUrl || manifest.siteUrl;
 
 /** Basis-URL zonder trailing slash. */
 export const SITE_URL = String(rawBase).replace(/\/+$/, "");
@@ -29,23 +31,13 @@ export function absoluteUrl(path = "/"): string {
  * (telefoon, adres, btw-nummer, erkenningen, socialemediaprofielen).
  */
 export const COMPANY = {
-  name: "Dimac",
-  legalName: "DIMAC BV",
-  street: "Schansstraat 8",
-  postalCode: "3290",
-  city: "Diest",
-  country: "België",
-  enterpriseNumber: "0479.917.693",
-  vatNumber: "BE 0479.917.693",
-  phone: "013 35 53 35",
-  phoneHref: "tel:+3213355335",
-  email: "info@dimac.be",
+  ...manifest.company,
   url: SITE_URL,
+  displayDomain: new URL(manifest.siteUrl).host,
   /** Stabiele identiteit voor structured data, één entiteit voor de hele site. */
   id: `${SITE_URL}/#organisatie`,
-  logo: absoluteUrl("/logo-dimac.png"),
-  image: absoluteUrl("/og-dimac.jpg"),
-  region: "Diest",
+  logo: absoluteUrl(manifest.logo),
+  image: absoluteUrl(manifest.image),
 } as const;
 
 /**
@@ -55,10 +47,9 @@ export const COMPANY = {
 export const ALLOW_INDEXING = runtimeConfig?.allowIndexing === true;
 
 /** Werkgebied: vanuit Diest, in de provincies Limburg en Vlaams-Brabant. */
-export const AREA_SERVED = [
-  { "@type": "AdministrativeArea", name: "Limburg", containedInPlace: { "@type": "Country", name: "België" } },
-  { "@type": "AdministrativeArea", name: "Vlaams-Brabant", containedInPlace: { "@type": "Country", name: "België" } },
-];
+export const AREA_SERVED = manifest.areasServed.map((name) =>
+  ({ "@type": "AdministrativeArea", name, containedInPlace: { "@type": "Country", name: manifest.company.country } }),
+);
 
 export const DEFAULT_OG_IMAGE = COMPANY.image;
 
@@ -72,9 +63,8 @@ export function organizationSchema() {
     legalName: COMPANY.legalName,
     telephone: COMPANY.phone,
     vatID: COMPANY.vatNumber,
-    address: { "@type": "PostalAddress", streetAddress: COMPANY.street, postalCode: COMPANY.postalCode, addressLocality: COMPANY.city, addressCountry: "BE" },
-    description:
-      "Vastgoedontwikkelaar met praktische bouwexpertise. Eigen vastgoedprojecten, totaalrenovaties en Woningscans.",
+    address: { "@type": "PostalAddress", streetAddress: COMPANY.street, postalCode: COMPANY.postalCode, addressLocality: COMPANY.city, addressCountry: COMPANY.countryCode },
+    description: manifest.description,
     url: `${SITE_URL}/`,
     logo: COMPANY.logo,
     image: COMPANY.image,

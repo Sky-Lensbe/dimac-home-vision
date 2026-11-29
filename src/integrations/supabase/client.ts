@@ -6,8 +6,7 @@ import { brokeredPreviewStorage } from './previewAuthStorage';
 const SUPABASE_URL = "https://pttqnrzglsslcdrktmqi.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_USOce91VbmqbWZa5H2QCtA_CzRpNpUb";
 
-// Import the supabase client like this:
-// import { supabase } from "@/integrations/supabase/client";
+// Import the Supabase client using a relative path.
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {

@@ -1,6 +1,8 @@
 import "../elements/request-form";
 import { PublicElement, customElement, hero, html } from "../shared";
 
+export const page = { needsForms: true };
+
 @customElement("dimac-page-contact")
 class DimacPageContact extends PublicElement {
   render() {

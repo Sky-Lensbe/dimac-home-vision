@@ -5,6 +5,8 @@ import "../elements/scan-situations";
 import { PublicElement, button, customElement, hero, html, repeat, section } from "../shared";
 import { faqChevron } from "./faq";
 
+export const page = { needsForms: true };
+
 
 function updateScanChoice(event: Event, field: "packageId" | "drone", value?: string) {
   const source = event.currentTarget;
