@@ -19,7 +19,7 @@ test("de PDF-downloadknop gebruikt het component en toont fouten", async (t) => 
     supabaseUrl: "https://supabase.example.test",
     supabasePublishableKey: "sb_publishable_test",
   };
-  await import("../src/lite/elements/quickscan.ts");
+  await import("../src/frontend/elements/quickscan.ts");
   const Component = registry.get("dimac-quickscan");
   assert.ok(Component);
   const component = Object.assign(Object.create(Component.prototype), {

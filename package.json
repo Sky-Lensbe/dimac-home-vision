@@ -7,10 +7,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node scripts/serve-lite.js",
+    "dev": "node scripts/serve-frontend.js",
     "build": "rollup -c",
     "build:dev": "rollup -c --environment BUILD:development",
-    "preview": "node scripts/serve-lite.js 4173",
+    "preview": "node scripts/serve-frontend.js 4173",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./test/register.js --test test/*.test.js",
     "test:watch": "node --import ./test/register.js --test --watch test/*.test.js",

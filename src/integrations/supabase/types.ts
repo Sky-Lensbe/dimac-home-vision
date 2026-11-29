@@ -1,6 +1,5 @@
-// Application schema contract matching drizzle/migrations.
-// Restored after reconnecting Supabase; these types do not create tables.
-// The connected database must have the existing migrations applied separately.
+// Application schema contract; schema-baseline.sql records the existing database.
+// These types do not create tables. Future changes use Supabase migrations.
 export type Json =
   | string
   | number

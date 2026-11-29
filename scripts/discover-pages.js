@@ -31,7 +31,7 @@ function metadata(source, file) {
   return result;
 }
 
-export function discoverPages(directory = "src/lite/pages") {
+export function discoverPages(directory = "src/frontend/pages") {
   const pages = [];
   for (const entry of readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!entry.isFile() || !entry.name.endsWith(".ts")) continue;
@@ -55,7 +55,8 @@ export function discoverPages(directory = "src/lite/pages") {
     const url = options.path ?? `/${name}`;
     if (typeof url !== "string" || !routePattern.test(url)) throw new Error(`Invalid page path in ${file}`);
     for (const field of ["title", "description"]) {
-      if (options[field] !== undefined && (typeof options[field] !== "string" || !options[field].trim())) throw new Error(`Invalid ${field} in ${file}`);
+      if ((options.kind !== "project-detail" || options[field] !== undefined)
+        && (typeof options[field] !== "string" || !options[field].trim())) throw new Error(`Invalid or missing ${field} in ${file}`);
     }
     for (const field of ["needsForms", "noindex"]) {
       if (options[field] !== undefined && typeof options[field] !== "boolean") throw new Error(`Invalid ${field} in ${file}`);
