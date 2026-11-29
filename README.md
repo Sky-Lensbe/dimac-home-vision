@@ -39,15 +39,28 @@ De lokale PDF-controle gebruikt Node.js en een synthetische snapshot:
 node --import ./test/register.js scripts/check-quickscan-server-pdf.ts <snapshot.json> <asset-directory> /tmp/report.pdf
 ```
 
-De SQL-migraties blijven bewaard, maar migratietools worden niet standaard
-geïnstalleerd. Databasemigraties vereisen afzonderlijke voorbereiding en
-goedkeuring.
+Databasewijzigingen worden voortaan beheerd via de Supabase CLI en
+`supabase/migrations/`. Drizzle wordt niet meer gebruikt.
+`supabase/schema-baseline.sql` bewaart de op 2026-11-29 geëxporteerde structuur
+van het publieke schema, inclusief rechten, RLS en applicatietriggers.
+Deze referentie bevat geen tabelgegevens en staat bewust buiten de migratiemap:
+voer ze niet opnieuw uit op de bestaande database. De beheerde Supabase-schema's
+(zoals `auth`) worden niet mee geëxporteerd.
+Er is nog geen geregistreerde migratiegeschiedenis; stem die vóór de eerste
+nieuwe migratie af met de bestaande database. Databasemigraties vereisen
+afzonderlijke voorbereiding en goedkeuring en draaien niet tijdens de site-build.
+
+Het beheerdersdashboard toont naast de tellers grafieken voor opvolgstatus,
+drone-advies en marketingtoestemming. Deze gebruiken dezelfde geladen leads,
+los van de tabelfilters; ontbrekende rapporten worden apart weergegeven.
 
 De Rollup-build ontdekt paginacomponenten en maakt voor elke route een
 HTML-pagina en paginamodule. Rechtstreekse bezoeken en herladen laden de
 betreffende pagina; interne navigatie haalt die lazy op zonder de shell te
-vervangen. Bestaande HTML-sjablonen staan in `src/index.html` en
-`src/pages-html/`.
+vervangen. Frontendcomponenten en stijlen staan in `src/frontend/`; de
+gebouwde modules en route-stijlen komen in `dist/frontend/`.
+Alle HTML-pagina's worden tijdens de build gegenereerd uit de paginametadata;
+losse HTML-sjablonen zijn niet nodig.
 
 Elke pagina is een `LiteElement` met een eigen shadow root en gedeelde stijlen.
 Rollup dedupliceert gedeelde code; stijlen laden vóór de pagina wordt getoond.
@@ -64,12 +77,12 @@ Bedrijfsgegevens en de standaard site-URL staan in `src/manifest.json`.
 tarieven blijven in de gedeelde Woningscan-catalogus staan. Bevestigde
 vastgoedprojecten staan in `src/projects.json`; afbeeldingen en andere
 beschrijvende velden zijn optioneel. Bij een afbeelding hoort een alt-tekst.
-De gedeelde projectweergave staat in `src/lite/project-shared.ts`. De build
+De gedeelde projectweergave staat in `src/frontend/project-shared.ts`. De build
 maakt automatisch projectpagina's en een sitemap.
 De Woningscan-pagina krijgt breadcrumb-structured-data voor haar zichtbare
 kruimelpad; bij interne navigatie wordt deze metadata mee bijgewerkt.
 
-Voeg een nieuw component toe aan `src/lite/pages/`, bijvoorbeeld
+Voeg een nieuw component toe aan `src/frontend/pages/`, bijvoorbeeld
 `voorbeeld.ts`:
 
 ```ts
@@ -90,8 +103,9 @@ class Voorbeeld extends PublicElement {
 ```
 
 Bestandsnaam en componentnaam moeten overeenkomen. `path` is optioneel en
-standaard `/<bestandsnaam>`; `title` en `description` zijn verplicht wanneer
-er geen bestaand HTML-sjabloon is. De metadata bevat uitsluitend vaste
+standaard `/<bestandsnaam>`; `title` en `description` zijn verplicht.
+Projectdetailpagina's halen deze waarden uit `src/projects.json`.
+De metadata bevat uitsluitend vaste
 tekstwaarden en booleans. Voor formulieren kan `needsForms: true` worden
 toegevoegd; `noindex: true` sluit een pagina uit van indexering en de sitemap.
 Na een build is de pagina bereikbaar zonder registratie elders. Voeg eventueel

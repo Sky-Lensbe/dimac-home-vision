@@ -2,7 +2,7 @@ import path from "node:path";
 import json from "@rollup/plugin-json";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import { discoverPages } from "./scripts/discover-pages.js";
-import liteSite from "./scripts/rollup-lite-site.js";
+import frontendSite from "./scripts/rollup-frontend-site.js";
 import { transpileTypescript } from "./scripts/transpile-typescript.js";
 const pages = discoverPages();
 const virtualPrefix = "\0dimac-page:";
@@ -13,7 +13,7 @@ export default {
   external: (id, importer) => Boolean(importer && /[/\\]node_modules[/\\]jspdf[/\\]/.test(importer)
     && ["canvg", "dompurify", "html2canvas"].includes(id)),
   output: {
-    dir: "dist/lite",
+    dir: "dist/frontend",
     format: "es",
     sourcemap: true,
     entryFileNames: "[name]-[hash].js",
@@ -32,8 +32,8 @@ export default {
         if (!page) throw new Error(`Unknown page entry: ${id}`);
         return [
           `import ${JSON.stringify(path.resolve(page.file))};`,
-          `import { html } from ${JSON.stringify(path.resolve("src/lite/shared.ts"))};`,
-          `import { registerPage } from ${JSON.stringify(path.resolve("src/lite/start-page.ts"))};`,
+          `import { html } from ${JSON.stringify(path.resolve("src/frontend/shared.ts"))};`,
+          `import { registerPage } from ${JSON.stringify(path.resolve("src/frontend/start-page.ts"))};`,
           `export const route = registerPage(import.meta.url, () => html\`<dimac-page-${page.name}></dimac-page-${page.name}>\`, ${JSON.stringify(page.style)}, ${page.needsForms});`,
         ].join("\n");
       },
@@ -55,7 +55,7 @@ export default {
             }
           };
           visit(entry);
-          manifest[name] = { file: `/lite/${entry.fileName}`, imports: [...imports].map((file) => `/lite/${file}`) };
+          manifest[name] = { file: `/frontend/${entry.fileName}`, imports: [...imports].map((file) => `/frontend/${file}`) };
         }
         this.emitFile({ type: "asset", fileName: "page-manifest.json", source: JSON.stringify(manifest) });
       },
@@ -69,6 +69,6 @@ export default {
         return { code: result.outputText, map: result.sourceMapText };
       },
     },
-    liteSite(pages),
+    frontendSite(pages),
   ],
 };

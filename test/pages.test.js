@@ -27,7 +27,7 @@ test("een nieuw paginacomponent en project worden automatisch gebouwd en verwijd
   manifest.company.email = "test@example.test";
   await writeFile(manifestPath, JSON.stringify(manifest));
 
-  const component = path.join(work, "src/lite/pages/proef.ts");
+  const component = path.join(work, "src/frontend/pages/proef.ts");
   await writeFile(component, `
 import { PublicElement, customElement, html } from "../shared";
 export const page = { path: "/voorbeeld/proef", title: "Test & pagina", description: "Een testpagina" };
@@ -36,7 +36,7 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
 `);
   const projects = path.join(work, "src/projects.json");
   const original = await readFile(projects, "utf8");
-  const updated = [{ slug: "nieuw", name: "Nieuw testproject", location: "Test", status: "Gerealiseerd", type: "Nieuwbouw" }, ...JSON.parse(original)];
+  const updated = [{ slug: "nieuw", name: "Nieuw testproject", location: "Test", summary: 'Een "woning" & <project>', status: "Gerealiseerd", type: "Nieuwbouw" }, ...JSON.parse(original)];
   await writeFile(projects, JSON.stringify(updated));
 
   const build = (allowIndexing, overrides = {}) => {
@@ -52,16 +52,37 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
 
   await build("false");
   const html = await read("voorbeeld/proef/index.html");
-  const entries = JSON.parse(await read("lite/page-manifest.json"));
+  const entries = JSON.parse(await read("frontend/page-manifest.json"));
+  for (const entry of Object.values(entries)) {
+    assert.ok(entry.file.startsWith("/frontend/"));
+    assert.ok(entry.imports.every((file) => file.startsWith("/frontend/")));
+    await read(entry.file.slice(1));
+  }
   assert.match(html, /<title>Test &amp; pagina<\/title>/);
   assert.ok(html.includes(entries.proef.file));
+  assert.ok(html.includes('href="/frontend/pages.css"'));
+  assert.ok(!html.includes("/lite/"));
   assert.match(html, /noindex, nofollow/);
   assert.ok(html.includes('"supabaseUrl":"https://supabase.example.test"'));
   assert.ok(html.includes('"supabasePublishableKey":"sb_publishable_test_key"'));
   assert.match(await read("projecten/nieuw/index.html"), /data-project-slug="nieuw"/);
+  assert.match(await read("projecten/nieuw/index.html"), /<title>Nieuw testproject, Test \| Dimac<\/title>/);
+  assert.match(await read("projecten/nieuw/index.html"), /content="Een &quot;woning&quot; &amp; &lt;project&gt;"/);
+  for (const page of discoverPages(path.join(work, "src/frontend/pages")).filter((page) => !page.kind)) {
+    const output = page.url === "/" ? "index.html" : `${page.url.slice(1)}/index.html`;
+    const generated = await read(output);
+    assert.ok(generated.includes("<dimac-app></dimac-app>"));
+    assert.ok(generated.includes(entries[page.name].file));
+    assert.doesNotMatch(generated, /__DIMAC_HEAD__|__DIMAC_LEGACY_REDIRECT__|__PROJECT_(?:SLUG|TITLE|DESCRIPTION)__/);
+  }
+  const notFound = await read("404.html");
+  assert.match(notFound, /<title>Pagina niet gevonden \| Dimac<\/title>/);
+  assert.match(notFound, /content="noindex, nofollow"/);
+  assert.ok(notFound.includes('location.replace("/totaalrenovaties" + location.search + location.hash)'));
+  assert.ok(notFound.includes('location.replace("/projecten" + location.search + location.hash)'));
   assert.match(await read("modelformulier-herroeping.txt"), /test@example\.test/);
-  const bundles = (await readdir(path.join(work, "dist/lite"))).filter((file) => file.endsWith(".js"));
-  const bundleContents = await Promise.all(bundles.map((file) => read(`lite/${file}`)));
+  const bundles = (await readdir(path.join(work, "dist/frontend"))).filter((file) => file.endsWith(".js"));
+  const bundleContents = await Promise.all(bundles.map((file) => read(`frontend/${file}`)));
   assert.ok(bundleContents.some((content) => content.includes("test@example.test")));
   assert.ok(bundleContents.some((content) => content.includes("Nieuw testproject") && content.includes("Gerealiseerd") && content.includes("Nieuwbouw")));
   assert.match(await read("robots.txt"), /Disallow: \//);
@@ -117,5 +138,10 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
 export const page = { path: "/contact", title: "Dubbel", description: "Dubbel" };
 @customElement("dimac-page-proef") class TestPage {}
 `);
-  assert.throws(() => discoverPages(path.join(work, "src/lite/pages")), /Duplicate page path/);
+  assert.throws(() => discoverPages(path.join(work, "src/frontend/pages")), /Duplicate page path/);
+  await writeFile(component, `
+export const page = { path: "/proef", description: "Ontbrekende titel" };
+@customElement("dimac-page-proef") class TestPage {}
+`);
+  await assert.rejects(build("false"), /Invalid or missing title/);
 });
