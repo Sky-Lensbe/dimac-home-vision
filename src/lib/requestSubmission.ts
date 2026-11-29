@@ -1,5 +1,5 @@
 import { supabase } from "../integrations/supabase/client";
-import { COMPANY } from "./site";
+import { COMPANY } from "./constants";
 export type RequestType = "contact" | "renovation" | "woningscan";
 export async function submitRequest(body: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke("contact-submit", { body });

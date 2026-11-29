@@ -1,4 +1,4 @@
-import { COMPANY } from "../../lib/site";
+import { COMPANY } from "../../lib/constants";
 import { LEGAL_POLICY } from "../../data/legal";
 import { PublicElement, customElement } from "../shared";
 import { legalPage } from "./legal";

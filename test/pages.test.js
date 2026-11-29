@@ -21,6 +21,7 @@ test("een nieuw paginacomponent en project worden automatisch gebouwd en verwijd
     'SUPABASE_PROJECT_ID="test-project"',
     'SUPABASE_URL="https://supabase.example.test"',
     'SUPABASE_PUBLISHABLE_KEY="sb_publishable_test_key"',
+    'SUPABASE_SERVICE_ROLE_KEY="server_only_test_secret"',
   ].join("\n"));
   const manifestPath = path.join(work, "src/manifest.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
@@ -53,6 +54,8 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   await build("false");
   const html = await read("voorbeeld/proef/index.html");
   const entries = JSON.parse(await read("frontend/page-manifest.json"));
+  assert.ok(!html.includes("__DIMAC_CONFIG__"));
+  assert.ok(!html.includes("server_only_test_secret"));
   for (const entry of Object.values(entries)) {
     assert.ok(entry.file.startsWith("/frontend/"));
     assert.ok(entry.imports.every((file) => file.startsWith("/frontend/")));
@@ -63,8 +66,7 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.ok(html.includes('href="/frontend/pages.css"'));
   assert.ok(!html.includes("/lite/"));
   assert.match(html, /noindex, nofollow/);
-  assert.ok(html.includes('"supabaseUrl":"https://supabase.example.test"'));
-  assert.ok(html.includes('"supabasePublishableKey":"sb_publishable_test_key"'));
+  assert.ok(!html.includes("sb_publishable_test_key"));
   assert.match(await read("projecten/nieuw/index.html"), /data-project-slug="nieuw"/);
   assert.match(await read("projecten/nieuw/index.html"), /<title>Nieuw testproject, Test \| Dimac<\/title>/);
   assert.match(await read("projecten/nieuw/index.html"), /content="Een &quot;woning&quot; &amp; &lt;project&gt;"/);
@@ -83,6 +85,9 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.match(await read("modelformulier-herroeping.txt"), /test@example\.test/);
   const bundles = (await readdir(path.join(work, "dist/frontend"))).filter((file) => file.endsWith(".js"));
   const bundleContents = await Promise.all(bundles.map((file) => read(`frontend/${file}`)));
+  assert.ok(bundleContents.some((content) => content.includes("https://supabase.example.test")));
+  assert.ok(bundleContents.some((content) => content.includes("sb_publishable_test_key")));
+  assert.ok(bundleContents.every((content) => !content.includes("server_only_test_secret")));
   assert.ok(bundleContents.some((content) => content.includes("test@example.test")));
   assert.ok(bundleContents.some((content) => content.includes("Nieuw testproject") && content.includes("Gerealiseerd") && content.includes("Nieuwbouw")));
   assert.match(await read("robots.txt"), /Disallow: \//);
@@ -111,8 +116,12 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   await assert.rejects(read("projecten/nieuw/index.html"), { code: "ENOENT" });
   assert.ok(!(await read("sitemap.xml")).includes("/voorbeeld/proef"));
   assert.match(await read("index.html"), /content="index, follow"/);
-  assert.ok((await read("index.html")).includes('"supabaseUrl":"https://override.example.test"'));
-  assert.ok((await read("index.html")).includes('"supabasePublishableKey":"sb_publishable_override"'));
+  const overrideEntries = JSON.parse(await read("frontend/page-manifest.json"));
+  const overrideBundles = [...new Set(Object.values(overrideEntries).flatMap((entry) => [entry.file, ...entry.imports]))];
+  const overrideContents = await Promise.all(overrideBundles.map((file) => read(file.slice(1))));
+  assert.ok(overrideContents.some((content) => content.includes("https://override.example.test")));
+  assert.ok(overrideContents.some((content) => content.includes("sb_publishable_override")));
+  assert.ok(!(await read("index.html")).includes("__DIMAC_CONFIG__"));
   assert.match(await read("admin/quickscan/index.html"), /content="noindex, nofollow"/);
   assert.match(await read("robots.txt"), /Allow: \//);
   await assert.rejects(build("false", { SUPABASE_PUBLISHABLE_KEY: "private-key" }), /SUPABASE_PUBLISHABLE_KEY/);

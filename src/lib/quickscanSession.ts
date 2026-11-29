@@ -3,14 +3,14 @@ import { SESSION_KEY } from "./quickscanSessionKey";
 
 export { SESSION_KEY } from "./quickscanSessionKey";
 
-export type Stage = "intro" | "questions" | "preview" | "form" | "report";
+export type Stage = "intro" | "questions" | "review" | "preview" | "form" | "report";
 export const SESSION_KEY_233 = "dimac-quickscan-v2.3.3";
 export const SESSION_KEY_232 = "dimac-quickscan-v2.3.2";
 export const SESSION_KEY_221 = "dimac-quickscan-v2.2.1";
 export const SESSION_KEY_22 = "dimac-quickscan-v2.2";
 export const OLD_SESSION_KEY = "dimac-quickscan-v2.1";
 
-export interface Saved { stage: Stage; answers: Answers; index: number; startedAt: number }
+export interface Saved { stage: Stage; answers: Answers; index: number; currentId?: string | null; startedAt: number }
 
 /** 2.3.4: een oud enkelvoudig H01-antwoord (2.3.3 en ouder) wordt een éénkeuze-array. */
 const migrate234 = (answers: Answers): Answers =>

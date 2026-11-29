@@ -1,20 +1,22 @@
-import { ALLOW_INDEXING, COMPANY } from "../../lib/site";
+import { ALLOW_INDEXING, COMPANY } from "../../lib/constants";
 import { supabase } from "../../integrations/supabase/client";
 import { track } from "../../lib/analytics";
-import { CATEGORIES, SAFETY_TEXT, SKIP, STEP_TITLES, activeAnswers, buildReport, questionOptions, questionText, safetyFlags, stepTitle, visibleQuestions, type Answers, type QuickscanReport, type Question } from "../../lib/quickscan";
+import { CATEGORIES, SAFETY_TEXT, SKIP, STEP_TITLES, activeAnswers, buildReport, isComplete, questionOptions, questionText, safetyFlags, stepTitle, visibleQuestions, type Answers, type QuickscanReport, type Question } from "../../lib/quickscan";
 import { readSaved, SESSION_KEY } from "../../lib/quickscanSession";
 import { downloadBlob } from "../../lib/downloadBlob";
 import type { ReportMeta } from "../../lib/quickscanPdf";
 import type { QuickscanReport23 } from "../../lib/quickscanReport";
 import { QuickscanElement, customElement, html, repeat } from "../shared";
 import { reportView } from "../quickscan-report";
+import { ageQuestions, applySharedAge, changeHeatingSelection, questionScreens, screenComplete } from "../quickscan-screens";
 
 @customElement("dimac-quickscan")
 class DimacQuickscan extends QuickscanElement {
-  stage: "intro" | "questions" | "preview" | "form" | "report" = "intro";
+  stage: "intro" | "questions" | "review" | "preview" | "form" | "report" = "intro";
   answers: Answers = {};
   currentId: string | null = null;
   catchUp = false;
+  returnToReview = false;
   startedAt = 0;
   report: (QuickscanReport & { meta: ReportMeta } & Partial<Pick<QuickscanReport23, "v23" | "v232" | "v233" | "v234">>) | null = null;
   meta: ReportMeta | null = null;
@@ -29,6 +31,14 @@ class DimacQuickscan extends QuickscanElement {
     return this.currentId ? this.questions.findIndex((item) => item.id === this.currentId) : 0;
   }
 
+  get screens() {
+    return questionScreens(this.questions);
+  }
+
+  get screen() {
+    return this.screens.find((screen) => screen.questions.some((question) => question.id === this.currentId)) ?? this.screens[0];
+  }
+
   firstRender() {
     this.setRobots(false);
     track("quickscan_view", { page_type: "quickscan" });
@@ -36,7 +46,8 @@ class DimacQuickscan extends QuickscanElement {
     if (saved && saved.stage !== "intro" && saved.stage !== "report") {
       this.answers = activeAnswers(saved.answers ?? {});
       const list = this.questions;
-      this.currentId = list[Math.min(saved.index ?? 0, Math.max(0, list.length - 1))]?.id ?? null;
+      this.currentId = list.find((question) => question.id === saved.currentId)?.id
+        ?? list[Math.min(saved.index ?? 0, Math.max(0, list.length - 1))]?.id ?? null;
       this.stage = "questions";
       this.startedAt = saved.startedAt || Date.now();
       this.setRobots(true);
@@ -59,6 +70,7 @@ class DimacQuickscan extends QuickscanElement {
       stage: this.stage,
       answers: activeAnswers(this.answers),
       index: Math.max(0, this.questionIndex),
+      currentId: this.currentId,
       startedAt: this.startedAt,
     }));
   }
@@ -67,6 +79,7 @@ class DimacQuickscan extends QuickscanElement {
     this.answers = {};
     this.currentId = null;
     this.catchUp = false;
+    this.returnToReview = false;
     this.startedAt = Date.now();
     this.stage = "questions";
     this.setRobots(true);
@@ -80,6 +93,7 @@ class DimacQuickscan extends QuickscanElement {
     this.answers = {};
     this.currentId = null;
     this.catchUp = false;
+    this.returnToReview = false;
     this.report = null;
     this.meta = null;
     this.stage = "intro";
@@ -89,11 +103,14 @@ class DimacQuickscan extends QuickscanElement {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  select = (value: string) => {
-    const q = this.questions[this.questionIndex];
+  select = (value: string, questionId = this.questions[this.questionIndex]?.id) => {
+    const q = this.questions.find((question) => question.id === questionId);
     if (!q) return;
+    const screenId = this.screen?.id;
     const current = activeAnswers(this.answers);
     if (!q.multi) {
+      if (value !== SKIP && !questionOptions(q, current).some((option) => option.id === value)) return;
+      if (value === SKIP && (!q.optional || q.safety)) return;
       this.answers = { ...current, [q.id]: value };
     } else {
       const options = questionOptions(q, current);
@@ -105,6 +122,11 @@ class DimacQuickscan extends QuickscanElement {
           ? [value]
           : [...selected.filter((item) => !options.find((option) => option.id === item)?.exclusive), value];
       this.answers = { ...current, [q.id]: next };
+    }
+    if (q.id === "H01" || q.id === "H01B") this.answers = changeHeatingSelection(current, this.answers);
+    this.answers = activeAnswers(this.answers);
+    if (!this.questions.some((question) => question.id === this.currentId)) {
+      this.currentId = this.screens.find((screen) => screen.id === screenId)?.questions[0].id ?? this.currentId;
     }
     this.persist();
     this.requestRender();
@@ -118,41 +140,45 @@ class DimacQuickscan extends QuickscanElement {
   };
 
   advance = () => {
-    const q = this.questions[this.questionIndex];
-    if (!q) return;
+    const screen = this.screen;
+    if (!screen || !screenComplete(screen, this.answers)) return;
     const answers = activeAnswers(this.answers);
-    const after = visibleQuestions(answers);
-    const position = after.findIndex((item) => item.id === q.id);
-    const nextOpen = (from: number) => after.findIndex((item, index) => index >= from && answers[item.id] === undefined);
-    if (this.catchUp) {
-      const firstMissing = nextOpen(0);
-      if (firstMissing >= 0) this.currentId = after[firstMissing].id;
-      else {
-        this.catchUp = false;
-        this.stage = "preview";
-        this.setRobots(true);
-      }
-    } else if (position + 1 < after.length) {
-      if (after[position + 1].step !== q.step) track("quickscan_step_complete", { item_id: String(q.step) });
-      this.currentId = after[position + 1].id;
+    const screens = questionScreens(visibleQuestions(answers));
+    const position = screens.findIndex((item) => item.id === screen.id);
+    const next = this.catchUp
+      ? screens.find((item) => !screenComplete(item, answers))
+      : screens.find((item, index) => index > position && !screenComplete(item, answers));
+    if (this.returnToReview) {
+      this.returnToReview = false;
+      this.stage = "review";
+    } else if (next) {
+      if (next.questions[0].step !== screen.questions[0].step) track("quickscan_step_complete", { item_id: String(screen.questions[0].step) });
+      this.currentId = next.questions[0].id;
     } else {
-      const firstMissing = nextOpen(0);
-      if (firstMissing >= 0) {
+      const firstMissing = screens.find((item) => !screenComplete(item, answers));
+      if (firstMissing) {
         this.catchUp = true;
-        this.currentId = after[firstMissing].id;
+        this.currentId = firstMissing.questions[0].id;
       } else {
-        this.stage = "preview";
+        this.catchUp = false;
+        this.stage = "review";
         this.setRobots(true);
       }
     }
-    if (this.stage === "preview") track("quickscan_result_preview");
     this.persist();
     this.requestRender();
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   back = () => {
-    const pos = this.questionIndex;
+    if (this.returnToReview) {
+      this.returnToReview = false;
+      this.stage = "review";
+      this.persist();
+      this.requestRender();
+      return;
+    }
+    const pos = this.screens.findIndex((screen) => screen.id === this.screen?.id);
     if (pos <= 0) {
       this.stage = "intro";
       this.answers = {};
@@ -160,10 +186,85 @@ class DimacQuickscan extends QuickscanElement {
       this.catchUp = false;
       sessionStorage.removeItem(SESSION_KEY);
       this.setRobots(false);
-    } else this.currentId = this.questions[pos - 1].id;
+    } else this.currentId = this.screens[pos - 1].questions[0].id;
     this.persist();
     this.requestRender();
   };
+
+  reviewAnswers = () => {
+    this.stage = "review";
+    this.persist();
+    this.requestRender();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  editQuestion = (id: string) => {
+    if (!this.questions.some((question) => question.id === id)) return;
+    this.currentId = id;
+    this.stage = "questions";
+    this.catchUp = false;
+    this.returnToReview = true;
+    this.persist();
+    this.requestRender();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  finishReview = () => {
+    if (!isComplete(this.answers)) {
+      this.currentId = this.questions.find((question) => activeAnswers(this.answers)[question.id] === undefined)?.id ?? null;
+      this.catchUp = true;
+      this.returnToReview = false;
+      this.stage = "questions";
+    } else {
+      this.stage = "preview";
+      track("quickscan_result_preview");
+    }
+    this.persist();
+    this.requestRender();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  sharedAge = (value: string) => {
+    const screen = this.screen;
+    if (!screen) return;
+    this.answers = applySharedAge(activeAnswers(this.answers), ageQuestions(screen), value);
+    this.persist();
+    this.requestRender();
+  };
+
+  answerLabel(question: Question, answers: Answers) {
+    const value = answers[question.id];
+    if (value === undefined) return "Nog niet ingevuld";
+    if (value === SKIP) return "Overgeslagen";
+    const selected = Array.isArray(value) ? value : [value];
+    return questionOptions(question, answers).filter((option) => selected.includes(option.id)).map((option) => option.label).join(", ");
+  }
+
+  renderQuestion(question: Question, answers: Answers, sharedAge = false) {
+    const text = questionText(question, answers);
+    const field = html`<fieldset class="quickscan-field">
+      <legend>${text}${question.optional && !question.safety ? html`<small>Optioneel</small>` : ""}</legend>
+      ${question.help ? html`<p class="quickscan-step__help">${question.help}</p>` : ""}
+      ${question.multi ? html`<div class="answer-grid" role="group" aria-label=${text}>
+        ${this.renderOptions(question, answers)}
+      </div>` : html`<select aria-label=${text} @change=${(event: Event) => this.select((event.currentTarget as HTMLSelectElement).value, question.id)}>
+        <option value="" disabled .selected=${answers[question.id] === undefined}>Maak een keuze</option>
+        ${questionOptions(question, answers).map((option) => html`<option value=${option.id} .selected=${answers[question.id] === option.id}>${option.label}</option>`)}
+        ${question.optional && !question.safety ? html`<option value=${SKIP} .selected=${answers[question.id] === SKIP}>Overslaan — ontbrekende informatie</option>` : ""}
+      </select>`}
+    </fieldset>`;
+    return sharedAge ? html`<details class="quickscan-age" ?open=${answers[question.id] === undefined}>
+      <summary><span>${text}<strong>${this.answerLabel(question, answers)}</strong></span><span>Apart aanpassen</span></summary>${field}
+    </details>` : field;
+  }
+
+  renderOptions(question: Question, answers: Answers) {
+    return repeat(questionOptions(question, answers), (option) => option.id, (option) => {
+      const value = answers[question.id];
+      const selected = Array.isArray(value) ? value.includes(option.id) : value === option.id;
+      return html`<button type="button" role=${question.multi ? "checkbox" : "radio"} class="answer ${selected ? "is-selected" : ""}" aria-checked=${String(selected)} @click=${() => this.select(option.id, question.id)}><span>${option.label}</span>${selected ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}</button>`;
+    });
+  }
 
   async submitLead(event: SubmitEvent) {
     event.preventDefault();
@@ -239,8 +340,10 @@ class DimacQuickscan extends QuickscanElement {
   }
 
   render() {
-    const questions = this.questions;
-    const q = questions[this.questionIndex];
+    const screen = this.screen;
+    const q = screen?.questions[0];
+    const grouped = Boolean(screen && screen.questions.length > 1);
+    const ages = screen ? ageQuestions(screen) : [];
     const answers = activeAnswers(this.answers);
     const report = this.stage === "preview" || this.stage === "form" ? buildReport(answers) : null;
     const savedReport = this.report;
@@ -269,25 +372,43 @@ class DimacQuickscan extends QuickscanElement {
         <section class="quickscan-step"><div class="container container--narrow">
           <ol class="step-indicator" aria-label="Voortgang">${STEP_TITLES.map((title, index) => html`<li class=${q.step === index + 1 ? "is-current" : q.step > index + 1 ? "is-done" : ""} aria-current=${q.step === index + 1 ? "step" : "false"}><span></span><small>${title}</small></li>`)}</ol>
           ${this.catchUp ? html`<p class="notice" role="status">Door uw latere antwoorden zijn enkele eerdere vragen nu relevant. Beantwoord ze nog, daarna ziet u uw resultaat.</p>` : ""}
-          <p class="quickscan-step__label">Stap ${q.step} van 4 — ${stepTitle(q.step, answers)}</p><h1>${questionText(q, answers)}</h1>${q.help ? html`<p class="quickscan-step__help">${q.help}</p>` : ""}
-          <div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${questionText(q, answers)}>${repeat(questionOptions(q, answers), (option) => option.id, (option) => {
-            const value = answers[q.id];
-            const selected = Array.isArray(value) ? value.includes(option.id) : value === option.id;
-            return html`<button type="button" role=${q.multi ? "checkbox" : "radio"} class="answer ${selected ? "is-selected" : ""}" aria-checked=${String(selected)} @click=${() => this.select(option.id)}><span>${option.label}</span>${selected ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}</button>`;
-          })}</div>
+          <p class="quickscan-step__label">Stap ${q.step} van 4 — ${stepTitle(q.step, answers)}</p><h1>${grouped ? screen?.title : questionText(q, answers)}</h1>
+          ${grouped && screen ? html`<p class="quickscan-step__help">Vul de relevante onderdelen samen in. U kunt ieder antwoord afzonderlijk aanpassen.</p>
+            <div class="quickscan-fields">${screen.questions.map((question) => html`
+              ${ages.length > 1 && question.id === ages[0].id ? html`<label class="quickscan-shared-age"><span>Dezelfde leeftijd voor deze ${screen.id === "verwarming" ? "toestellen" : "onderdelen"}</span>
+                <select aria-label="Dezelfde leeftijd voor alle onderdelen" @change=${(event: Event) => { const select = event.currentTarget as HTMLSelectElement; this.sharedAge(select.value); select.value = ""; }}>
+                  <option value="" disabled>Kies een leeftijd om samen in te vullen</option>
+                  ${questionOptions(ages[0], answers).map((option) => html`<option value=${option.id}>${option.label}</option>`)}
+                </select><small>Dit vult de leeftijden hieronder in. Via “Apart aanpassen” kunt u afwijken.</small></label>` : ""}
+              ${this.renderQuestion(question, answers, ages.length > 1 && ages.some((age) => age.id === question.id))}
+            `)}</div>` : html`${q.help ? html`<p class="quickscan-step__help">${q.help}</p>` : ""}
+            <div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${questionText(q, answers)}>${this.renderOptions(q, answers)}</div>`}
           ${safetyFlags(answers).length ? html`<div class="report-safety" role="alert">${safetyFlags(answers).map((id) => html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`)}</div>` : ""}
-          <div class="quickscan-step__actions"><button class="button quickscan-step__back" @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${answers[q.id] === undefined || answers[q.id] === SKIP} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
-          ${q.optional && !q.safety ? html`<p class="quickscan-step__optional">Optionele vraag. Overslaan telt als ontbrekende informatie.</p>` : ""}
+          <div class="quickscan-step__actions"><button class="button quickscan-step__back" @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>${this.returnToReview ? "Overzicht" : "Vorige"}</button><div>${!grouped && q.optional && !q.safety ? html`<button class="button button--outline" @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${!screen || !screenComplete(screen, answers)} @click=${this.advance}>${this.returnToReview ? "Bewaren en terug" : "Volgende"}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
+          ${!grouped && q.optional && !q.safety ? html`<p class="quickscan-step__optional">Optionele vraag. Overslaan telt als ontbrekende informatie.</p>` : ""}
           <p class="quickscan-step__note">Het aantal vragen past zich aan uw antwoorden aan.</p>
         </div></section>
       ` : ""}
+      ${this.stage === "review" ? html`<section class="quickscan-review"><div class="container container--narrow">
+        <span class="eyebrow">Uw antwoorden</span><h1>Controleer uw woningprofiel.</h1>
+        <p>Pas een onderdeel rechtstreeks aan, zonder de hele vragenlijst opnieuw te doorlopen.</p>
+        ${!isComplete(answers) ? html`<p class="notice" role="status">Door uw wijzigingen zijn nog enkele antwoorden nodig. Vul deze aan voordat u het resultaat bekijkt.</p>` : ""}
+        ${safetyFlags(answers).length ? html`<div class="report-safety" role="alert">${safetyFlags(answers).map((id) => html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`)}</div>` : ""}
+        ${this.screens.map((item) => html`<section class="quickscan-review-group">
+          <h2>${item.title ?? questionText(item.questions[0], answers)}</h2><dl>${item.questions.map((question) => html`<div>
+            <dt>${questionText(question, answers)}</dt><dd>${this.answerLabel(question, answers)}</dd>
+            <button class="text-link" @click=${() => this.editQuestion(question.id)} aria-label=${`${questionText(question, answers)} aanpassen`}>Aanpassen</button>
+          </div>`)}</dl>
+        </section>`)}
+        <button class="button" @click=${this.finishReview}>${isComplete(answers) ? "Bekijk mijn eerste resultaat" : "Vul ontbrekende antwoorden aan"}</button>
+      </div></section>` : ""}
       ${this.stage === "preview" && report ? html`
         <section class="quickscan-preview"><div class="container container--narrow"><span class="eyebrow">Gratis DIMAC Quickscan</span><h1>Uw eerste resultaten zijn klaar.</h1>
           ${safetyFlags(answers).length ? html`<div class="report-safety" role="alert">${safetyFlags(answers).map((id) => html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`)}</div>` : ""}
           <div class="barometer"><div class="report-barometer__scale" role="img" aria-label=${`Renovatiebarometer: ${report.category.label}`}>${CATEGORIES.map((category, index) => html`<div class=${report.level === index ? "is-current" : ""}><span></span><small>${category.label}</small></div>`)}</div><h2>${report.category.label}</h2><p>${report.category.text}</p><p class="barometer__note">De barometer geeft de signalen weer die u zelf opgeeft, niet een bewezen renovatienoodzaak.</p></div>
           <div class="quickscan-preview__summary"><p class="quickscan-preview__headline">${report.preview.headline}</p><p>${report.preview.nuance}</p></div>
           <p class="quickscan-preview__description">Uw volledige woninganalyse bevat een overzicht van de relevante aandachtspunten, ontbrekende informatie en praktische renovatieaanbevelingen.</p>
-          <div class="button-row quickscan-preview__actions"><button class="button quickscan-action--large" @click=${() => { this.stage = "form"; this.requestRender(); track("quickscan_lead_form_view"); }}>Ontvang mijn volledige gratis rapport<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button><button class="button quickscan-action--ghost" @click=${() => { this.stage = "questions"; this.currentId = questions[questions.length - 1]?.id ?? null; this.requestRender(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Antwoorden aanpassen</button></div>
+          <div class="button-row quickscan-preview__actions"><button class="button quickscan-action--large" @click=${() => { this.stage = "form"; this.requestRender(); track("quickscan_lead_form_view"); }}>Ontvang mijn volledige gratis rapport<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button><button class="button quickscan-action--ghost" @click=${this.reviewAnswers}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Antwoorden aanpassen</button></div>
         </div></section>
       ` : ""}
       ${this.stage === "form" ? html`

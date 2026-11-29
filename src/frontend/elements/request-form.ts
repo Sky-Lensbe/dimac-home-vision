@@ -1,5 +1,5 @@
 import { DRONE_OPTION, PHYSICAL_PRODUCTS, VAT_LABEL, formatEuro, getPackage, scanTotal } from "../../data/woningscan";
-import { COMPANY } from "../../lib/site";
+import { COMPANY } from "../../lib/constants";
 import { track } from "../../lib/analytics";
 import { RequestFormElement, customElement, html } from "../shared";
 

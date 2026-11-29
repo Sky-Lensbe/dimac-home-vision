@@ -1,5 +1,14 @@
 import manifest from "../manifest.json" with { type: "json" };
 
+declare const process: {
+  env: {
+    DIMAC_SITE_URL?: string;
+    DIMAC_ALLOW_INDEXING?: string;
+    SUPABASE_URL?: string;
+    SUPABASE_PUBLISHABLE_KEY?: string;
+  };
+};
+
 /**
  * Centrale siteconfiguratie.
  *
@@ -7,18 +16,7 @@ import manifest from "../manifest.json" with { type: "json" };
  * Zolang die niet gezet is, gebruiken wij het officiële domein dimac.be.
  * Gebruik hier nooit een preview-URL.
  */
-
-declare global {
-  var __DIMAC_CONFIG__: {
-    siteUrl?: string;
-    allowIndexing?: boolean;
-    supabaseUrl?: string;
-    supabasePublishableKey?: string;
-  } | undefined;
-}
-
-const runtimeConfig = globalThis.__DIMAC_CONFIG__;
-const rawBase = runtimeConfig?.siteUrl || manifest.siteUrl;
+const rawBase = process.env.DIMAC_SITE_URL || manifest.siteUrl;
 
 /** Basis-URL zonder trailing slash. */
 export const SITE_URL = String(rawBase).replace(/\/+$/, "");
@@ -49,7 +47,10 @@ export const COMPANY = {
  * Indexering staat uit tot de livegang expliciet bevestigd is.
  * Zet DIMAC_ALLOW_INDEXING=true bij publicatie op het definitieve domein.
  */
-export const ALLOW_INDEXING = runtimeConfig?.allowIndexing === true;
+export const ALLOW_INDEXING = process.env.DIMAC_ALLOW_INDEXING === "true";
+
+export const SUPABASE_URL = process.env.SUPABASE_URL;
+export const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 
 /** Werkgebied: vanuit Diest, in de provincies Limburg en Vlaams-Brabant. */
 export const AREA_SERVED = manifest.areasServed.map((name) =>

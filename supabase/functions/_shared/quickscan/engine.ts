@@ -8,9 +8,9 @@
  * en veiligheid los van de technische barometer. Geen nieuwe scorewaarden of gewichten.
  */
 
-// 2.3.5: onafhankelijke gas/CO-veiligheidsvraag en expliciete onbekend-opties; scores ongewijzigd.
+// 2.3.6: afzonderlijke leeftijden voor nevensystemen als optionele, ongescoorde context.
 export const RULE_VERSION = "qs-rules-2.3.4";
-export const QUESTION_VERSION = "qs-questions-2.3.5";
+export const QUESTION_VERSION = "qs-questions-2.3.6";
 export const REPORT_VERSION = "qs-report-2.2.2";
 
 export type Domain = "B" | "V" | "E" | "T" | "S";
@@ -122,7 +122,7 @@ const OWN_HEATING = [...COMBUSTION, "warmtepomp", "elektrisch"];
 /** Alle koppelbare verwarmingssystemen (H01), zonder de exclusieve keuzes. */
 const HEATING_SYSTEMS = ["gas", "mazout", "warmtepomp", "elektrisch", "hout", "collectief", "andere"];
 /** Effectief geselecteerde verwarmingssystemen (2.3.4: H01 is meerkeuze). */
-const heatingSystems = (a: Answers): string[] => {
+export const heatingSystems = (a: Answers): string[] => {
   const v = a.H01;
   const vals = Array.isArray(v) ? v : typeof v === "string" ? [v] : [];
   return vals.filter((y) => HEATING_SYSTEMS.includes(y));
@@ -134,6 +134,15 @@ export const mainHeating = (a: Answers): string | undefined => {
   if (typeof m === "string" && systems.includes(m)) return m;
   return systems.length === 1 ? systems[0] : undefined;
 };
+export const HEATING_AGE_FIELDS = {
+  gas: "H02G", mazout: "H02M", warmtepomp: "H02W",
+  elektrisch: "H02E", hout: "H02H", andere: "H02O",
+} as const;
+const HEATING_NAMES: Record<string, string> = {
+  gas: "gasketel", mazout: "mazoutinstallatie", warmtepomp: "warmtepomp",
+  elektrisch: "elektrische verwarming", hout: "hout- of pelletverwarming", andere: "andere verwarmingsinstallatie",
+};
+const HEATING_AGE = [o("0-5", "0–5 jaar", "T", 0), o("6-10", "6–10 jaar", "T", 0), o("11-20", "11–20 jaar", "T", 1), o("gt20", "Meer dan 20 jaar", "T", 3), o("onbekend", "Weet ik niet")];
 const VME_WORKS = ["klein", "middel", "ingrijpend", "besproken"];
 
 // ---------- Vervolgvragenbudget (deterministische prioritering) ----------
@@ -286,8 +295,16 @@ export const QUESTIONS: Question[] = [
     options: [],
     optionsFor: (a) => QUESTION_MAP.H01.options.filter((op) => heatingSystems(a).includes(op.id)),
   },
-  // 2.3.4: de leeftijd geldt de hoofdverwarming; nevensystemen krijgen geen leeftijd toegeschreven.
-  { id: "H02", step: 3, text: "Hoe oud is de huidige verwarmingsinstallatie ongeveer?", textFor: (a) => (heatingSystems(a).length >= 2 ? "Hoe oud is de hoofdverwarming ongeveer?" : undefined), showIf: (a) => { const m = mainHeating(a); return m !== undefined && OWN_HEATING.includes(m); }, options: [o("0-5", "0–5 jaar", "T", 0), o("6-10", "6–10 jaar", "T", 0), o("11-20", "11–20 jaar", "T", 1), o("gt20", "Meer dan 20 jaar", "T", 3), o("onbekend", "Weet ik niet")] },
+  // Alleen de leeftijd van de hoofdverwarming telt mee in de technische score.
+  { id: "H02", step: 3, text: "Hoe oud is de huidige verwarmingsinstallatie ongeveer?", textFor: (a) => { const m = mainHeating(a); return m && HEATING_NAMES[m] ? `Hoe oud is de ${HEATING_NAMES[m]} ongeveer?${heatingSystems(a).length >= 2 ? " (Hoofdverwarming)" : ""}` : undefined; }, showIf: (a) => { const m = mainHeating(a); return m !== undefined && OWN_HEATING.includes(m); }, options: HEATING_AGE },
+  // Nevensystemen zijn optionele context; hun leeftijd krijgt geen technische score.
+  ...Object.entries(HEATING_AGE_FIELDS).map(([system, id]): Question => ({
+    id, step: 3, optional: true,
+    text: `Hoe oud is de ${HEATING_NAMES[system]} ongeveer?`,
+    help: "Optioneel nevensysteem. Deze leeftijd verandert de barometer niet.",
+    showIf: (a) => heatingSystems(a).includes(system) && mainHeating(a) !== system,
+    options: HEATING_AGE.map(({ id, label }) => o(id, label)),
+  })),
   {
     id: "Q42", step: 3, main: true, safety: true, text: "Hoe functioneert de verwarming momenteel?", showIf: (a) => a.H01 !== undefined && !has(a, "H01", "geen"),
     textFor: (a) => (has(a, "H01", "collectief") ? "Hoe functioneert de verwarming in uw woning momenteel?" : undefined),
