@@ -4,8 +4,9 @@ import { validateContact } from "../supabase/functions/contact-submit/validation
 import { validateQuickscan } from "../supabase/functions/quickscan-submit/validation.ts";
 import { DRONE_PRICE, getPackage, parseScanParams, scanTotal } from "../src/data/woningscan.ts";
 import { isComplete, privateSignals, QUESTION_MAP, questionOptions } from "../supabase/functions/_shared/quickscan/engine.ts";
-import { assertAllowedRecipient, reportMailEnvelope, TEST_ALLOWLIST } from "../supabase/functions/_shared/quickscan/mail-policy.ts";
-import { persistQuickscan, reportNumberFor, UNCERTAIN_ERROR } from "../supabase/functions/_shared/quickscan/persist.ts";
+import { assertAllowedRecipient, reportMailEnvelope, resolveRecipients, TEST_ALLOWLIST } from "../supabase/functions/_shared/quickscan/mail-policy.ts";
+import { OPERATIONAL_COPY_EMAIL } from "../supabase/functions/_shared/mail.ts";
+import { persistQuickscan, reportNumberFor, SAVE_ERROR, UNCERTAIN_ERROR } from "../supabase/functions/_shared/quickscan/persist.ts";
 
 test("contactformulier weigert ontvanger, prijs en ingevulde honeypot", () => {
   const contact = {
@@ -92,8 +93,18 @@ test("keuze hoofdverwarming bevat alleen geselecteerde systemen", () => {
 
 test("testmail blijft beperkt tot de allowlist", () => {
   assert.deepEqual(reportMailEnvelope("customer@example.com", "test"), { to: [TEST_ALLOWLIST[0]] });
+  assert.deepEqual(resolveRecipients("lead_notification", "customer@example.com", "test"), [...TEST_ALLOWLIST]);
   assert.throws(() => assertAllowedRecipient("customer@example.com", "test"));
   assert.doesNotThrow(() => assertAllowedRecipient(TEST_ALLOWLIST[0], "test"));
+});
+
+test("productierapport verstuurt de operationele kopie uitsluitend via bcc", () => {
+  assert.deepEqual(reportMailEnvelope(" CUSTOMER@example.com ", "production"), {
+    to: ["customer@example.com"],
+    bcc: [OPERATIONAL_COPY_EMAIL],
+  });
+  assert.deepEqual(reportMailEnvelope(OPERATIONAL_COPY_EMAIL, "production"), { to: [OPERATIONAL_COPY_EMAIL] });
+  assert.deepEqual(resolveRecipients("report", null, "production"), []);
 });
 
 test("identieke Quickscan-invoer geeft een stabiel rapportnummer", async () => {
@@ -121,4 +132,41 @@ test("onbevestigde opslag wordt niet als succes gemeld", async () => {
   assert.deepEqual(await persistQuickscan(db, input), {
     ok: true, duplicate: true, snapshot: input.snapshot,
   });
+});
+
+test("Quickscan-registratie bewaart de snapshot en gebruikt die van een duplicaat", async () => {
+  const savedSnapshot = { version: 1, saved: true };
+  const input = {
+    reportNumber: "QS-20261029-ABCDEF12",
+    lead: { marker: "lead" },
+    responses: [{ marker: "response" }],
+    report: { report_snapshot: "old", marker: "report" },
+    snapshot: { version: 1 },
+    events: [{ marker: "event" }],
+  };
+  let registered;
+  const db = {
+    register: async (args) => {
+      registered = args;
+      return { data: { duplicate: true, snapshot: savedSnapshot }, error: null };
+    },
+    findReport: async () => { throw new Error("Onverwachte opzoeking"); },
+  };
+  assert.deepEqual(await persistQuickscan(db, input), { ok: true, duplicate: true, snapshot: savedSnapshot });
+  assert.deepEqual(registered, {
+    p_report_number: input.reportNumber,
+    p_lead: input.lead,
+    p_responses: input.responses,
+    p_report: { marker: "report", report_snapshot: input.snapshot },
+    p_events: input.events,
+  });
+});
+
+test("een bevestigde databasefout meldt geen geslaagde Quickscan-opslag", async () => {
+  const input = { reportNumber: "QS-20261029-ABCDEF12", lead: {}, responses: [], report: {}, snapshot: {}, events: [] };
+  const db = {
+    register: async () => ({ data: null, error: { code: "test-error" } }),
+    findReport: async () => { throw new Error("Onverwachte opzoeking"); },
+  };
+  assert.deepEqual(await persistQuickscan(db, input), { ok: false, status: 500, error: SAVE_ERROR, uncertain: false });
 });
