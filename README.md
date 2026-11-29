@@ -6,11 +6,16 @@ De DIMAC-site gebruikt HTML, CSS, TypeScript, `@vandeurenglenn/lite` en Rollup.
 
 Node.js 22 of nieuwer en npm zijn vereist.
 
-De build leest `.env` met Node.js. `SUPABASE_URL` en
-`SUPABASE_PUBLISHABLE_KEY` configureren de browserclient;
-omgevingsvariabelen hebben voorrang op `.env`. Gebruik uitsluitend een
-publieke publishable key: deze waarden komen in de website terecht.
-Servergeheimen horen niet in dit bestand.
+De build leest lokale `.env` met Node.js; kopieer `.env.example` en vul de
+projectwaarden in. `.env` blijft lokaal en wordt door Git genegeerd.
+`SUPABASE_URL` en `SUPABASE_PUBLISHABLE_KEY` configureren de browserclient;
+omgevingsvariabelen hebben voorrang op `.env`. Alleen expliciet ingestelde
+publieke browserwaarden worden in de frontendbundle opgenomen. Andere lokale
+servergeheimen kunnen in `.env` staan, maar productiegeheimen horen in de
+beveiligde server-/Supabase-omgeving en nooit in de browserbundle.
+Vaste site- en bedrijfsgegevens staan in `src/manifest.json` en worden via
+`src/lib/constants.ts` gedeeld. De build neemt deploymentwaarden in diezelfde
+frontendconfiguratie op; HTML krijgt geen inline `__DIMAC_CONFIG__` meer.
 
 ```sh
 npm install
@@ -53,6 +58,21 @@ afzonderlijke voorbereiding en goedkeuring en draaien niet tijdens de site-build
 Het beheerdersdashboard toont naast de tellers grafieken voor opvolgstatus,
 drone-advies en marketingtoestemming. Deze gebruiken dezelfde geladen leads,
 los van de tabelfilters; ontbrekende rapporten worden apart weergegeven.
+
+De Quickscan bundelt gerelateerde vragen over renovaties, documenten, ramen,
+verwarming en keuken/badkamer in één scherm per onderwerp. Leeftijden kunnen
+samen worden ingevuld en daarna per onderdeel via “Apart aanpassen” gewijzigd.
+Bij meerdere verwarmingssystemen blijft de leeftijd gekoppeld aan het toestel
+als de hoofdverwarming verandert. Alleen de leeftijd van de hoofdverwarming
+telt mee in de bestaande score; leeftijden van nevensystemen zijn optionele
+context. Veiligheidsvragen blijven verplicht. Het antwoordoverzicht laat
+gerichte wijzigingen toe en vraagt nieuw toepasselijke ontbrekende antwoorden
+voordat een resultaat wordt getoond.
+
+Publiceer deze vragenlijstwijziging samen met de Supabase Edge Function
+`quickscan-submit`: browser en server delen vragenversie `qs-questions-2.3.6`.
+De bestaande JSON-antwoorden en rapport-snapshots vereisen geen
+databasemigratie. Bestaande opgeslagen rapporten worden niet herberekend.
 
 De Rollup-build ontdekt paginacomponenten en maakt voor elke route een
 HTML-pagina en paginamodule. Rechtstreekse bezoeken en herladen laden de

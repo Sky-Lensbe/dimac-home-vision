@@ -1,13 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../lib/constants';
 
-const config = globalThis.__DIMAC_CONFIG__;
-if (!config?.supabaseUrl || !config.supabasePublishableKey) {
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
   throw new Error("Supabase browser configuration is missing.");
 }
 
-export const supabase = createClient<Database>(config.supabaseUrl, config.supabasePublishableKey, {
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
     storage: brokeredPreviewStorage(),
     persistSession: true,

@@ -15,10 +15,8 @@ test("de PDF-downloadknop gebruikt het component en toont fouten", async (t) => 
     createComment: () => ({}),
   };
   globalThis.CSSStyleSheet = class { replaceSync() {} };
-  globalThis.__DIMAC_CONFIG__ = {
-    supabaseUrl: "https://supabase.example.test",
-    supabasePublishableKey: "sb_publishable_test",
-  };
+  process.env.SUPABASE_URL = "https://supabase.example.test";
+  process.env.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
   await import("../src/frontend/elements/quickscan.ts");
   const Component = registry.get("dimac-quickscan");
   assert.ok(Component);

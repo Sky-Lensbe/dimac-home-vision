@@ -1,29 +1,13 @@
 import { cp, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { loadEnvFile } from "node:process";
 
-export default function frontendSite(discoveredPages) {
-  return { name: "frontend-site", writeBundle: () => buildSite(discoveredPages) };
+export default function frontendSite(discoveredPages, buildConfig) {
+  return { name: "frontend-site", writeBundle: () => buildSite(discoveredPages, buildConfig) };
 }
 
-async function buildSite(discoveredPages) {
-  loadEnvFile(".env");
+async function buildSite(discoveredPages, config) {
   const siteManifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
-  const allowIndexing = process.env.DIMAC_ALLOW_INDEXING === "true";
-  const siteUrl = (process.env.DIMAC_SITE_URL || siteManifest.siteUrl).replace(/\/+$/, "");
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-  let parsedSupabaseUrl;
-  try {
-    parsedSupabaseUrl = new URL(supabaseUrl);
-  } catch (error) {
-    if (!(error instanceof TypeError)) throw error;
-    throw new Error("SUPABASE_URL must be an HTTP(S) URL");
-  }
-  if (!/^https?:$/.test(parsedSupabaseUrl.protocol) || parsedSupabaseUrl.username || parsedSupabaseUrl.password) {
-    throw new Error("SUPABASE_URL must be an HTTP(S) URL without credentials");
-  }
-  if (!supabasePublishableKey?.startsWith("sb_publishable_")) throw new Error("SUPABASE_PUBLISHABLE_KEY must be a public publishable key");
+  const { siteUrl, allowIndexing } = config;
   await mkdir("dist/frontend", { recursive: true });
   for (const name of ["pages", "forms", "quickscan", "admin"]) {
     await cp(`src/frontend/${name}.css`, `dist/frontend/${name}.css`);
@@ -61,11 +45,6 @@ async function buildSite(discoveredPages) {
       .replaceAll('"', "&quot;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;");
-  const config = JSON.stringify({ siteUrl, allowIndexing, supabaseUrl, supabasePublishableKey }).replaceAll(
-    "<",
-    "\\u003c",
-  );
-
   const pages = discoveredPages.filter((page) => page.kind !== "project-detail").map((page) => ({
     ...page,
     output: page.kind === "not-found" ? "404.html" : page.url === "/" ? "index.html" : `${page.url.slice(1)}/index.html`,
@@ -125,7 +104,6 @@ async function buildSite(discoveredPages) {
       '<meta name="theme-color" content="#f7f5f1" />',
       '<meta name="author" content="Dimac" />',
       `<meta name="robots" content="${allowIndexing && !page.noindex ? "index, follow" : "noindex, nofollow"}" />`,
-      `<script>globalThis.__DIMAC_CONFIG__=${config};</script>`,
       `<script>
       globalThis.addEventListener("error", (event) => {
         if (!(event.target instanceof HTMLScriptElement) || event.target.type !== "module") return;

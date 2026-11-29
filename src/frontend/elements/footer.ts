@@ -1,4 +1,4 @@
-import { COMPANY } from "../../lib/site";
+import { COMPANY } from "../../lib/constants";
 import { DimacElement, customElement, html } from "../shared";
 
 @customElement("dimac-footer")

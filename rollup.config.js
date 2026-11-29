@@ -1,11 +1,37 @@
 import path from "node:path";
+import { readFileSync } from "node:fs";
+import { loadEnvFile } from "node:process";
 import json from "@rollup/plugin-json";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import { discoverPages } from "./scripts/discover-pages.js";
 import frontendSite from "./scripts/rollup-frontend-site.js";
 import { transpileTypescript } from "./scripts/transpile-typescript.js";
+
+loadEnvFile(".env");
+const siteManifest = JSON.parse(readFileSync("src/manifest.json", "utf8"));
+const buildConfig = {
+  siteUrl: (process.env.DIMAC_SITE_URL || siteManifest.siteUrl).replace(/\/+$/, ""),
+  allowIndexing: process.env.DIMAC_ALLOW_INDEXING === "true",
+  supabaseUrl: process.env.SUPABASE_URL,
+  supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY,
+};
+let parsedSupabaseUrl;
+try {
+  parsedSupabaseUrl = new URL(buildConfig.supabaseUrl);
+} catch (error) {
+  if (!(error instanceof TypeError)) throw error;
+  throw new Error("SUPABASE_URL must be an HTTP(S) URL");
+}
+if (!/^https?:$/.test(parsedSupabaseUrl.protocol) || parsedSupabaseUrl.username || parsedSupabaseUrl.password) {
+  throw new Error("SUPABASE_URL must be an HTTP(S) URL without credentials");
+}
+if (!buildConfig.supabasePublishableKey?.startsWith("sb_publishable_")) {
+  throw new Error("SUPABASE_PUBLISHABLE_KEY must be a public publishable key");
+}
+
 const pages = discoverPages();
 const virtualPrefix = "\0dimac-page:";
+const constantsPath = path.resolve("src/lib/constants.ts");
 export default {
   input: Object.fromEntries(pages.map((page) => [page.name, `${virtualPrefix}${page.name}`])),
   // TypeScript's decorator helpers reference top-level `this`, which is undefined in ES modules.
@@ -21,6 +47,29 @@ export default {
     assetFileNames: "[name]-[hash][extname]",
   },
   plugins: [
+    {
+      name: "build-constants",
+      resolveId(source, importer) {
+        if (!importer || importer.startsWith("\0")) return null;
+        const resolved = path.resolve(path.dirname(importer), source);
+        if (resolved === constantsPath || `${resolved}.ts` === constantsPath) return constantsPath;
+        return null;
+      },
+      load(id) {
+        if (path.resolve(id) !== constantsPath) return null;
+        const values = {
+          "process.env.DIMAC_SITE_URL": buildConfig.siteUrl,
+          "process.env.DIMAC_ALLOW_INDEXING": String(buildConfig.allowIndexing),
+          "process.env.SUPABASE_URL": buildConfig.supabaseUrl,
+          "process.env.SUPABASE_PUBLISHABLE_KEY": buildConfig.supabasePublishableKey,
+        };
+        let code = readFileSync(constantsPath, "utf8");
+        for (const [expression, value] of Object.entries(values)) {
+          code = code.replaceAll(expression, JSON.stringify(value));
+        }
+        return code;
+      },
+    },
     {
       name: "page-entries",
       resolveId(id) {
@@ -69,6 +118,6 @@ export default {
         return { code: result.outputText, map: result.sourceMapText };
       },
     },
-    frontendSite(pages),
+    frontendSite(pages, buildConfig),
   ],
 };

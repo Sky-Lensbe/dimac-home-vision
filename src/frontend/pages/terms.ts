@@ -1,4 +1,4 @@
-import { COMPANY } from "../../lib/site";
+import { COMPANY } from "../../lib/constants";
 import { LEGAL_POLICY } from "../../data/legal";
 import { DRONE_OPTION, PHYSICAL_PRODUCTS, VAT_LABEL, formatEuro } from "../../data/woningscan";
 import { PublicElement, customElement } from "../shared";

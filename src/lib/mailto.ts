@@ -1,4 +1,4 @@
-import { COMPANY } from "./site";
+import { COMPANY } from "./constants";
 
 /**
  * Bouwt een mailto-link. Standaard naar het bevestigde Dimac-adres; een formulier

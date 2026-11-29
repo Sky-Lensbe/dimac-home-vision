@@ -3,7 +3,7 @@ import { CATEGORIES } from "./quickscan";
 import { withReportRef, type QuickscanReport23, type DomainStatus, type IconId, type ReportV232, type ReportV233 } from "./quickscanReport";
 import { ICONS, ILLUSTRATIONS, type Shape } from "./reportArt";
 import { formatEuro, VAT_LABEL } from "../data/woningscan";
-import { absoluteUrl } from "./site";
+import { absoluteUrl } from "./constants";
 import type { ReportMeta } from "./quickscanPdf";
 
 import { renderSnapshotPdf, reportPdfModel as snapshotModel, type PdfDependencies } from "../../supabase/functions/_shared/quickscan/pdf/render233";
