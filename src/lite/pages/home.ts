@@ -4,6 +4,8 @@ import { track } from "../../lib/analytics";
 import { PublicElement, customElement, html, repeat } from "../shared";
 import { projectCards } from "../project-cards";
 
+export const page = { path: "/" };
+
 const heroImage = "/assets/hero-living-web.webp";
 const renovationImage = "/assets/total-realisation.jpg";
 

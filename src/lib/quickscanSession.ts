@@ -1,4 +1,4 @@
-import { migrateAnswers, type Answers } from "@/lib/quickscan";
+import { migrateAnswers, type Answers } from "./quickscan";
 import { SESSION_KEY } from "./quickscanSessionKey";
 
 export { SESSION_KEY } from "./quickscanSessionKey";

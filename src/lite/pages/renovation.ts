@@ -3,6 +3,8 @@ import "../elements/request-form";
 import { PublicElement, button, customElement, hero, html, section } from "../shared";
 import { faqChevron } from "./faq";
 
+export const page = { path: "/totaalrenovaties", needsForms: true };
+
 const renovationImage = "/assets/total-realisation.jpg";
 
 @customElement("dimac-page-renovation")

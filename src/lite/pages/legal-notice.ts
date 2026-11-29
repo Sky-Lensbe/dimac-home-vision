@@ -2,6 +2,8 @@ import { COMPANY } from "../../lib/site";
 import { PublicElement, customElement } from "../shared";
 import { legalPage } from "./legal";
 
+export const page = { path: "/wettelijke-vermeldingen" };
+
 @customElement("dimac-page-legal-notice")
 class DimacPageLegalNotice extends PublicElement {
   render() {

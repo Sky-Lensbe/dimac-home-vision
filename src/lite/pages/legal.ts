@@ -51,7 +51,7 @@ export function legalPage(path: string, page: { title: string; intro: string; se
           <dt>Btw-nummer</dt><dd>${COMPANY.vatNumber}</dd>
           <dt>Telefoon</dt><dd><a href=${COMPANY.phoneHref}>${COMPANY.phone}</a></dd>
           <dt>E-mail</dt><dd><a href=${`mailto:${COMPANY.email}`}>${COMPANY.email}</a></dd>
-          <dt>Website</dt><dd><a href=${COMPANY.url}>www.dimac.be</a></dd>
+          <dt>Website</dt><dd><a href=${COMPANY.url}>${COMPANY.displayDomain}</a></dd>
         </dl>` : path === "/wettelijke-vermeldingen" && title === "Juridische documenten" ? html`
           <p>De <a href="/algemene-voorwaarden">algemene voorwaarden</a> betreffen de Quickscan, Woningscan, Woningscan Plus en optionele drone-dakscreening. Totaalrenovaties en vastgoedontwikkeling worden afzonderlijk overeengekomen.</p>
           <p>Meer informatie vindt u in de <a href="/privacy">privacyverklaring</a> en het <a href="/cookies">cookiebeleid</a>. Voor consumenten is er informatie over het <a href="/algemene-voorwaarden#herroepingsrecht">herroepingsrecht</a> met een <a href="/algemene-voorwaarden#modelformulier">modelformulier</a>.</p>

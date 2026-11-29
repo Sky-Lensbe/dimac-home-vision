@@ -7,6 +7,8 @@ import {
   section,
 } from "../shared";
 
+export const page = { path: "/over" };
+
 const preparationImage = "/assets/preparation.jpg";
 
 @customElement("dimac-page-about")

@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { transform } from "@swc/core";
+import { transpileTypescript } from "../../scripts/transpile-typescript.js";
 
 export async function resolve(specifier, context, nextResolve) {
   if (specifier.startsWith(".")) {
@@ -22,16 +22,8 @@ export async function load(url, context, nextLoad) {
   const parsed = new URL(url);
   if (parsed.protocol === "file:" && parsed.pathname.endsWith(".ts")) {
     const source = await readFile(fileURLToPath(parsed), "utf8");
-    const output = await transform(source, {
-      filename: fileURLToPath(parsed),
-      jsc: {
-        parser: { syntax: "typescript" },
-        target: "es2022",
-      },
-      module: { type: "es6" },
-      sourceMaps: "inline",
-    });
-    return { format: "module", source: output.code, shortCircuit: true };
+    const output = transpileTypescript(source, fileURLToPath(parsed), { inlineSourceMap: true, inlineSources: true });
+    return { format: "module", source: output.outputText, shortCircuit: true };
   }
   return nextLoad(url, context);
 }

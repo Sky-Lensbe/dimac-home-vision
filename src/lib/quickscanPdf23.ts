@@ -1,10 +1,10 @@
 import { jsPDF } from "jspdf";
-import { CATEGORIES } from "@/lib/quickscan";
-import { withReportRef, type QuickscanReport23, type DomainStatus, type IconId, type ReportV232, type ReportV233 } from "@/lib/quickscanReport";
-import { ICONS, ILLUSTRATIONS, type Shape } from "@/lib/reportArt";
-import { formatEuro, VAT_LABEL } from "@/data/woningscan";
-import { absoluteUrl } from "@/lib/site";
-import type { ReportMeta } from "@/lib/quickscanPdf";
+import { CATEGORIES } from "./quickscan";
+import { withReportRef, type QuickscanReport23, type DomainStatus, type IconId, type ReportV232, type ReportV233 } from "./quickscanReport";
+import { ICONS, ILLUSTRATIONS, type Shape } from "./reportArt";
+import { formatEuro, VAT_LABEL } from "../data/woningscan";
+import { absoluteUrl } from "./site";
+import type { ReportMeta } from "./quickscanPdf";
 
 import { renderSnapshotPdf, reportPdfModel as snapshotModel, type PdfDependencies } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 import { renderSnapshotPdf as render234, type PdfDependencies as PdfDependencies234 } from "../../supabase/functions/_shared/quickscan/pdf/render234";

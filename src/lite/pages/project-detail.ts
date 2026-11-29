@@ -3,6 +3,8 @@ import { track } from "../../lib/analytics";
 import { projectCards } from "../project-cards";
 import { PublicElement, customElement, hero, html, repeat, section } from "../shared";
 
+export const page = { path: "/projecten", kind: "project-detail" };
+
 @customElement("dimac-page-project-detail")
 class DimacPageProjectDetail extends PublicElement {
   render() {

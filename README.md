@@ -18,21 +18,68 @@ lokaal. De tests gebruiken de ingebouwde Node.js-testmodules:
 npm test
 ```
 
-De SQL-migraties en Drizzle-configuratie blijven bewaard, maar de migratietools
-worden niet standaard geïnstalleerd. Databasemigraties vereisen afzonderlijke
-voorbereiding en goedkeuring.
+De formulieren gebruiken momenteel Supabase Edge Functions, die in een
+Deno-compatibele serveromgeving draaien. Een volledige overstap naar Node.js
+vereist een afzonderlijk gehoste Node-server; GitHub Pages kan alleen statische
+bestanden serveren.
 
-De HTML-bronnen staan in `src/index.html` en `src/pages-html/`, met
-paginaspecifieke ingangen in `src/lite/entries/`. Rechtstreekse bezoeken en
-herladen laden de betreffende HTML-pagina. Zodra de shell geladen is, haalt
-interne navigatie de bestemmings-HTML en paginamodule lazy op zonder de shell
-te vervangen.
+De lokale PDF-controle gebruikt Node.js en een synthetische snapshot:
+
+```sh
+node --import ./src/test/register.js scripts/check-quickscan-server-pdf.ts <snapshot.json> <asset-directory> /tmp/report.pdf
+```
+
+De SQL-migraties blijven bewaard, maar migratietools worden niet standaard
+geïnstalleerd. Databasemigraties vereisen afzonderlijke voorbereiding en
+goedkeuring.
+
+De Rollup-build ontdekt paginacomponenten en maakt voor elke route een
+HTML-pagina en paginamodule. Rechtstreekse bezoeken en herladen laden de
+betreffende pagina; interne navigatie haalt die lazy op zonder de shell te
+vervangen. Bestaande HTML-sjablonen staan in `src/index.html` en
+`src/pages-html/`.
 
 Elke pagina is een `LiteElement` met een eigen shadow root en gedeelde stijlen.
 Rollup dedupliceert gedeelde code; stijlen laden vóór de pagina wordt getoond.
 Componenten gebruiken Lite-decorators; Rollup compileert de moderne
-decoratorsyntax. De shell wordt pas geregistreerd nadat de stijlen zijn geladen.
+decoratorsyntax met TypeScript. JavaScript wordt niet geminimaliseerd. De shell
+wordt pas geregistreerd nadat de stijlen zijn geladen.
+PDF's gebruiken de teken- en afbeeldingsfuncties van jsPDF; de optionele
+HTML- en SVG-importfuncties worden niet in de browserbundel opgenomen.
 
-Voeg nieuwe pagina's toe aan `rollup.config.js` en
-`scripts/copy-lite-site.js`. Projectdetailpagina's worden gegenereerd uit
-`src/data/developments.ts`.
+## Gegevens en pagina's aanpassen
+
+Bedrijfsgegevens en de standaard site-URL staan in `src/manifest.json`.
+`VITE_SITE_URL` kan de URL bij een build overschrijven. De gepubliceerde
+tarieven blijven in de gedeelde Woningscan-catalogus staan. Bevestigde
+vastgoedprojecten staan in `src/data/developments.ts`; afbeeldingen en andere
+beschrijvende velden zijn optioneel. Bij een afbeelding hoort een alt-tekst.
+De build maakt automatisch projectpagina's en een sitemap.
+
+Voeg een nieuw component toe aan `src/lite/pages/`, bijvoorbeeld
+`voorbeeld.ts`:
+
+```ts
+import { PublicElement, customElement, html } from "../shared";
+
+export const page = {
+  path: "/voorbeeld",
+  title: "Voorbeeld | Dimac",
+  description: "Beschrijving van deze pagina.",
+};
+
+@customElement("dimac-page-voorbeeld")
+class Voorbeeld extends PublicElement {
+  render() {
+    return html`<h1>Voorbeeld</h1>`;
+  }
+}
+```
+
+Bestandsnaam en componentnaam moeten overeenkomen. `path` is optioneel en
+standaard `/<bestandsnaam>`; `title` en `description` zijn verplicht wanneer
+er geen bestaand HTML-sjabloon is. De metadata bevat uitsluitend vaste
+tekstwaarden en booleans. Voor formulieren kan `needsForms: true` worden
+toegevoegd; `noindex: true` sluit een pagina uit van indexering en de sitemap.
+Na een build is de pagina bereikbaar zonder registratie elders. Voeg eventueel
+zelf een link toe aan de navigatie; die wordt niet automatisch gewijzigd.

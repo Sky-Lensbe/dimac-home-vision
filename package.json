@@ -8,14 +8,12 @@
   },
   "scripts": {
     "dev": "node scripts/serve-lite.js",
-    "build": "rollup -c && node scripts/copy-lite-site.js",
-    "build:dev": "rollup -c --environment BUILD:development && node scripts/copy-lite-site.js",
-    "lint": "eslint .",
+    "build": "rollup -c",
+    "build:dev": "rollup -c --environment BUILD:development",
     "preview": "node scripts/serve-lite.js 4173",
     "test": "node --import ./src/test/register.js --test src/test/*.test.js",
     "test:watch": "node --import ./src/test/register.js --test --watch src/test/*.test.js",
-    "predev": "npm run build",
-    "prebuild": "node scripts/generate-sitemap.js"
+    "predev": "npm run build"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -23,15 +21,8 @@
     "jspdf": "^4.2.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.32.0",
-    "@rollup/plugin-alias": "^6.0.1",
-    "@rollup/plugin-commonjs": "^29.0.3",
     "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-swc": "^0.4.1",
-    "@swc/core": "^1.16.22",
-    "eslint": "^9.32.0",
     "rollup": "^4.68.8",
-    "typescript": "^5.8.3",
-    "typescript-eslint": "^8.38.0"
+    "typescript": "^5.8.3"
   }
 }

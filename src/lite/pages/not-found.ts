@@ -1,5 +1,7 @@
 import { PublicElement, button, customElement, hero, html } from "../shared";
 
+export const page = { path: "/", kind: "not-found", noindex: true };
+
 @customElement("dimac-page-not-found")
 class DimacPageNotFound extends PublicElement {
   render() {

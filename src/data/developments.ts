@@ -9,14 +9,12 @@
 export type DevelopmentStatus = "In ontwikkeling" | "Gerealiseerd" | "Te koop";
 export type DevelopmentType = "Nieuwbouw" | "Transformatie" | "Grondige renovatie";
 
-export interface Development {
+export type Development = {
   slug: string;
   name: string;
   location: string;
   type?: DevelopmentType;
   status?: DevelopmentStatus;
-  cover?: string;
-  coverAlt: string;
   gallery?: { src: string; alt: string }[];
   video?: string;
   summary?: string;
@@ -24,94 +22,70 @@ export interface Development {
   vision?: string;
   interventions?: string[];
   result?: string;
-}
-
-const diestLiving = "/assets/diest-woonruimte.jpg";
-const diestLivingTwo = "/assets/diest-woonruimte-2.jpg";
-const diestKitchen = "/assets/diest-keuken.jpg";
-const herkGevel = "/assets/herk-de-stad-gevel.jpg";
-const herkBadkamer = "/assets/herk-de-stad-badkamer.jpg";
-const paalGevel = "/assets/paal-gevel.jpg";
-const paalBadkamer = "/assets/paal-badkamer.jpg";
-const paalBadkamerTwee = "/assets/paal-badkamer-2.jpg";
-const paalKeuken = "/assets/paal-keuken.jpg";
-const paalTerras = "/assets/paal-terras.jpg";
-const paalTerrasTwee = "/assets/paal-terras-2.jpg";
-const schaffenGevel = "/assets/schaffen-gevel.jpg";
-const schaffenBadkamer = "/assets/schaffen-badkamer.jpg";
-const schaffenWoonruimte = "/assets/schaffen-woonruimte.jpg";
-const schaffenTrap = "/assets/schaffen-trap.jpg";
-const schulenGevel = "/assets/schulen-gevel.jpg";
-const schulenWoonruimte = "/assets/schulen-woonruimte.jpg";
-const schulenBadkamer = "/assets/schulen-badkamer.jpg";
-const schulenBadkamerTwee = "/assets/schulen-badkamer-2.jpg";
-const schulenKeuken = "/assets/schulen-keuken.jpg";
-const schulenKeukenTwee = "/assets/schulen-keuken-2.jpg";
-const schulenTrap = "/assets/schulen-trap.jpg";
-const schulenGevelDrie = "/assets/schulen-gevel-3.jpg";
+} & ({ cover: string; coverAlt: string } | { cover?: never; coverAlt?: never });
 
 export const developments: Development[] = [
   {
     slug: "diest",
     name: "Project Diest",
     location: "Diest",
-    cover: diestLiving,
+    cover: "/assets/diest-woonruimte.jpg",
     coverAlt: "Woonruimte van de vrijstaande woning in Diest",
     gallery: [
-      { src: diestLivingTwo, alt: "Tweede zicht op de woonruimte in Diest" },
-      { src: diestKitchen, alt: "Keuken van de vrijstaande woning in Diest" },
+      { src: "/assets/diest-woonruimte-2.jpg", alt: "Tweede zicht op de woonruimte in Diest" },
+      { src: "/assets/diest-keuken.jpg", alt: "Keuken van de vrijstaande woning in Diest" },
     ],
   },
   {
     slug: "herk-de-stad",
     name: "Project Herk-de-Stad",
     location: "Herk-de-Stad",
-    cover: herkGevel,
+    cover: "/assets/herk-de-stad-gevel.jpg",
     coverAlt: "Gevel van het project in Herk-de-Stad",
     gallery: [
-      { src: herkBadkamer, alt: "Badkamer van het project in Herk-de-Stad" },
+      { src: "/assets/herk-de-stad-badkamer.jpg", alt: "Badkamer van het project in Herk-de-Stad" },
     ],
   },
   {
     slug: "paal",
     name: "Project Paal",
     location: "Paal",
-    cover: paalGevel,
+    cover: "/assets/paal-gevel.jpg",
     coverAlt: "Gevel van het project in Paal",
     gallery: [
-      { src: paalBadkamer, alt: "Badkamer van het project in Paal" },
-      { src: paalBadkamerTwee, alt: "Tweede zicht op de badkamer in Paal" },
-      { src: paalKeuken, alt: "Keuken van het project in Paal" },
-      { src: paalTerras, alt: "Overdekt terras van het project in Paal" },
-      { src: paalTerrasTwee, alt: "Tweede zicht op het overdekte terras in Paal" },
+      { src: "/assets/paal-badkamer.jpg", alt: "Badkamer van het project in Paal" },
+      { src: "/assets/paal-badkamer-2.jpg", alt: "Tweede zicht op de badkamer in Paal" },
+      { src: "/assets/paal-keuken.jpg", alt: "Keuken van het project in Paal" },
+      { src: "/assets/paal-terras.jpg", alt: "Overdekt terras van het project in Paal" },
+      { src: "/assets/paal-terras-2.jpg", alt: "Tweede zicht op het overdekte terras in Paal" },
     ],
   },
   {
     slug: "schaffen",
     name: "Project Schaffen",
     location: "Schaffen",
-    cover: schaffenGevel,
+    cover: "/assets/schaffen-gevel.jpg",
     coverAlt: "Gevel van het project in Schaffen",
     gallery: [
-      { src: schaffenBadkamer, alt: "Badkamer van het project in Schaffen" },
-      { src: schaffenWoonruimte, alt: "Woonruimte van het project in Schaffen" },
-      { src: schaffenTrap, alt: "Traphal van het project in Schaffen" },
+      { src: "/assets/schaffen-badkamer.jpg", alt: "Badkamer van het project in Schaffen" },
+      { src: "/assets/schaffen-woonruimte.jpg", alt: "Woonruimte van het project in Schaffen" },
+      { src: "/assets/schaffen-trap.jpg", alt: "Traphal van het project in Schaffen" },
     ],
   },
   {
     slug: "schulen",
     name: "Project Schulen",
     location: "Schulen",
-    cover: schulenGevel,
+    cover: "/assets/schulen-gevel.jpg",
     coverAlt: "Vooraanzicht van het project in Schulen",
     gallery: [
-      { src: schulenWoonruimte, alt: "Woonruimte van het project in Schulen" },
-      { src: schulenBadkamer, alt: "Badkamer van het project in Schulen" },
-      { src: schulenBadkamerTwee, alt: "Tweede zicht op de badkamer in Schulen" },
-      { src: schulenKeuken, alt: "Keuken van het project in Schulen" },
-      { src: schulenKeukenTwee, alt: "Tweede zicht op de keuken in Schulen" },
-      { src: schulenTrap, alt: "Traphal van het project in Schulen" },
-      { src: schulenGevelDrie, alt: "Derde zicht op de gevel in Schulen" },
+      { src: "/assets/schulen-woonruimte.jpg", alt: "Woonruimte van het project in Schulen" },
+      { src: "/assets/schulen-badkamer.jpg", alt: "Badkamer van het project in Schulen" },
+      { src: "/assets/schulen-badkamer-2.jpg", alt: "Tweede zicht op de badkamer in Schulen" },
+      { src: "/assets/schulen-keuken.jpg", alt: "Keuken van het project in Schulen" },
+      { src: "/assets/schulen-keuken-2.jpg", alt: "Tweede zicht op de keuken in Schulen" },
+      { src: "/assets/schulen-trap.jpg", alt: "Traphal van het project in Schulen" },
+      { src: "/assets/schulen-gevel-3.jpg", alt: "Derde zicht op de gevel in Schulen" },
     ],
   },
 ];
