@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
+import json from "@rollup/plugin-json";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import { discoverPages } from "./scripts/discover-pages.js";
 import liteSite from "./scripts/rollup-lite-site.js";
@@ -38,13 +38,7 @@ export default {
         ].join("\n");
       },
     },
-    {
-      name: "site-manifest",
-      load(id) {
-        if (id !== path.resolve("src/manifest.json")) return;
-        return `export default ${JSON.stringify(JSON.parse(readFileSync(id, "utf8")))};`;
-      },
-    },
+    json(),
     {
       name: "page-preload-manifest",
       generateBundle(_options, bundle) {
@@ -66,7 +60,7 @@ export default {
         this.emitFile({ type: "asset", fileName: "page-manifest.json", source: JSON.stringify(manifest) });
       },
     },
-    nodeResolve({ browser: true, extensions: [".mjs", ".js", ".json", ".node", ".ts"] }),
+    nodeResolve({ browser: true, extensions: [".mjs", ".js", ".ts", ".json", ".node"] }),
     {
       name: "typescript",
       transform(code, id) {

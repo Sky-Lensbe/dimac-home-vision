@@ -1,5 +1,4 @@
-import { developments } from "../../data/developments";
-import { projectCards } from "../project-cards";
+import { developments, projectCards } from "../project-shared";
 import { PublicElement, button, customElement, hero, html, section } from "../shared";
 
 export const page = { path: "/projecten" };

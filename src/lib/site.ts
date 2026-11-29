@@ -3,13 +3,18 @@ import manifest from "../manifest.json" with { type: "json" };
 /**
  * Centrale siteconfiguratie.
  *
- * De basis-URL is configureerbaar via de environment variable VITE_SITE_URL.
+ * De basis-URL is configureerbaar via de environment variable DIMAC_SITE_URL.
  * Zolang die niet gezet is, gebruiken wij het officiële domein dimac.be.
  * Gebruik hier nooit een preview-URL.
  */
 
 declare global {
-  var __DIMAC_CONFIG__: { siteUrl?: string; allowIndexing?: boolean } | undefined;
+  var __DIMAC_CONFIG__: {
+    siteUrl?: string;
+    allowIndexing?: boolean;
+    supabaseUrl?: string;
+    supabasePublishableKey?: string;
+  } | undefined;
 }
 
 const runtimeConfig = globalThis.__DIMAC_CONFIG__;
@@ -42,7 +47,7 @@ export const COMPANY = {
 
 /**
  * Indexering staat uit tot de livegang expliciet bevestigd is.
- * Zet VITE_ALLOW_INDEXING=true bij publicatie op het definitieve domein.
+ * Zet DIMAC_ALLOW_INDEXING=true bij publicatie op het definitieve domein.
  */
 export const ALLOW_INDEXING = runtimeConfig?.allowIndexing === true;
 

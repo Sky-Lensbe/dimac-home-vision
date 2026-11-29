@@ -17,6 +17,11 @@ test("een nieuw paginacomponent en project worden automatisch gebouwd en verwijd
   await Promise.all(["src", "public", "supabase"].map((name) =>
     cp(path.join(root, name), path.join(work, name), { recursive: true })));
   await symlink(path.join(root, "node_modules"), path.join(work, "node_modules"), "junction");
+  await writeFile(path.join(work, ".env"), [
+    'SUPABASE_PROJECT_ID="test-project"',
+    'SUPABASE_URL="https://supabase.example.test"',
+    'SUPABASE_PUBLISHABLE_KEY="sb_publishable_test_key"',
+  ].join("\n"));
   const manifestPath = path.join(work, "src/manifest.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   manifest.company.email = "test@example.test";
@@ -29,19 +34,20 @@ export const page = { path: "/voorbeeld/proef", title: "Test & pagina", descript
 @customElement("dimac-page-proef")
 class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\`; } }
 `);
-  const projects = path.join(work, "src/data/developments.ts");
+  const projects = path.join(work, "src/projects.json");
   const original = await readFile(projects, "utf8");
-  const updated = original.replace(
-    "export const developments: Development[] = [",
-    'export const developments: Development[] = [{ slug: "nieuw", name: "Nieuw", location: "Test" },',
-  );
-  assert.notEqual(updated, original);
-  await writeFile(projects, updated);
+  const updated = [{ slug: "nieuw", name: "Nieuw testproject", location: "Test", status: "Gerealiseerd", type: "Nieuwbouw" }, ...JSON.parse(original)];
+  await writeFile(projects, JSON.stringify(updated));
 
-  const build = (allowIndexing) => execute(process.execPath, [
-    path.join(root, "node_modules/rollup/dist/bin/rollup"),
-    "-c", path.join(root, "rollup.config.js"),
-  ], { cwd: work, env: { ...process.env, VITE_ALLOW_INDEXING: allowIndexing, VITE_SITE_URL: "https://example.test" } });
+  const build = (allowIndexing, overrides = {}) => {
+    const env = { ...process.env, DIMAC_ALLOW_INDEXING: allowIndexing, DIMAC_SITE_URL: "https://example.test" };
+    delete env.SUPABASE_URL;
+    delete env.SUPABASE_PUBLISHABLE_KEY;
+    return execute(process.execPath, [
+      path.join(root, "node_modules/rollup/dist/bin/rollup"),
+      "-c", path.join(root, "rollup.config.js"),
+    ], { cwd: work, env: { ...env, ...overrides } });
+  };
   const read = (file) => readFile(path.join(work, "dist", file), "utf8");
 
   await build("false");
@@ -50,11 +56,14 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.match(html, /<title>Test &amp; pagina<\/title>/);
   assert.ok(html.includes(entries.proef.file));
   assert.match(html, /noindex, nofollow/);
+  assert.ok(html.includes('"supabaseUrl":"https://supabase.example.test"'));
+  assert.ok(html.includes('"supabasePublishableKey":"sb_publishable_test_key"'));
   assert.match(await read("projecten/nieuw/index.html"), /data-project-slug="nieuw"/);
   assert.match(await read("modelformulier-herroeping.txt"), /test@example\.test/);
   const bundles = (await readdir(path.join(work, "dist/lite"))).filter((file) => file.endsWith(".js"));
   const bundleContents = await Promise.all(bundles.map((file) => read(`lite/${file}`)));
   assert.ok(bundleContents.some((content) => content.includes("test@example.test")));
+  assert.ok(bundleContents.some((content) => content.includes("Nieuw testproject") && content.includes("Gerealiseerd") && content.includes("Nieuwbouw")));
   assert.match(await read("robots.txt"), /Disallow: \//);
   assert.match(await read("robots.txt"), /Sitemap: https:\/\/example\.test\/sitemap\.xml/);
   const sitemap = await read("sitemap.xml");
@@ -64,13 +73,16 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
 
   await unlink(component);
   await writeFile(projects, original);
-  await build("true");
+  await build("true", { SUPABASE_URL: "https://override.example.test", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_override" });
   await assert.rejects(read("voorbeeld/proef/index.html"), { code: "ENOENT" });
   await assert.rejects(read("projecten/nieuw/index.html"), { code: "ENOENT" });
   assert.ok(!(await read("sitemap.xml")).includes("/voorbeeld/proef"));
   assert.match(await read("index.html"), /content="index, follow"/);
+  assert.ok((await read("index.html")).includes('"supabaseUrl":"https://override.example.test"'));
+  assert.ok((await read("index.html")).includes('"supabasePublishableKey":"sb_publishable_override"'));
   assert.match(await read("admin/quickscan/index.html"), /content="noindex, nofollow"/);
   assert.match(await read("robots.txt"), /Allow: \//);
+  await assert.rejects(build("false", { SUPABASE_PUBLISHABLE_KEY: "private-key" }), /SUPABASE_PUBLISHABLE_KEY/);
 
   await writeFile(component, `
 export const page = { path: "/contact", title: "Dubbel", description: "Dubbel" };

@@ -6,6 +6,12 @@ De DIMAC-site gebruikt HTML, CSS, TypeScript, `@vandeurenglenn/lite` en Rollup.
 
 Node.js 22 of nieuwer en npm zijn vereist.
 
+De build leest `.env` met Node.js. `SUPABASE_URL` en
+`SUPABASE_PUBLISHABLE_KEY` configureren de browserclient;
+omgevingsvariabelen hebben voorrang op `.env`. Gebruik uitsluitend een
+publieke publishable key: deze waarden komen in de website terecht.
+Servergeheimen horen niet in dit bestand.
+
 ```sh
 npm install
 npm run dev
@@ -50,11 +56,12 @@ HTML- en SVG-importfuncties worden niet in de browserbundel opgenomen.
 ## Gegevens en pagina's aanpassen
 
 Bedrijfsgegevens en de standaard site-URL staan in `src/manifest.json`.
-`VITE_SITE_URL` kan de URL bij een build overschrijven. De gepubliceerde
+`DIMAC_SITE_URL` kan de URL bij een build overschrijven. De gepubliceerde
 tarieven blijven in de gedeelde Woningscan-catalogus staan. Bevestigde
-vastgoedprojecten staan in `src/data/developments.ts`; afbeeldingen en andere
+vastgoedprojecten staan in `src/projects.json`; afbeeldingen en andere
 beschrijvende velden zijn optioneel. Bij een afbeelding hoort een alt-tekst.
-De build maakt automatisch projectpagina's en een sitemap.
+De gedeelde projectweergave staat in `src/lite/project-shared.ts`. De build
+maakt automatisch projectpagina's en een sitemap.
 
 Voeg een nieuw component toe aan `src/lite/pages/`, bijvoorbeeld
 `voorbeeld.ts`:
