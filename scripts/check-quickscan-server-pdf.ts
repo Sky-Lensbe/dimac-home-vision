@@ -1,5 +1,5 @@
 /** Local Node.js probe. No backend access, deployment or provider connection.
- * node --import ./src/test/register.js scripts/check-quickscan-server-pdf.ts
+ * node --import ./test/register.js scripts/check-quickscan-server-pdf.ts
  * <snapshot.json> <asset-directory> <output.pdf>
  * Use a SYNTHETIC snapshot only; output remains under /tmp.
  */

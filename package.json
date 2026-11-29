@@ -11,8 +11,8 @@
     "build": "rollup -c",
     "build:dev": "rollup -c --environment BUILD:development",
     "preview": "node scripts/serve-lite.js 4173",
-    "test": "node --import ./src/test/register.js --test src/test/*.test.js",
-    "test:watch": "node --import ./src/test/register.js --test --watch src/test/*.test.js",
+    "test": "node --import ./test/register.js --test test/*.test.js",
+    "test:watch": "node --import ./test/register.js --test --watch test/*.test.js",
     "predev": "npm run build"
   },
   "dependencies": {
