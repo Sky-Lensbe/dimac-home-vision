@@ -41,6 +41,7 @@ function updateHead(source: Document) {
   for (const selector of [
     'meta[name="description"]', 'meta[name="robots"]', 'link[rel="canonical"]',
     'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]',
+    'script[type="application/ld+json"][data-page-breadcrumbs]',
   ]) {
     const incoming = source.head.querySelector(selector);
     const current = document.head.querySelector(selector);

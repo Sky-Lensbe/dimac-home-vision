@@ -62,6 +62,8 @@ vastgoedprojecten staan in `src/projects.json`; afbeeldingen en andere
 beschrijvende velden zijn optioneel. Bij een afbeelding hoort een alt-tekst.
 De gedeelde projectweergave staat in `src/lite/project-shared.ts`. De build
 maakt automatisch projectpagina's en een sitemap.
+De Woningscan-pagina krijgt breadcrumb-structured-data voor haar zichtbare
+kruimelpad; bij interne navigatie wordt deze metadata mee bijgewerkt.
 
 Voeg een nieuw component toe aan `src/lite/pages/`, bijvoorbeeld
 `voorbeeld.ts`:

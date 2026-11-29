@@ -66,6 +66,18 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.ok(bundleContents.some((content) => content.includes("Nieuw testproject") && content.includes("Gerealiseerd") && content.includes("Nieuwbouw")));
   assert.match(await read("robots.txt"), /Disallow: \//);
   assert.match(await read("robots.txt"), /Sitemap: https:\/\/example\.test\/sitemap\.xml/);
+  const woningscan = await read("woningscan/index.html");
+  const breadcrumb = woningscan.match(/<script type="application\/ld\+json" data-page-breadcrumbs>([\s\S]*?)<\/script>/);
+  assert.ok(breadcrumb);
+  assert.deepEqual(JSON.parse(breadcrumb[1]), {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://example.test/" },
+      { "@type": "ListItem", position: 2, name: "Woningscan" },
+    ],
+  });
+  assert.ok(!(await read("index.html")).includes("data-page-breadcrumbs"));
   const sitemap = await read("sitemap.xml");
   assert.ok(sitemap.includes("https://example.test/voorbeeld/proef"));
   assert.ok(sitemap.includes("https://example.test/projecten/nieuw"));
