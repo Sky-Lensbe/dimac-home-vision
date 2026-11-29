@@ -67,7 +67,7 @@ async function loadPage(url: URL, signal: AbortSignal) {
   if (scriptUrl.origin !== location.origin || !scriptUrl.pathname.startsWith("/lite/") || !scriptUrl.pathname.endsWith(".js")) {
     throw new Error("The destination has an invalid page module.");
   }
-  const module: { route?: PageRoute } = await import(/* @vite-ignore */ scriptUrl.href);
+  const module: { route?: PageRoute } = await import(scriptUrl.href);
   const route = module.route;
   if (!route || typeof route.render !== "function" || !["pages", "quickscan", "admin"].includes(route.style)
     || typeof route.needsForms !== "boolean") throw new Error("The page module has an invalid route.");

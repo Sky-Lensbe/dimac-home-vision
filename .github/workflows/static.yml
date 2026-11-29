@@ -40,7 +40,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_ALLOW_INDEXING: "true"
+          DIMAC_ALLOW_INDEXING: "true"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

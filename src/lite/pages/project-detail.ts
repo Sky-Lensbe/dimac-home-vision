@@ -1,6 +1,5 @@
-import { getDevelopment } from "../../data/developments";
 import { track } from "../../lib/analytics";
-import { projectCards } from "../project-cards";
+import { getDevelopment, projectCards } from "../project-shared";
 import { PublicElement, customElement, hero, html, repeat, section } from "../shared";
 
 export const page = { path: "/projecten", kind: "project-detail" };

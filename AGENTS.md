@@ -2,8 +2,8 @@
 
 - Woningscan prices, product texts and the drone option live only in `supabase/functions/_shared/quickscan/catalog.ts` (no imports), re-exported by `src/data/woningscan.ts`; site, Quickscan recommendation and tests read from there so prices never drift.
 - Contact, renovation and Woningscan forms use contact-submit: validate and persist to admin-only contact_submissions before provider sends; server derives package prices from catalog, idempotency keys prevent duplicate emails, and UI distinguishes saved requests from mailbox delivery.
-- Confirmed projects live in `src/data/developments.ts`; missing images and descriptive fields remain optional so incomplete records never require invented content. When empty, pages show the development approach instead of cards.
-- Indexing is off unless `VITE_ALLOW_INDEXING=true` (page metadata and robots.txt disallow indexing) because the site is not live yet.
+- Confirmed projects live in `src/projects.json`; missing images and descriptive fields remain optional so incomplete records never require invented content. When empty, pages show the development approach instead of cards.
+- Indexing is off unless `DIMAC_ALLOW_INDEXING=true` (page metadata and robots.txt disallow indexing) because the site is not live yet.
 - Analytics events go to `window.dataLayer` via `track()`; never include personal data, and a mailto handoff is not a sent message.
 - Do not put lead-qualification/scoring logic in frontend code; it belongs behind a secured backend.
 - Quickscan rules live only in `supabase/functions/_shared/quickscan/engine.ts` (no imports), shared by browser and server; the server always recomputes. Stored reports are immutable snapshots shown via `src/lib/quickscanSnapshot.ts`, which must never import the engine so old reports are never silently recomputed.

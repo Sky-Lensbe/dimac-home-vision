@@ -1,8 +1,7 @@
 import { DRONE_OPTION, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getProduct } from "../../data/woningscan";
-import { developments } from "../../data/developments";
 import { track } from "../../lib/analytics";
 import { PublicElement, customElement, html, repeat } from "../shared";
-import { projectCards } from "../project-cards";
+import { developments, projectCards } from "../project-shared";
 
 export const page = { path: "/" };
 

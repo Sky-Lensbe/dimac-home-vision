@@ -1,15 +1,29 @@
 import { cp, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { transpileTypescript } from "./transpile-typescript.js";
+import { loadEnvFile } from "node:process";
 
 export default function liteSite(discoveredPages) {
   return { name: "lite-site", writeBundle: () => buildSite(discoveredPages) };
 }
 
 async function buildSite(discoveredPages) {
+  loadEnvFile(".env");
   const siteManifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
-  const allowIndexing = process.env.VITE_ALLOW_INDEXING === "true";
-  const siteUrl = (process.env.VITE_SITE_URL || siteManifest.siteUrl).replace(/\/+$/, "");
+  const allowIndexing = process.env.DIMAC_ALLOW_INDEXING === "true";
+  const siteUrl = (process.env.DIMAC_SITE_URL || siteManifest.siteUrl).replace(/\/+$/, "");
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  let parsedSupabaseUrl;
+  try {
+    parsedSupabaseUrl = new URL(supabaseUrl);
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error("SUPABASE_URL must be an HTTP(S) URL");
+  }
+  if (!/^https?:$/.test(parsedSupabaseUrl.protocol) || parsedSupabaseUrl.username || parsedSupabaseUrl.password) {
+    throw new Error("SUPABASE_URL must be an HTTP(S) URL without credentials");
+  }
+  if (!supabasePublishableKey?.startsWith("sb_publishable_")) throw new Error("SUPABASE_PUBLISHABLE_KEY must be a public publishable key");
   await mkdir("dist/lite", { recursive: true });
   for (const name of ["pages", "forms", "quickscan", "admin"]) {
     await cp(`src/lite/${name}.css`, `dist/lite/${name}.css`);
@@ -47,7 +61,7 @@ async function buildSite(discoveredPages) {
       .replaceAll('"', "&quot;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;");
-  const config = JSON.stringify({ siteUrl, allowIndexing }).replaceAll(
+  const config = JSON.stringify({ siteUrl, allowIndexing, supabaseUrl, supabasePublishableKey }).replaceAll(
     "<",
     "\\u003c",
   );
@@ -59,14 +73,15 @@ async function buildSite(discoveredPages) {
   }));
   const projectPage = discoveredPages.find((page) => page.kind === "project-detail");
 
-  const developmentSource = await readFile("src/data/developments.ts", "utf8");
-  const developmentModule = transpileTypescript(developmentSource, "src/data/developments.ts");
-  const { developments } = await import(
-    `data:text/javascript;base64,${Buffer.from(developmentModule.outputText).toString("base64")}`
+  const developments = JSON.parse(
+    await readFile("src/projects.json", "utf8"),
   );
+  if (!Array.isArray(developments))
+    throw new Error("Invalid developments manifest.");
   const slugs = new Set();
   for (const project of developments) {
     if (
+      typeof project?.slug !== "string" ||
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug) ||
       slugs.has(project.slug)
     ) {
