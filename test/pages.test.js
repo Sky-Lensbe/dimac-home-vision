@@ -6,9 +6,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { discoverPages } from "../../scripts/discover-pages.js";
+import { discoverPages } from "../scripts/discover-pages.js";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const execute = promisify(execFile);
 
 test("een nieuw paginacomponent en project worden automatisch gebouwd en verwijderd", async (t) => {

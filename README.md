@@ -32,7 +32,7 @@ bestanden serveren.
 De lokale PDF-controle gebruikt Node.js en een synthetische snapshot:
 
 ```sh
-node --import ./src/test/register.js scripts/check-quickscan-server-pdf.ts <snapshot.json> <asset-directory> /tmp/report.pdf
+node --import ./test/register.js scripts/check-quickscan-server-pdf.ts <snapshot.json> <asset-directory> /tmp/report.pdf
 ```
 
 De SQL-migraties blijven bewaard, maar migratietools worden niet standaard

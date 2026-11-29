@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateContact } from "../../supabase/functions/contact-submit/validation.ts";
-import { validateQuickscan } from "../../supabase/functions/quickscan-submit/validation.ts";
-import { DRONE_PRICE, getPackage, parseScanParams, scanTotal } from "../data/woningscan.ts";
-import { isComplete, privateSignals, QUESTION_MAP, questionOptions } from "../../supabase/functions/_shared/quickscan/engine.ts";
-import { assertAllowedRecipient, reportMailEnvelope, TEST_ALLOWLIST } from "../../supabase/functions/_shared/quickscan/mail-policy.ts";
-import { persistQuickscan, reportNumberFor, UNCERTAIN_ERROR } from "../../supabase/functions/_shared/quickscan/persist.ts";
+import { validateContact } from "../supabase/functions/contact-submit/validation.ts";
+import { validateQuickscan } from "../supabase/functions/quickscan-submit/validation.ts";
+import { DRONE_PRICE, getPackage, parseScanParams, scanTotal } from "../src/data/woningscan.ts";
+import { isComplete, privateSignals, QUESTION_MAP, questionOptions } from "../supabase/functions/_shared/quickscan/engine.ts";
+import { assertAllowedRecipient, reportMailEnvelope, TEST_ALLOWLIST } from "../supabase/functions/_shared/quickscan/mail-policy.ts";
+import { persistQuickscan, reportNumberFor, UNCERTAIN_ERROR } from "../supabase/functions/_shared/quickscan/persist.ts";
 
 test("contactformulier weigert ontvanger, prijs en ingevulde honeypot", () => {
   const contact = {

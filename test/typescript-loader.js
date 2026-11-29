@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { transpileTypescript } from "../../scripts/transpile-typescript.js";
+import { transpileTypescript } from "../scripts/transpile-typescript.js";
 
 export async function resolve(specifier, context, nextResolve) {
   if (specifier.startsWith(".")) {
