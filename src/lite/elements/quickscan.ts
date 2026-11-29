@@ -224,14 +224,16 @@ class DimacQuickscan extends QuickscanElement {
   }
 
   async downloadPdf() {
+    const status = this.shadowRoot?.querySelector<HTMLElement>("[data-pdf-error]");
+    if (status) status.textContent = "";
     try {
       if (!this.report || !this.meta) throw new Error("Rapportgegevens ontbreken.");
       const { buildReportPdf } = await import("../../lib/quickscanPdf");
       const blob = await buildReportPdf(this.report, this.meta);
       downloadBlob(blob, `DIMAC-Quickscan-${this.meta.reportNumber}.pdf`);
       track("quickscan_report_download");
-    } catch {
-      const status = this.shadowRoot?.querySelector<HTMLElement>("[data-pdf-error]");
+    } catch (error) {
+      console.error("Quickscan PDF download failed.", error);
       if (status) status.textContent = "Uw PDF kon niet worden gemaakt. Uw rapport blijft hieronder beschikbaar.";
     }
   }
@@ -304,7 +306,7 @@ class DimacQuickscan extends QuickscanElement {
       ${this.stage === "report" && savedReport && reportMeta ? html`
         <section class="section quickscan-result quickscan-report"><div class="container container--report"><span class="eyebrow">DIMAC Quickscan · Rapport ${reportMeta.reportNumber}</span><h1>Uw woningrapport is klaar.</h1><p class="quickscan-report__meta">${reportMeta.name} · ${reportMeta.municipality} · ${new Date(reportMeta.date).toLocaleDateString("nl-BE")}</p>
           <p class="quickscan-report__delivery" role="status">${deliveryMessage}</p>
-          <div class="button-row no-print"><button class="button" @click=${this.downloadPdf}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Download mijn PDF</button><button class="button button--outline" @click=${() => window.print()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"></path></svg>Rapport printen</button><button class="button quickscan-action--ghost" @click=${this.restart}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Nieuwe Quickscan</button></div><p class="form-status form-status--error" data-pdf-error role="alert"></p>
+          <div class="button-row no-print"><button class="button" @click=${() => this.downloadPdf()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Download mijn PDF</button><button class="button button--outline" @click=${() => window.print()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"></path></svg>Rapport printen</button><button class="button quickscan-action--ghost" @click=${this.restart}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Nieuwe Quickscan</button></div><p class="form-status form-status--error" data-pdf-error role="alert"></p>
           <div class="report-view">${reportView(savedReport, reportMeta.reportNumber)}</div>
         </div></section>
       ` : ""}
