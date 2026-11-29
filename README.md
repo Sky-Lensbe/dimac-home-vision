@@ -22,7 +22,11 @@ lokaal. De tests gebruiken de ingebouwde Node.js-testmodules:
 
 ```sh
 npm test
+npm run typecheck
 ```
+
+De GitHub Pages-deploy voert beide controles uit vóór de build en publiceert
+niet als een controle of de build mislukt.
 
 De formulieren gebruiken momenteel Supabase Edge Functions, die in een
 Deno-compatibele serveromgeving draaien. Een volledige overstap naar Node.js

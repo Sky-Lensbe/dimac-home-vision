@@ -96,6 +96,23 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.match(await read("robots.txt"), /Allow: \//);
   await assert.rejects(build("false", { SUPABASE_PUBLISHABLE_KEY: "private-key" }), /SUPABASE_PUBLISHABLE_KEY/);
 
+  await t.test("dubbele en ongeldige projectslugs stoppen de build", async () => {
+    for (const entries of [
+      [{ slug: "dubbel", name: "Een", location: "Test" }, { slug: "dubbel", name: "Twee", location: "Test" }],
+      [{ slug: "../ongeldig", name: "Ongeldig", location: "Test" }],
+    ]) {
+      await writeFile(projects, JSON.stringify(entries));
+      await assert.rejects(build("false"), /Invalid or duplicate project slug/);
+    }
+  });
+  await t.test("een leeg projectenmanifest verwijdert oude projectpagina's", async () => {
+    await writeFile(projects, "[]");
+    await build("false");
+    await assert.rejects(read("projecten/diest/index.html"), { code: "ENOENT" });
+    assert.ok(!(await read("sitemap.xml")).includes("/projecten/diest"));
+    assert.match(await read("projecten/index.html"), /<meta name="robots" content="noindex, nofollow"/);
+  });
+
   await writeFile(component, `
 export const page = { path: "/contact", title: "Dubbel", description: "Dubbel" };
 @customElement("dimac-page-proef") class TestPage {}
