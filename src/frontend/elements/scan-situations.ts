@@ -40,7 +40,21 @@ class ScanSituations extends PublicElement {
             <svg class="scan-situations__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${key === "kopen" ? html`<circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6M15.5 7.5l2 2L22 5l-2-2"></path>` : html`<path d="M3 10.5 12 3l9 7.5V21H3z"></path><path d="M9 21v-7h6v7"></path>`}</svg>
             <h3 class="eyebrow">${item.heading}</h3><p class="scan-situations__title">${item.title}</p><p>${item.text}</p>
             <ul>${item.questions.map((question) => html`<li>${question}</li>`)}</ul>
-            <button type="button" role="radio" aria-checked=${String(this.situation === key)} @click=${() => this.choose(key)}>${this.situation === key ? "✓ " : ""}${item.label}.</button>
+            <button type="button" role="radio" aria-checked=${String(this.situation === key)}
+              tabindex=${this.situation === key || (!this.situation && key === "kopen") ? "0" : "-1"}
+              @keydown=${(event: KeyboardEvent) => {
+                if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+                event.preventDefault();
+                const current = event.currentTarget as HTMLButtonElement;
+                const group = current.closest('[role="radiogroup"]');
+                if (!group) return;
+                const radios = [...group.querySelectorAll<HTMLButtonElement>('button[role="radio"]')];
+                const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+                const next = radios[(radios.indexOf(current) + direction + radios.length) % radios.length];
+                next.focus();
+                next.click();
+              }}
+              @click=${() => this.choose(key)}>${this.situation === key ? "✓ " : ""}${item.label}.</button>
           </article>`;
         })}
       </div>
