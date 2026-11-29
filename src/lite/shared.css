@@ -47,6 +47,13 @@
 }
 
 @font-face {
+  font-family: "Inter CTA";
+  src: url("/assets/fonts/Inter-Medium-cta-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Playfair Display";
   src: url("/assets/fonts/PlayfairDisplay-Regular-latin.woff2") format("woff2");
   font-weight: 400;
@@ -146,6 +153,7 @@ h3 { font-size: clamp(1.35rem, 2.4vw, 2rem); }
 .desktop-nav a.is-active { color: hsl(22 78% 48%); }
 .desktop-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 .header-cta, .footer-cta { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 8px 16px; background: hsl(22 78% 48%); color: white; font-size: 12px; font-weight: 500; letter-spacing: .025em; }
+.header-cta { font-family: "Inter CTA", var(--sans); font-feature-settings: "ss01", "cv11"; line-height: 16px; }
 .header-cta:hover, .footer-cta:hover { background: #ad4b13; color: #fff; }
 .menu-toggle { display: none; border: 0; background: none; color: var(--ink); font-size: 24px; cursor: pointer; }
 .mobile-nav { display: none; }
