@@ -59,20 +59,10 @@ Het beheerdersdashboard toont naast de tellers grafieken voor opvolgstatus,
 drone-advies en marketingtoestemming. Deze gebruiken dezelfde geladen leads,
 los van de tabelfilters; ontbrekende rapporten worden apart weergegeven.
 
-De Quickscan bundelt gerelateerde vragen over renovaties, documenten, ramen,
-verwarming en keuken/badkamer in één scherm per onderwerp. Leeftijden kunnen
-samen worden ingevuld en daarna per onderdeel via “Apart aanpassen” gewijzigd.
-Bij meerdere verwarmingssystemen blijft de leeftijd gekoppeld aan het toestel
-als de hoofdverwarming verandert. Alleen de leeftijd van de hoofdverwarming
-telt mee in de bestaande score; leeftijden van nevensystemen zijn optionele
-context. Veiligheidsvragen blijven verplicht. Het antwoordoverzicht laat
-gerichte wijzigingen toe en vraagt nieuw toepasselijke ontbrekende antwoorden
-voordat een resultaat wordt getoond.
-
-Publiceer deze vragenlijstwijziging samen met de Supabase Edge Function
-`quickscan-submit`: browser en server delen vragenversie `qs-questions-2.3.6`.
-De bestaande JSON-antwoorden en rapport-snapshots vereisen geen
-databasemigratie. Bestaande opgeslagen rapporten worden niet herberekend.
+De Quickscan toont één vraag per scherm. Nieuw toepasselijke vragen worden
+alsnog gesteld voordat het resultaat verschijnt. Publiceer wijzigingen in
+de vragenlijst samen met de Supabase Edge Function `quickscan-submit`.
+Bestaande opgeslagen rapporten worden niet herberekend.
 
 De Rollup-build ontdekt paginacomponenten en maakt voor elke route een
 HTML-pagina en paginamodule. Rechtstreekse bezoeken en herladen laden de
