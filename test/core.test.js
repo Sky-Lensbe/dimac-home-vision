@@ -7,6 +7,7 @@ import { isComplete, privateSignals, QUESTION_MAP, questionOptions } from "../su
 import { assertAllowedRecipient, reportMailEnvelope, resolveRecipients, TEST_ALLOWLIST } from "../supabase/functions/_shared/quickscan/mail-policy.ts";
 import { OPERATIONAL_COPY_EMAIL } from "../supabase/functions/_shared/mail.ts";
 import { persistQuickscan, reportNumberFor, SAVE_ERROR, UNCERTAIN_ERROR } from "../supabase/functions/_shared/quickscan/persist.ts";
+import { reportEmail } from "../supabase/functions/_shared/quickscan/delivery.ts";
 
 test("contactformulier weigert ontvanger, prijs en ingevulde honeypot", () => {
   const contact = {
@@ -105,6 +106,11 @@ test("productierapport verstuurt de operationele kopie uitsluitend via bcc", () 
   });
   assert.deepEqual(reportMailEnvelope(OPERATIONAL_COPY_EMAIL, "production"), { to: [OPERATIONAL_COPY_EMAIL] });
   assert.deepEqual(resolveRecipients("report", null, "production"), []);
+});
+
+test("Quickscan-rapportmail gebruikt het publieke DIMAC-SVG-logo", () => {
+  const mail = reportEmail("Test", "QS-20261029-ABCDEF12");
+  assert.match(mail.html, /<img src="https:\/\/www\.dimac\.be\/assets\/dimac-logo\.svg" alt="DIMAC"/);
 });
 
 test("identieke Quickscan-invoer geeft een stabiel rapportnummer", async () => {

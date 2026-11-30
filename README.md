@@ -63,6 +63,8 @@ De Quickscan toont één vraag per scherm. Nieuw toepasselijke vragen worden
 alsnog gesteld voordat het resultaat verschijnt. Publiceer wijzigingen in
 de vragenlijst samen met de Supabase Edge Function `quickscan-submit`.
 Bestaande opgeslagen rapporten worden niet herberekend.
+De rapportmail gebruikt het publieke SVG-logo op `dimac.be`; mailprogramma's kunnen
+externe afbeeldingen blokkeren.
 
 De Rollup-build ontdekt paginacomponenten en maakt voor elke route een
 HTML-pagina en paginamodule. Rechtstreekse bezoeken en herladen laden de

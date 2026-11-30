@@ -4,6 +4,7 @@ export const DELIVERY_MODE: "test" | "live" = "test";
 export const DELIVERY_ENABLED = false;
 export const MAX_DELIVERY_ATTEMPTS = 5;
 export const SENDER = MAIL_IDENTITY;
+export const REPORT_LOGO_URL = "https://www.dimac.be/assets/dimac-logo.svg";
 export type DeliveryStatus = "pending" | "sending" | "accepted" | "delivered" | "failed" | "retry_scheduled";
 export interface DeliveryIdentity { reportId: string; reportNumber: string; recipient: string; synthetic: boolean; generation: number }
 
@@ -46,7 +47,7 @@ export function deliveryMessage(status: DeliveryStatus | "niet_geconfigureerd"):
 }
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] ?? c));
-export function reportEmail(firstName: string, reportNumber: string, logoUrl: string) {
+export function reportEmail(firstName: string, reportNumber: string, logoUrl = REPORT_LOGO_URL) {
   if (!/^QS-\d{8}-[A-Z0-9]{8}$/.test(reportNumber)) throw new Error("INVALID_REPORT_NUMBER");
   if (!/^https:\/\//.test(logoUrl)) throw new Error("INVALID_LOGO_URL");
   const paragraphs = [

@@ -45,6 +45,6 @@ export async function sendReportMail(snapshot: any, meta: { reportNumber: string
   if (String.fromCharCode(...bytes.slice(0, 4)) !== "%PDF") return { status: "failed" as const, detail: "PDF ongeldig" };
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  const mail = reportEmail(firstName, meta.reportNumber, "https://dimac-home-vision.lovable.app/logo-dimac.png");
+  const mail = reportEmail(firstName, meta.reportNumber);
   return await sendMail({ ...mail, ...reportMailEnvelope(email), attachments: [{ filename: `DIMAC-Quickscan-${meta.reportNumber}.pdf`, content: btoa(bin) }] }, `quickscan-report-${meta.reportNumber}`);
 }
