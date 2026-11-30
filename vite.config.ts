@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
           return [{
             tag: "meta",
             attrs: { name: "robots", content: robotsContent },
-            injectTo: "head",
+            injectTo: "head" as const,
           }];
         },
       },

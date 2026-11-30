@@ -48,7 +48,6 @@ import schulenBadkamerTwee from "@/assets/schulen-badkamer-2.jpg?url";
 import schulenKeuken from "@/assets/schulen-keuken.jpg?url";
 import schulenKeukenTwee from "@/assets/schulen-keuken-2.jpg?url";
 import schulenTrap from "@/assets/schulen-trap.jpg?url";
-import schulenGevelTwee from "@/assets/schulen-gevel-2.jpg?url";
 import schulenGevelDrie from "@/assets/schulen-gevel-3.jpg?url";
 
 export const developments: Development[] = [
@@ -112,7 +111,6 @@ export const developments: Development[] = [
       { src: schulenKeuken, alt: "Keuken van het project in Schulen" },
       { src: schulenKeukenTwee, alt: "Tweede zicht op de keuken in Schulen" },
       { src: schulenTrap, alt: "Traphal van het project in Schulen" },
-      { src: schulenGevelTwee, alt: "Tweede zicht op de gevel in Schulen" },
       { src: schulenGevelDrie, alt: "Derde zicht op de gevel in Schulen" },
     ],
   },
