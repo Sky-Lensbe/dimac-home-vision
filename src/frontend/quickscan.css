@@ -54,35 +54,6 @@
 .quickscan-step__optional, .quickscan-step__note { color: var(--muted); font-size: 12px; line-height: 16px; }
 .quickscan-step__optional { margin: 12px 0 0; text-align: right; }
 .quickscan-step__note { margin: 32px 0 0; }
-.quickscan-fields { margin-top: 28px; }
-.quickscan-field { min-width: 0; margin: 0 0 24px; border: 1px solid var(--line); padding: 20px; }
-.quickscan-field legend { max-width: 100%; padding-inline: 6px; font-size: 16px; font-weight: 500; }
-.quickscan-field legend small { display: inline-block; margin-left: 8px; color: var(--muted); font-size: 11px; font-weight: 400; }
-.quickscan-field .answer-grid { margin-top: 16px; }
-.quickscan-field .answer { min-height: 48px; padding: 12px; font-size: 14px; line-height: 20px; }
-.quickscan-field select, .quickscan-shared-age select { width: 100%; min-height: 48px; margin-top: 12px; border: 1px solid var(--line); padding: 10px 12px; background: var(--paper); color: var(--ink); font-size: 14px; }
-.quickscan-shared-age { display: block; margin: 24px 0 16px; border-left: 2px solid var(--accent); padding: 16px; background: var(--warm); }
-.quickscan-shared-age > span { font-weight: 500; }
-.quickscan-shared-age small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.quickscan-age { margin-bottom: 12px; border: 1px solid var(--line); }
-.quickscan-age summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; cursor: pointer; font-size: 13px; list-style: none; }
-.quickscan-age summary > span:last-child { flex: 0 0 auto; color: var(--accent); font-size: 12px; }
-.quickscan-age summary strong { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; }
-.quickscan-age .quickscan-field { margin: 0; border: 0; border-top: 1px solid var(--line); }
-.quickscan-review { margin-top: -80px; padding-block: 64px; }
-.quickscan-review h1 { margin: 24px 0; font-size: clamp(30px, 5vw, 48px); }
-.quickscan-review > .container > p { color: var(--muted); }
-.quickscan-review-group { margin-block: 24px; border: 1px solid var(--line); padding: 20px; }
-.quickscan-review-group h2 { margin: 0 0 16px; font-size: 22px; }
-.quickscan-review-group dl { margin: 0; }
-.quickscan-review-group dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "question edit" "answer edit"; gap: 8px 16px; border-top: 1px solid var(--line); padding-block: 12px; font-size: 13px; }
-.quickscan-review-group dt { grid-area: question; color: var(--muted); }
-.quickscan-review-group dd { grid-area: answer; margin: 0; overflow-wrap: anywhere; }
-.quickscan-review-group button { grid-area: edit; align-self: center; border: 0; background: transparent; cursor: pointer; }
-@media (max-width: 480px) {
-  .quickscan-age summary { align-items: flex-start; flex-direction: column; gap: 8px; }
-  .quickscan-field { padding: 16px 12px; }
-}
 @media (min-width: 640px) {
   .step-indicator small { display: block; }
   .answer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
