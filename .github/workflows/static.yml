@@ -32,19 +32,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
         with:
-          bun-version: latest
-      - name: Use Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: 'npm'
+          node-version: 22
+          cache: npm
       - run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Regression tests
+        run: npm test
       - name: Build
         run: npm run build
         env:
-          VITE_ALLOW_INDEXING: "true"
+          DIMAC_ALLOW_INDEXING: "true"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

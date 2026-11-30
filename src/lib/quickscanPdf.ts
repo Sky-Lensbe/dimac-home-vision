@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
-import type { QuickscanReport } from "@/lib/quickscan";
-import { CATEGORIES } from "@/lib/quickscan";
+import type { QuickscanReport } from "./quickscan";
+import { CATEGORIES } from "./quickscan";
 
 export interface ReportMeta { reportNumber: string; name: string; municipality: string; date: string }
 
@@ -124,20 +124,14 @@ export function buildLegacyPdf(r: QuickscanReport, meta: ReportMeta): Blob {
   return doc.output("blob");
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
-}
+export { downloadBlob } from "./downloadBlob";
 
 /** 2.3-snapshots krijgen de nieuwe opmaak; oudere snapshots exact hun oorspronkelijke opmaak. */
 export async function buildReportPdf(r: QuickscanReport, meta: ReportMeta): Promise<Blob> {
   if ("v23" in r && (r as { v23?: unknown }).v23) {
-    const { buildReportPdf23 } = await import("@/lib/quickscanPdf23");
+    const { buildReportPdf23 } = await import("./quickscanPdf23");
     return buildReportPdf23(r as never, meta);
   }
   return buildLegacyPdf(r, meta);
 }
-export { reportPdfModel } from "@/lib/quickscanPdf23";
+export { reportPdfModel } from "./quickscanPdf23";

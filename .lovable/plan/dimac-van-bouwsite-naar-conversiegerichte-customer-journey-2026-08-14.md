@@ -71,7 +71,7 @@ Compacte hero-hoogte, leesbare typografie, duidelijke CTA-hiërarchie, stapelend
 
 - Nieuw: `src/data/projects.ts`, `src/data/team.ts`, `src/data/reviews.ts`, `src/pages/RealisatieDetail.tsx`, `src/lib/analytics.ts`, componenten `PhaseStrip`, `DisciplineGrid`, `ProjectCard`, `CaseStudy`, `ProjectGallery`, `TeamCard`, `ReviewCard`.
 - Aangepast: `Index.tsx`, `Realisaties.tsx`, `Woningscan.tsx`, `Werkwijze.tsx`, `Contact.tsx`, `Navbar.tsx`, `ServicePage.tsx`, `services.ts`, `App.tsx`, `scripts/generate-sitemap.ts`.
-- Ongewijzigd: `index.css`, `tailwind.config.ts`, kleuren, fonts, logo, bestaande werkende animaties en responsive basis.
+- Styling voor de actieve Lite-site staat in `src/lite/shared.css` en de apart geladen pagina- en componentstylesheets; de oorspronkelijke React-app valt buiten de Rollup-build.
 
 ## Validatie vóór oplevering
 

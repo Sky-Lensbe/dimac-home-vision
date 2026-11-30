@@ -1,17 +1,41 @@
-import { z } from "npm:zod@3";
-const text = z.string().trim().max(200);
-export const Body = z.object({
-  id: z.string().uuid(), type: z.enum(["contact", "renovation", "woningscan"]),
-  name: text.min(1), email: z.string().trim().email().max(255), phone: text.optional(),
-  message: z.string().trim().max(4000).optional(), subject: text.optional(),
-  location: text.optional(), address: text.optional(), timing: text.optional(),
-  budget: text.optional(), start: text.optional(), scope: text.optional(), approach: text.optional(),
-  renovationType: text.optional(), packageId: z.enum(["woningscan", "woningscan-plus"]).optional(),
-  drone: z.boolean().optional(), situation: z.enum(["kopen", "renoveren"]).nullable().optional(),
-  reportRef: z.string().regex(/^QS-\d{8}-[A-Z0-9]{8}$/).nullable().optional(),
-  website: z.string().max(0), startedAt: z.number().int().positive(),
-}).strict().superRefine((d, ctx) => {
-  if (d.type === "contact" && !d.message) ctx.addIssue({ code: "custom", message: "Bericht ontbreekt" });
-  if (d.type === "woningscan" && (!d.packageId || !d.address)) ctx.addIssue({ code: "custom", message: "Pakket of adres ontbreekt" });
-  if (d.type === "renovation" && (!d.renovationType || !d.location)) ctx.addIssue({ code: "custom", message: "Type of locatie ontbreekt" });
-});
+import { isEmail, isPositiveInteger, isRecord, trimmedText } from "../_shared/validation.ts";
+
+const optionalTextFields = [
+  "phone", "subject", "location", "address", "timing", "budget", "start", "scope", "approach", "renovationType",
+] as const;
+const allowedFields = new Set([
+  "id", "type", "name", "email", "message", "packageId", "drone", "situation", "reportRef", "website", "startedAt",
+  ...optionalTextFields,
+]);
+
+export function validateContact(value: unknown) {
+  if (!isRecord(value) || Object.keys(value).some((key) => !allowedFields.has(key))) return { success: false } as const;
+  const { id, type, packageId, drone, situation, reportRef, website, startedAt } = value;
+  const name = trimmedText(value.name, 1, 200);
+  const email = trimmedText(value.email, 1, 255);
+  if (typeof id !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
+    || (type !== "contact" && type !== "renovation" && type !== "woningscan")
+    || name === null || email === null || !isEmail(email)
+    || website !== "" || !isPositiveInteger(startedAt)
+    || (packageId !== undefined && packageId !== "woningscan" && packageId !== "woningscan-plus")
+    || (drone !== undefined && typeof drone !== "boolean")
+    || (situation !== undefined && situation !== null && situation !== "kopen" && situation !== "renoveren")
+    || (reportRef !== undefined && reportRef !== null && (typeof reportRef !== "string" || !/^QS-\d{8}-[A-Z0-9]{8}$/.test(reportRef)))) {
+    return { success: false } as const;
+  }
+  const optional: Partial<Record<(typeof optionalTextFields)[number], string>> = {};
+  for (const key of optionalTextFields) {
+    if (value[key] === undefined) continue;
+    const text = trimmedText(value[key], 0, 200);
+    if (text === null) return { success: false } as const;
+    optional[key] = text;
+  }
+  const message = value.message === undefined ? undefined : trimmedText(value.message, 0, 4000);
+  if (message === null || (type === "contact" && !message)
+    || (type === "woningscan" && (!packageId || !optional.address))
+    || (type === "renovation" && (!optional.renovationType || !optional.location))) return { success: false } as const;
+  return {
+    success: true,
+    data: { id, type, name, email, ...optional, message, packageId, drone, situation, reportRef, website, startedAt },
+  } as const;
+}

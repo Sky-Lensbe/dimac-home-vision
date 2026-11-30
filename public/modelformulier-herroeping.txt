@@ -2,9 +2,9 @@ DIMAC — MODELFORMULIER VOOR HERROEPING
 Dit formulier alleen invullen en terugzenden als u een gesloten overeenkomst
 met een toepasselijk herroepingsrecht wilt herroepen.
 
-Aan: DIMAC BV
-Schansstraat 8, 3290 Diest, België
-E-mail: info@dimac.be
+Aan: __COMPANY_LEGAL_NAME__
+__COMPANY_STREET__, __COMPANY_POSTAL_CODE__ __COMPANY_CITY__, __COMPANY_COUNTRY__
+E-mail: __COMPANY_EMAIL__
 
 Hierbij deel ik/delen wij (*) u mee dat ik/wij (*) onze overeenkomst betreffende
 de verrichting van de volgende dienst herroep/herroepen (*):

@@ -1,7 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { z } from "npm:zod@3";
-import { isComplete, QUESTION_VERSION, type Answers } from "../_shared/quickscan/engine.ts";
+import { isComplete, QUESTION_VERSION } from "../_shared/quickscan/engine.ts";
+import { validateQuickscan } from "./validation.ts";
 import { composeReport } from "../_shared/quickscan/report.ts";
 import { MAIL_MODE, mayReceiveReportMail, resolveRecipients } from "../_shared/quickscan/mail-policy.ts";
 import { sendReportMail } from "../_shared/quickscan/send-report.ts";
@@ -10,18 +10,6 @@ import { findExisting, persistQuickscan, reportNumberFor, type QuickscanStore } 
 
 const CONSENT_VERSION = "qs-consent-2026.10-1";
 const RATE_LIMIT_PER_HOUR = 5;
-
-const Body = z.object({
-  answers: z.record(z.union([z.string().max(40), z.array(z.string().max(40)).max(12)])),
-  firstName: z.string().trim().min(1).max(80),
-  lastName: z.string().trim().min(1).max(80),
-  email: z.string().trim().email().max(255),
-  municipality: z.string().trim().min(2).max(100),
-  phone: z.string().trim().max(30).regex(/^[0-9+()./\s-]*$/).optional().or(z.literal("")),
-  marketingConsent: z.boolean(),
-  website: z.string().max(0).optional().or(z.literal("")), // honeypot
-  startedAt: z.number().int().positive(),
-});
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -37,15 +25,15 @@ Deno.serve(async (req) => {
 
   let raw: unknown;
   try { raw = await req.json(); } catch { return json({ error: "Ongeldige aanvraag" }, 400); }
-  const parsed = Body.safeParse(raw);
-  if (!parsed.success) return json({ error: "Controleer de ingevulde gegevens.", fields: parsed.error.flatten().fieldErrors }, 400);
+  const parsed = validateQuickscan(raw);
+  if (!parsed.success) return json({ error: "Controleer de ingevulde gegevens.", fields: parsed.fields }, 400);
   const d = parsed.data;
 
   // Spamwering: honeypot en onrealistisch snelle invulling.
   if (d.website) return json({ error: "Aanvraag geweigerd" }, 400);
   if (Date.now() - d.startedAt < 20_000) return json({ error: "De vragenlijst werd te snel ingevuld. Probeer opnieuw." }, 400);
 
-  const answers = d.answers as Answers;
+  const answers = d.answers;
   if (!isComplete(answers)) return json({ error: "Niet alle vragen zijn beantwoord." }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

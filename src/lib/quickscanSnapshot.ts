@@ -1,5 +1,5 @@
-import type { QuickscanReport } from "@/lib/quickscan";
-import type { ReportMeta } from "@/lib/quickscanPdf";
+import type { QuickscanReport } from "./quickscan";
+import type { ReportMeta } from "./quickscanPdf";
 
 export type StoredReport = QuickscanReport & { meta: ReportMeta };
 

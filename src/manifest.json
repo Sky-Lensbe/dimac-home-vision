@@ -1,0 +1,22 @@
+{
+  "siteUrl": "https://www.dimac.be",
+  "company": {
+    "name": "Dimac",
+    "legalName": "DIMAC BV",
+    "street": "Schansstraat 8",
+    "postalCode": "3290",
+    "city": "Diest",
+    "country": "België",
+    "countryCode": "BE",
+    "enterpriseNumber": "0479.917.693",
+    "vatNumber": "BE 0479.917.693",
+    "phone": "013 35 53 35",
+    "phoneHref": "tel:+3213355335",
+    "email": "info@dimac.be",
+    "region": "Diest"
+  },
+  "areasServed": ["Limburg", "Vlaams-Brabant"],
+  "description": "Vastgoedontwikkelaar met praktische bouwexpertise. Eigen vastgoedprojecten, totaalrenovaties en Woningscans.",
+  "logo": "/assets/dimac-logo.svg",
+  "image": "/assets/og-dimac.jpg"
+}
