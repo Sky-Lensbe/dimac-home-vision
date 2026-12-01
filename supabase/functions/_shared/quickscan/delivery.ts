@@ -4,7 +4,7 @@ export const DELIVERY_MODE: "test" | "live" = "test";
 export const DELIVERY_ENABLED = false;
 export const MAX_DELIVERY_ATTEMPTS = 5;
 export const SENDER = MAIL_IDENTITY;
-export const REPORT_LOGO_URL = "https://www.dimac.be/assets/dimac-logo.svg";
+export const REPORT_LOGO_URL = "https://www.dimac.be/assets/dimac-logo-circle.svg";
 export type DeliveryStatus = "pending" | "sending" | "accepted" | "delivered" | "failed" | "retry_scheduled";
 export interface DeliveryIdentity { reportId: string; reportNumber: string; recipient: string; synthetic: boolean; generation: number }
 

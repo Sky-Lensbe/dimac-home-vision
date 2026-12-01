@@ -1,5 +1,5 @@
 {
-  "siteUrl": "https://www.dimac.be",
+  "siteUrl": "https://dimac.be",
   "company": {
     "name": "Dimac",
     "legalName": "DIMAC BV",
@@ -17,6 +17,6 @@
   },
   "areasServed": ["Limburg", "Vlaams-Brabant"],
   "description": "Vastgoedontwikkelaar met praktische bouwexpertise. Eigen vastgoedprojecten, totaalrenovaties en Woningscans.",
-  "logo": "/assets/dimac-logo.svg",
+  "logo": "/assets/dimac-logo-circle.svg",
   "image": "/assets/og-dimac.jpg"
 }

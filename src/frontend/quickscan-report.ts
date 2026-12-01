@@ -4,6 +4,7 @@ import { withReportRef, type IconId, type QuickscanReport23, type ReportV232, ty
 import { ICONS, ILLUSTRATIONS, svgPath, type Shape } from "../lib/reportArt";
 import { presentReport234, premiumLink234, recommendationScope234, REPORT_INFORMATION_TITLE } from "../../supabase/functions/_shared/quickscan/presentation234";
 import { track } from "../lib/analytics";
+import { COMPANY } from "../lib/constants";
 import { button, html } from "./shared";
 
 function art(shapes: Shape[], viewBox: string, className: string) {
@@ -42,7 +43,7 @@ function safety(report: QuickscanReport) {
 
 function page(number: number, reportNumber: string, content: unknown) {
   return html`<section class="report-page">
-    <header><img src="/assets/dimac-logo.svg" alt="DIMAC" /><span>Woningscan / Quickscan</span><span>0${number} / 03</span></header>
+    <header><img src="${COMPANY.logo}" alt="DIMAC" /><span>Woningscan / Quickscan</span><span>0${number} / 03</span></header>
     <div class="report-page__content">${content}</div>
     <footer><span>Bouwkundige expertise voor een zekere woning</span><span>${reportNumber}</span></footer>
   </section>`;

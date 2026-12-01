@@ -39,7 +39,7 @@ export const COMPANY = {
   displayDomain: new URL(manifest.siteUrl).host,
   /** Stabiele identiteit voor structured data, één entiteit voor de hele site. */
   id: `${SITE_URL}/#organisatie`,
-  logo: absoluteUrl(manifest.logo),
+  logo: manifest.logo,
   image: absoluteUrl(manifest.image),
 } as const;
 
@@ -53,9 +53,11 @@ export const SUPABASE_URL = process.env.SUPABASE_URL;
 export const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 
 /** Werkgebied: vanuit Diest, in de provincies Limburg en Vlaams-Brabant. */
-export const AREA_SERVED = manifest.areasServed.map((name) =>
-  ({ "@type": "AdministrativeArea", name, containedInPlace: { "@type": "Country", name: manifest.company.country } }),
-);
+export const AREA_SERVED = manifest.areasServed.map((name) => ({
+  "@type": "AdministrativeArea",
+  name,
+  containedInPlace: { "@type": "Country", name: manifest.company.country },
+}));
 
 export const DEFAULT_OG_IMAGE = COMPANY.image;
 
@@ -69,7 +71,13 @@ export function organizationSchema() {
     legalName: COMPANY.legalName,
     telephone: COMPANY.phone,
     vatID: COMPANY.vatNumber,
-    address: { "@type": "PostalAddress", streetAddress: COMPANY.street, postalCode: COMPANY.postalCode, addressLocality: COMPANY.city, addressCountry: COMPANY.countryCode },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: COMPANY.street,
+      postalCode: COMPANY.postalCode,
+      addressLocality: COMPANY.city,
+      addressCountry: COMPANY.countryCode,
+    },
     description: manifest.description,
     url: `${SITE_URL}/`,
     logo: COMPANY.logo,
@@ -93,7 +101,6 @@ export function websiteSchema() {
 }
 
 export interface Crumb {
-
   label: string;
   to?: string;
 }

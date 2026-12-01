@@ -110,7 +110,7 @@ test("productierapport verstuurt de operationele kopie uitsluitend via bcc", () 
 
 test("Quickscan-rapportmail gebruikt het publieke DIMAC-SVG-logo", () => {
   const mail = reportEmail("Test", "QS-20261029-ABCDEF12");
-  assert.match(mail.html, /<img src="https:\/\/www\.dimac\.be\/assets\/dimac-logo\.svg" alt="DIMAC"/);
+  assert.match(mail.html, /<img src="https:\/\/www\.dimac\.be\/assets\/dimac-logo-circle\.svg" alt="DIMAC"/);
 });
 
 test("identieke Quickscan-invoer geeft een stabiel rapportnummer", async () => {

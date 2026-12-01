@@ -12,7 +12,8 @@ import { renderSnapshotPdf as historicalPdf } from "../../supabase/functions/_sh
 export type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 import type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 
-const logoAsset = "/assets/dimac-logo.jpg";
+const logoAsset = "/assets/dimac-logo-circle.png";
+const legacyLogoAsset = "/assets/dimac-logo.jpg";
 const playfairRegular = "/assets/fonts/PlayfairDisplay-Regular.ttf";
 const playfairSemi = "/assets/fonts/PlayfairDisplay-SemiBold.ttf";
 const interRegular = "/assets/fonts/Inter-Regular.ttf";
@@ -20,7 +21,7 @@ const interSemi = "/assets/fonts/Inter-SemiBold.ttf";
 const artBuilding = "/assets/dimac-gebouw.png";
 const artHouse = "/assets/dimac-woning.png";
 export const PDF_ASSETS = {
-  logo: [logoAsset, "/logo-dimac.png"],
+  logo: [logoAsset, legacyLogoAsset, "/logo-dimac.png"],
   fonts: { serif: [playfairRegular, playfairSemi], sans: [interRegular, interSemi] },
   art: { building: [artBuilding], house: [artHouse] },
 };
