@@ -7,4 +7,4 @@
 - Dispatch stored 2.3.6 PDFs through `render236.ts` in browser and server; its frozen-layout fork permits new prose, role labels and official safety links without altering older renderers.
 
 - 2.3.7 changes presentation only: `composeReport236` freezes 2.3.6 prose and `composeReport` changes only the version; online 2.3.7, paragraph helpers and `render237` are isolated so historical dependencies are not edited.
-- `quickscan-submit` keeps `composeReport236` until effective live 2.3.7 frontend/PDF verification; only then switch to `composeReport` and explicitly deploy, preventing unsupported reports.
+- `quickscan-submit` uses `composeReport` after verified live 2.3.7 frontend/PDF support; keep `composeReport236` frozen for historical compatibility, preventing silent changes to older reports.

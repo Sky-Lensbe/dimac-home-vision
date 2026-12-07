@@ -71,5 +71,7 @@
 - [x] Herstelpunt f1188eb en TC02/TC03/TC05-inhoudelijke verificatie vastleggen
 - [x] Afzonderlijke 2.3.7 online/PDF-presentatie met dynamisch grid, veiligheidsindeling en vloeiende paginering; 2.3.6 bevriezen
 - [x] TC01–TC05, inhoud/links, lang/VME/veiligheid/producten en historische invariantie; volledige browserreeks en PDF-pariteit controleren
-- [ ] Live 2.3.7 verifiëren en daarna quickscan-submit uitrollen — geblokkeerd: GitHub-publicatie gebeurt pas na deze beurt
+- [x] Live 2.3.7 verifiëren — 480 rapportweergaven, vijf PDF-/dashboarddownloads en onderschepte mailbijlagen; historische presentatie behouden
+- [x] Uitsluitend quickscan-submit uitgerold na geslaagde frontendverificatie; GET 405/lege POST 400 en bronversies vastgelegd
+- [x] Live keten na uitrol herhaald; uitrolrapport met PDF-pariteit en verificatiegrenzen opgeleverd; manuele acceptatie blijft bij David
 - [x] Vergelijking screenshots/pagina’s, bewijs en resterende grenzen opleveren; werkpakket 5 niet starten
