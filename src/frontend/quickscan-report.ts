@@ -42,7 +42,7 @@ function safety(report: QuickscanReport) {
 
 function page(number: number, reportNumber: string, content: unknown) {
   return html`<section class="report-page">
-    <header><img src="/assets/dimac-logo.svg" alt="DIMAC" /><span>Woningscan / Quickscan</span><span>0${number} / 03</span></header>
+    <header><img src="/assets/dimac-logo-dark.png" alt="DIMAC" /><span>Woningscan / Quickscan</span><span>0${number} / 03</span></header>
     <div class="report-page__content">${content}</div>
     <footer><span>Bouwkundige expertise voor een zekere woning</span><span>${reportNumber}</span></footer>
   </section>`;

@@ -31,7 +31,7 @@ class DimacHeader extends DimacElement {
       
       <header class="site-header">
         <div class="site-wide site-header__inner">
-          <a class="brand" href="/" aria-label="Dimac — home"><img src="/assets/dimac-logo.svg" width="88" height="60" alt="" /></a>
+          <a class="brand" href="/" aria-label="Dimac — home"><img src="/assets/dimac-logo-dark.png" width="88" height="60" alt="" /></a>
           <nav class="desktop-nav" aria-label="Hoofdnavigatie">${nav.map(([href, label]) => html`<a href=${href} class=${href === "/" ? currentPath === "/" ? "is-active" : "" : currentPath === href || currentPath.startsWith(`${href}/`) ? "is-active" : ""}>${label}</a>`)}</nav>
           <a class="header-cta" href="/woningscan#pakketten" @click=${() => track("navigation_cta_click", { page_type: "navigatie", cta_label: "Vraag een Woningscan aan" })}>Vraag een Woningscan aan</a>
           <button class="menu-toggle" @click=${this.toggleMenu} aria-label=${this.open ? "Menu sluiten" : "Menu openen"} aria-expanded=${String(this.open)} aria-controls="mobile-menu">${this.open ? "×" : "☰"}</button>
