@@ -2,7 +2,9 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isComplete, QUESTION_VERSION } from "../_shared/quickscan/engine.ts";
 import { validateQuickscan } from "./validation.ts";
-import { composeReport } from "../_shared/quickscan/report.ts";
+// Release gate: keep issuing 2.3.5 until the 2.3.6 frontend is confirmed on dimac.be.
+// Then switch this import to composeReport and deploy this function explicitly.
+import { composeReport235 as composeReport } from "../_shared/quickscan/report.ts";
 import { MAIL_MODE, mayReceiveReportMail, resolveRecipients } from "../_shared/quickscan/mail-policy.ts";
 import { sendReportMail } from "../_shared/quickscan/send-report.ts";
 import { sendMail, MAIL_SENDER } from "../_shared/mail.ts";

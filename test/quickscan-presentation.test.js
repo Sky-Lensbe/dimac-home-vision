@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
+import { composeReport235 as composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
 import { isComplete } from '../supabase/functions/_shared/quickscan/engine.ts';
 
 const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));

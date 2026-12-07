@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 PROJECT = Path(__file__).resolve().parents[2]
-FIXTURES = json.loads((PROJECT / 'test/fixtures/quickscan-presentation.json').read_text())
+FIXTURES = json.loads(Path(os.environ.get('DIMAC_BROWSER_FIXTURES', str(PROJECT / 'test/fixtures/quickscan-presentation.json'))).read_text())
 OUT = Path(os.environ.get('DIMAC_BROWSER_OUTPUT', '/tmp/browser/quickscan-repair'))
 BASE = os.environ.get('DIMAC_BROWSER_URL', 'http://localhost:8080').rstrip('/')
 SVG = 'http://www.w3.org/2000/svg'
@@ -42,6 +42,20 @@ MEASURE = """el => {
  };
 }"""
 
+async def source_probe(page, el):
+    module = os.environ.get('DIMAC_BROWSER_SOURCE_PROBE')
+    if not module:
+        return
+    await page.route('**/__236_test__/report.js', lambda route: route.fulfill(body=Path(module).read_text(), content_type='text/javascript'))
+    await el.evaluate("""async e => {
+      const {reportView}=await import('/__236_test__/report.js');
+      const {b:html}=await import('/frontend/start-page-DE6ygBn2.js');
+      const original=e.render;
+      e.render=function(){if(this.stage!=='report'||!this.report)return original.call(this);
+        return html`<section class="section quickscan-result"><div class="container"><div class="report-view">${reportView(this.report,this.meta.reportNumber)}</div></div></section>`;
+      };
+    }""")
+
 async def settle(page):
     await page.evaluate('document.fonts.ready')
     await page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))')
@@ -55,7 +69,7 @@ async def main():
     shots.mkdir(exist_ok=True)
     observations = []
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        browser = await getattr(p, os.environ.get('DIMAC_BROWSER_ENGINE', 'chromium')).launch(headless=True)
         for width in [320, 390, 768, 1280]:
             context = await browser.new_context(viewport={'width': width, 'height': 1800 if width >= 768 else 844})
             page = await context.new_page()
@@ -69,6 +83,7 @@ async def main():
             await page.goto(BASE + '/woningscan/quickscan', wait_until='networkidle')
             el = page.locator('dimac-quickscan')
             await el.wait_for()
+            await source_probe(page, el)
             for name, report in FIXTURES.items():
                 await display(el, report)
                 await settle(page)
@@ -92,7 +107,14 @@ async def main():
                             assert abs(line['x' + suffix] - (circle['x'] + circle['w']/2 - b['x'])) < 1
                             assert abs(line['y' + suffix] - (circle['y'] + circle['h']/2 - b['y'])) < 1
                 rec = report['v23']['recommendation']
-                if rec['price'] is not None:
+                acute = report.get('reportVersion') in ['qs-report-2.3.5','qs-report-2.3.6'] and bool(report.get('v235', {}).get('acute'))
+                if acute:
+                    assert data['price'] is None and not data['ctas'], (name, 'commercial safety regression')
+                    assert await page.locator('.report-safety[role=alert]').count() == 1
+                    assert not await page.locator('.report-recommendation details').count()
+                    for source in report.get('v235', {}).get('sources', []):
+                        assert await page.locator('.report-recommendation a[href="'+source['url']+'"]').count() == 1
+                elif rec['price'] is not None:
                     assert data['price'] and 30 <= data['price']['size'] <= 36, (name, 'price typography')
                 else:
                     assert data['price'] is None
@@ -100,13 +122,14 @@ async def main():
                     assert cta['label']
                     if not cta['disabled']:
                         assert contrast(cta['color'], cta['bg']) >= 4.5, (width, name, 'CTA contrast', cta)
-                if rec['ctaPath']:
+                if not acute and rec['ctaPath']:
                     assert data['ctas'][0]['href'] == reference(rec['ctaPath'], report['meta']['reportNumber'])
                     assert data['ctas'][0]['label'].startswith(rec['ctaLabel'])
-                elif rec['productId']:
+                elif not acute and rec['productId']:
                     assert data['ctas'][0]['disabled'] and data['ctas'][0]['href'] is None
-                assert data['ctas'][-1]['href'] == rec['infoPath']
-                if rec['secondary']:
+                if not acute:
+                    assert data['ctas'][-1]['href'] == rec['infoPath']
+                if not acute and rec['secondary']:
                     secondary=page.locator('.report-recommendation a').filter(has_text=rec['secondary']['name']).last
                     assert await secondary.get_attribute('href') == reference(rec['secondary']['path'], report['meta']['reportNumber'])
                 for link in data['links']:
@@ -120,7 +143,7 @@ async def main():
                         if await loc.count():
                             await loc.screenshot(path=str(shots / f'{name}-{width}-{label}.png'))
                     await page.locator('dimac-header').evaluate_all('es=>es.forEach(e=>e.style.removeProperty("visibility"))')
-                if rec['drone']:
+                if not acute and rec['drone']:
                     details=page.locator('.report-recommendation details')
                     if not await details.evaluate('e=>e.open'):
                         await details.locator('summary').click()
@@ -152,6 +175,7 @@ async def main():
         await page.goto(BASE+'/woningscan/quickscan',wait_until='networkidle')
         el=page.locator('dimac-quickscan')
         await el.wait_for()
+        await source_probe(page, el)
         await el.evaluate('async e=>{e.stage="form";e.requestRender();await e.rendered}')
         await page.locator('input[name=firstName]').fill('Synthetisch')
         await page.locator('input[name=lastName]').fill('Test')
@@ -184,6 +208,6 @@ async def main():
         await context.close()
         await browser.close()
     (OUT/'results.json').write_text(json.dumps(observations,indent=2))
-    print('60 report views passed; 15 icon contracts passed; mocked submit-to-result passed; long captions passed')
+    print(f'{len(FIXTURES)*4} report views passed; 15 icon contracts passed; mocked submit-to-result passed; long captions passed; source_probe={bool(os.environ.get("DIMAC_BROWSER_SOURCE_PROBE"))}')
 
 asyncio.run(main())

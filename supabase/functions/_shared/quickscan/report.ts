@@ -16,7 +16,8 @@ import { DRONE_OPTION, getProduct, VAT_RATE, type ProductId } from "./catalog.ts
 import { ASBESTOS, LEGAL_SOURCES, LEGAL_VERIFIED_AT, LEGAL_VERSION, RENOVATION_OBLIGATION, type LegalSourceId } from "./legal.ts";
 
 import { acuteConclusion235, isAcuteSafety, safetyInstruction235, SAFETY_SOURCES_235, SAFETY_VERIFIED_AT_235, type AcuteSafetyId } from "./safety235.ts";
-export const REPORT_VERSION_23 = "qs-report-2.3.5";
+import { refineContent236, type Content236 } from "./content236.ts";
+export const REPORT_VERSION_23 = "qs-report-2.3.6";
 export const REPORT_EXTENSION_232 = "v232";
 export const REPORT_EXTENSION_233 = "v233";
 export const REPORT_EXTENSION_234 = "v234";
@@ -861,7 +862,7 @@ export function premiums(a: Answers): Premiums {
 }
 
 // ---------- Compositie ----------
-export function composeReport(answers: Answers) {
+export function composeReport235(answers: Answers) {
   const base = buildReport(answers);
   const a = base.answers;
   const b = { privateFlags: base.safety.filter((s) => !s.collective).map((s) => s.id as SafetyId), collectiveFlags: base.safety.filter((s) => s.collective).map((s) => s.id as SafetyId) };
@@ -884,7 +885,7 @@ export function composeReport(answers: Answers) {
   const illustration: IllustrationId = (["open", "halfopen", "gesloten", "appartement"].includes(a.Q02 as string) ? a.Q02 : "ander") as IllustrationId;
   return {
     ...base,
-    reportVersion: REPORT_VERSION_23,
+    reportVersion: "qs-report-2.3.5",
     notices,
     // Neutrale vervolgstap blijft bewaard voor compatibiliteit; de 2.3-weergave gebruikt de aanbeveling.
     v23: {
@@ -944,7 +945,10 @@ function acute235(safety: { id: string; collective?: boolean }[]) {
     verifiedAt: SAFETY_VERIFIED_AT_235,
   };
 }
-export type QuickscanReport23 = ReturnType<typeof composeReport>;
+export function composeReport(answers: Answers) {
+  return refineContent236(composeReport235(answers));
+}
+export type QuickscanReport23 = ReturnType<typeof composeReport235> & { v236?: Content236 };
 export type ReportV23 = QuickscanReport23["v23"];
 export type ReportV232 = QuickscanReport23["v232"];
 export type ReportV233 = QuickscanReport23["v233"];

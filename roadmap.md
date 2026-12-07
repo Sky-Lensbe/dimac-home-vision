@@ -52,3 +52,12 @@
 ## Open — wacht op afzonderlijk akkoord van de gebruiker
 - [x] Eerdere 2.3.4-serveruitrol en vijf synthetische servertests (zoals bevestigd in vorige oplevering); niet herhaald voor deze correctieronde
 - [ ] Publicatie — geblokkeerd: nooit zonder expliciete toestemming
+
+## Werkpakket 3 — rapport 2.3.6
+- [x] Herstelpunt en actuele lokale/live versies vastleggen
+- [x] Alle contextafhankelijke adviesteksten versiegebonden implementeren; historische inhoud bevriezen
+- [x] Online/PDF/print/servermail/dashboard-dispatch toegevoegd; productie-download/print/dashboard nog te bevestigen
+- [x] Exacte TC01–TC05 en aanvullende varianten: 105 tests geslaagd; browserbronproef 288 weergaven; vijf PDF’s gecontroleerd
+- [ ] Frontend live bevestigen, daarna import naar composeReport omschakelen en quickscan-submit uitrollen — geblokkeerd: GitHub-sync volgt pas na antwoord; live/preview serveert nog 2.3.5
+- [x] Implementatierapport met voorbeelden, versies en verificatiegrenzen opleveren
+- [ ] Afwijkende TC05-productievariant controleren — volledige exacte invoer ontbreekt

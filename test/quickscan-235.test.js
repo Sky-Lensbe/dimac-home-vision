@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { jsPDF } from 'jspdf';
-import { composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
+import { composeReport235 as composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
 import { safetyFlags } from '../supabase/functions/_shared/quickscan/engine.ts';
 import { presentReport235, isAcute235 } from '../supabase/functions/_shared/quickscan/presentation235.ts';
 import { renderSnapshotPdf as render235 } from '../supabase/functions/_shared/quickscan/pdf/render235.ts';
