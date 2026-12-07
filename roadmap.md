@@ -1,5 +1,12 @@
 # Roadmap
 
+## Online Quickscan — visueel herstel 7 december 2026
+- [x] Herstelpunt vóór wijzigingen vastleggen; toestemming voor mogelijke automatische main-publicatie ontvangen
+- [x] SVG, diagrammen, CTA-contrast, prijs en mobiele opmaak uitsluitend online herstellen
+- [x] Vijftien varianten op 320/390/768/1280 px; regressies en functionele invariantie controleren
+- [x] Bestaande tests (35/35) en automatische buildcontrole; screenshots en oplevering
+- [ ] Effectieve live versie na automatische synchronisatie controleren — pas mogelijk na synchronisatie
+
 ## Supabase-typen na verbindingswijziging
 - [x] Bestaand applicatieschema herstellen voor getypeerde dashboardqueries, zonder verbindings- of databasewijzigingen
 - [ ] Tabellen in de nieuw gekoppelde database beschikbaar maken — geblokkeerd: database is leeg; bestaande migraties vereisen afzonderlijk akkoord

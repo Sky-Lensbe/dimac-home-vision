@@ -1,4 +1,5 @@
 import { LiteElement, customElement, html, listen, property, repeat } from "@vandeurenglenn/lite";
+export { svg } from "lit-html";
 
 const sharedText = document.querySelector<HTMLStyleElement>("#dimac-shared-styles")?.textContent;
 if (!sharedText) throw new Error("The inline shared stylesheet is missing.");

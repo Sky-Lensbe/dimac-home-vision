@@ -4,12 +4,13 @@ import { withReportRef, type IconId, type QuickscanReport23, type ReportV232, ty
 import { ICONS, ILLUSTRATIONS, svgPath, type Shape } from "../lib/reportArt";
 import { presentReport234, premiumLink234, recommendationScope234, REPORT_INFORMATION_TITLE } from "../../supabase/functions/_shared/quickscan/presentation234";
 import { track } from "../lib/analytics";
-import { button, html } from "./shared";
+import { button, html, svg } from "./shared";
+import "./elements/report-diagram";
 
 function art(shapes: Shape[], viewBox: string, className: string) {
   return html`<svg viewBox=${viewBox} class=${className} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes.map((shape) => shape.k === "c"
-    ? html`<circle cx=${shape.x} cy=${shape.y} r=${shape.r} stroke-width=${shape.w ?? 1.4} stroke-dasharray=${shape.dash ? "2 2" : ""} class=${shape.accent ? "report-art-accent" : ""} fill=${shape.fill ? "currentColor" : "none"}></circle>`
-    : html`<path d=${svgPath(shape)} stroke-width=${shape.w ?? 1.4} stroke-dasharray=${shape.dash ? "2 2" : ""} class=${shape.accent ? "report-art-accent" : ""} fill=${shape.fill ? "currentColor" : "none"}></path>`)}</svg>`;
+    ? svg`<circle cx=${shape.x} cy=${shape.y} r=${shape.r} stroke-width=${shape.w ?? 1.4} stroke-dasharray=${shape.dash ? "2 2" : ""} class=${shape.accent ? "report-art-accent" : ""} fill=${shape.fill ? "currentColor" : "none"}></circle>`
+    : svg`<path d=${svgPath(shape)} stroke-width=${shape.w ?? 1.4} stroke-dasharray=${shape.dash ? "2 2" : ""} class=${shape.accent ? "report-art-accent" : ""} fill=${shape.fill ? "currentColor" : "none"}></path>`)}</svg>`;
 }
 
 function icon(id: IconId) {
@@ -17,15 +18,10 @@ function icon(id: IconId) {
 }
 
 function connectionDiagram(nodes: { icon: IconId; label: string; caption: string }[]) {
-  const positions = nodes.length === 3 ? [[50, 14], [16, 70], [84, 70]] : [[22, 40], [78, 40]];
-  return html`<div class="report-diagram">
-    <svg viewBox="0 0 100 80" aria-hidden="true">${positions.map((point, index) => {
-      if (nodes.length === 2 && index === 1) return "";
-      const next = positions[(index + 1) % positions.length];
-      return html`<line x1=${point[0]} y1=${point[1]} x2=${next[0]} y2=${next[1]} stroke="currentColor" stroke-width=".4" stroke-dasharray="1.5 1.5"></line>`;
-    })}</svg>
-    ${nodes.map((node, index) => html`<div class="report-diagram__node" style=${`left:${positions[index][0]}%;top:${positions[index][1] / 80 * 100}%`}><span>${icon(node.icon)}</span><strong>${node.label}</strong><small>${node.caption}</small></div>`)}
-  </div>`;
+  return html`<dimac-report-diagram class="report-diagram report-diagram--${nodes.length}">
+    <svg aria-hidden="true">${nodes.slice(1).map(() => svg`<line stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 4"></line>`)}</svg>
+    ${nodes.map((node) => html`<div class="report-diagram__node"><span>${icon(node.icon)}</span><strong>${node.label}</strong><small>${node.caption}</small></div>`)}
+  </dimac-report-diagram>`;
 }
 
 function barometer(report: QuickscanReport, showNote = true) {
@@ -69,14 +65,14 @@ function modernReport(snapshot: QuickscanReport23, reportNumber: string) {
         ${modern ? html`<figure class="report-art"><img src="/assets/dimac-gebouw.png" alt="DIMAC architectuurtekening van een gebouw" /><img src="/assets/dimac-woning.png" alt="DIMAC architectuurtekening van een woning" /></figure>` : html`<figure class="report-illustration">${art(ILLUSTRATIONS[v.illustration], "0 0 220 150", "report-illustration__svg")}<figcaption>Illustratie, geen weergave van uw woning</figcaption></figure>`}
       </div>
       ${modern ? html`<p class="report-motto">Vastgoed ontwikkelen. Expertise delen. <span>Waarde creëren.</span></p>` : ""}
-      <div class="report-box report-box--warm"><p class="eyebrow">Uw renovatiebarometer</p>${barometer(report, !modern)}</div>
+      <div class="report-box report-box--warm report-meter"><p class="eyebrow">Uw renovatiebarometer</p>${barometer(report, !modern)}</div>
       ${v.highlights.length ? modern ? html`<div class="report-highlights-heading"><h3>Dit verdient uw aandacht</h3><span>Op basis van uw antwoorden</span></div><ol class="report-highlights">${v.highlights.map((item, index) => html`<li class=${item.safety ? "report-highlight--safety" : ""}><div class="report-highlight-title">${icon(item.icon)}<div><span>${String(index + 1).padStart(2, "0")}</span><strong>${item.title}</strong></div></div><p>${item.short}</p><i aria-hidden="true"></i></li>`)}</ol>` : html`<h3>Dit verdient uw aandacht</h3><ol class="report-highlights">${v.highlights.map((item, index) => html`<li class=${item.safety ? "report-highlight--safety" : ""}>${icon(item.icon)}<span>${String(index + 1).padStart(2, "0")}</span><strong>${item.title}</strong><p>${item.short}</p></li>`)}</ol>` : ""}
       <div class="report-conclusion"><p class="eyebrow">Eerste conclusie</p><p>${x3?.conclusion ?? v.conclusion}</p></div>
     `)}
     ${page(2, reportNumber, html`
       ${modern ? html`<div class="report-section-heading"><div><p class="eyebrow">Analyse per bouwdeel</p><h2>De resultaten in detail.</h2></div><p>Per bouwdeel ziet u de gemelde signalen, ontbrekende informatie en aandachtspunten.</p></div>` : html`<p class="eyebrow">Analyse per bouwdeel</p><h2>De resultaten in detail.</h2><p>Op basis van uw antwoorden geven we per thema een eerste inschatting. Dit is een indicatie en geen technische diagnose. Een lage score bewijst niet dat een onderdeel in orde is.</p>`}
       <ul class="report-items report-domains">${v.domains.map((domain) => html`<li>${icon(domain.icon)}<div class="report-item-content"><strong>${domain.title}</strong><p>${domain.analysis}</p>${domain.missing ? html`<p class="report-small">${domain.missing}</p>` : ""}${domain.scopeNote ? html`<p class="report-small">${domain.scopeNote}</p>` : ""}</div><span class="report-status report-status--${domain.status}">${domain.statusLabel}</span></li>`)}</ul>
-      ${v.connections.length ? html`<div class="report-box report-box--warm"><p class="eyebrow">Wat vertellen uw antwoorden samen?</p><h3>Verbanden die het verschil maken.</h3>${v.connections.map((connection) => html`<article class="report-connection">${connectionDiagram(connection.nodes)}<div><strong>${connection.title}</strong><p>${connection.text}</p>${!modern ? html`<p class="report-small">Een mogelijk verband, geen bewezen oorzaak.</p>` : ""}</div></article>`)}</div>` : ""}
+      ${v.connections.length ? html`<div class="report-box report-box--warm report-connections"><p class="eyebrow">Wat vertellen uw antwoorden samen?</p><h3>Verbanden die het verschil maken.</h3>${v.connections.map((connection) => html`<article class="report-connection"><strong>${connection.title}</strong>${connectionDiagram(connection.nodes)}<div><p>${connection.text}</p>${!modern ? html`<p class="report-small">Een mogelijk verband, geen bewezen oorzaak.</p>` : ""}</div></article>`)}</div>` : ""}
       ${x && modern ? html`<div class="report-box report-energy"><p class="eyebrow">Energie en mogelijke verplichtingen</p><h3>${x.energy.title}</h3><p>${x.energy.text}</p>${x.energy.points.length ? html`<ul>${x.energy.points.map((item) => html`<li>${item}</li>`)}</ul>` : ""}
         ${x.legal.length ? html`<div class="report-legal">${x.legal.map((legal) => html`<article class="report-legal-item"><strong>${legal.title}</strong><p>${legal.text}</p><ul>${legal.verify.map((item) => html`<li>${item}</li>`)}</ul><p class="report-small">Bron: ${legal.sources.map((source) => html`<a href=${source.url} target="_blank" rel="noopener noreferrer">${source.label}</a> `)}</p></article>`)}
         <p class="report-small">Informatieve context, geen individueel juridisch advies. Gecontroleerd op ${new Date(x.legalVerifiedAt).toLocaleDateString("nl-BE")}.</p></div>` : ""}
@@ -89,7 +85,7 @@ function modernReport(snapshot: QuickscanReport23, reportNumber: string) {
         <p>${x4.premiums.note}</p><ul>${x4.premiums.sources.map((source) => { const link = premiumLink234(source); return html`<li><a href=${link.url} target="_blank" rel="noopener noreferrer">${link.label}</a><p class="report-small">${link.caption}</p></li>`; })}</ul><p class="report-small">${x4.premiums.closing}</p>
       </div>` : ""}
       ${x3?.coverage || v.information?.topics.length || report.unknown.items.length || report.unknown.skipped?.length ? html`<h3>Wat weten we nog niet?</h3><p><strong>${x3?.coverage?.label ?? report.unknown.label}.</strong> ${v.information?.sentence ?? report.unknown.sentence}</p>${report.unknown.skipped?.length ? html`<p class="report-small">Overgeslagen: ${report.unknown.skipped.map((item) => item.label).join("; ")}.</p>` : ""}` : ""}
-      ${report.notices?.map((notice) => html`<article class="report-conclusion"><strong>${notice.title}</strong><p>${notice.text}</p></article>`)}
+      ${report.notices?.map((notice) => html`<article class="report-notice"><strong>${notice.title}</strong><p>${notice.text}</p></article>`)}
       ${report.apartment ? html`<div class="report-box"><p class="eyebrow">Mede-eigendom</p><h3>Uw appartement en de VME</h3>
         ${v.coOwnership ? html`<div class="report-highlights">${v.coOwnership.cards.map((card) => html`<article>${icon(card.icon)}<strong>${card.title}</strong><p>${card.text}</p>${card.uncertain ? html`<small>Nog te verduidelijken</small>` : ""}</article>`)}</div>
           ${report.apartment.groups?.filter((group) => group.signals.length && group.title !== "Financiële onzekerheden").map((group) => html`<article><strong>${group.title}</strong><ul>${group.signals.map((item) => html`<li>${item}</li>`)}</ul></article>`)}
@@ -105,13 +101,13 @@ function modernReport(snapshot: QuickscanReport23, reportNumber: string) {
       ${documents.length ? html`<div class="report-box report-box--warm"><p class="eyebrow">Handige documenten</p><h3>Documenten om op te vragen.</h3><ul class="report-documents">${documents.map((doc) => modern ? html`<li>${icon("doc")}<div><div class="report-document-heading"><span>${doc.label}</span><span class="report-document-status">${doc.statusLabel}</span>${"contentLabel" in doc && doc.contentLabel ? html`<span class="report-document-content">${doc.contentLabel}</span>` : ""}</div>${doc.note ? html`<p class="report-small">${doc.note}</p>` : ""}</div></li>` : html`<li>${icon("doc")}<div><strong>${doc.label}</strong> · ${doc.statusLabel}${"contentLabel" in doc && doc.contentLabel ? html` · ${doc.contentLabel}` : ""}${doc.note ? html`<p class="report-small">${doc.note}</p>` : ""}</div></li>`)}</ul><p class="report-small">Een onbekend document is niet automatisch afwezig.</p></div>` : ""}
       <div class="report-box report-recommendation"><p class="eyebrow">Uw aanbevolen volgende stap</p>
         ${rec.safetyFirst ? html`<p class="report-danger">Volg eerst het veiligheidsadvies bovenaan dit rapport. Een Woningscan vervangt geen onmiddellijke veiligheidsmaatregel.</p>` : ""}
-        <h3>${rec.title}</h3><p>${rec.motivation}</p>${rec.gains ? html`<p>${rec.gains}</p>` : ""}
+        <h3>${rec.title}</h3><h4 class="report-advice-label">Waarom deze dienst?</h4><p>${rec.motivation}</p>${rec.gains || rec.benefits.length ? html`<h4 class="report-advice-label">Concrete meerwaarde</h4>` : ""}${rec.gains ? html`<p>${rec.gains}</p>` : ""}
         <ul class="report-benefits">${rec.benefits.map((benefit) => html`<li>${modern ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}${benefit}</li>`)}</ul>
         ${rec.price !== null ? html`<p class="report-price">${formatEuro(rec.price)} <small>${VAT_LABEL}</small>${rec.availability === "coming_soon" ? html` <small>Binnenkort beschikbaar</small>` : ""}</p>` : ""}
         ${rec.drone ? html`<details @toggle=${(event: Event) => { if ((event.currentTarget as HTMLDetailsElement).open) track("quickscan_drone_info_view", payload); }}><summary>Optioneel: drone-dakscreening + ${formatEuro(rec.drone.price)} ${VAT_LABEL}</summary><p>${rec.drone.text}</p><p class="report-small">${rec.drone.condition} De optie staat standaard uit; u kiest ze zelf in het aanvraagformulier.</p></details>` : ""}
         <div class="button-row no-print">${cta ? html`<a class="button" href=${cta} @click=${() => track("quickscan_recommendation_cta_click", payload)}>${rec.ctaLabel}${modern ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg>` : " →"}</a>` : rec.productId ? html`<button class="button" disabled>${rec.ctaLabel}</button>` : ""}<a class="button button--outline" href=${rec.infoPath} @click=${() => track("quickscan_recommendation_compare_click", payload)}>${rec.infoLabel}</a></div>
         ${rec.secondary ? html`<p>${rec.secondary.text} <a href=${withReportRef(rec.secondary.path, reportNumber)} @click=${() => track("quickscan_recommendation_secondary_click", { item_id: rec.secondary?.productId, reason_code: rec.reasonCode })}>${rec.secondary.name} (${formatEuro(rec.secondary.price)})</a></p>` : ""}
-        ${rec.limitation ? html`<p class="report-small">${modern ? recommendationScope234(rec.limitation) : rec.limitation}</p>` : ""}${rec.price !== null ? html`<p class="report-small">${rec.priceNote}</p>` : ""}
+        ${rec.limitation || rec.price !== null ? html`<h4 class="report-advice-label">Afbakening</h4>` : ""}${rec.limitation ? html`<p class="report-small">${modern ? recommendationScope234(rec.limitation) : rec.limitation}</p>` : ""}${rec.price !== null ? html`<p class="report-small">${rec.priceNote}</p>` : ""}
       </div>
       <p class="eyebrow">${modern ? REPORT_INFORMATION_TITLE : "Grenzen van de Quickscan"}</p><p class="report-small">${report.limits}</p>
     `)}
