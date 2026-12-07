@@ -18,7 +18,7 @@ class DimacPageHome extends PublicElement {
       <div class="site-wide home-hero__content">
         <span class="eyebrow">Vastgoedontwikkeling & bouwexpertise</span>
         <h1 id="hero-title">Vastgoed met potentieel. Ontwikkeld met inzicht.</h1>
-        <p>Een woning kopen of renoveren? Maak onderbouwde keuzes dankzij onze praktijkervaring in vastgoedontwikkeling. Met de Woningscan ontdekt u de zichtbare aandachtspunten, renovatieprioriteiten en de stappen die mogelijk volgen.</p>
+        <p>Een woning kopen of renoveren? Maak onderbouwde keuzes dankzij onze praktijkervaring in vastgoedontwikkeling. Met de Woningscan ontdekt u aandachtspunten, renovatieprioriteiten en de stappen die mogelijk volgen.</p>
         <div class="button-row"><a class="button" href="/woningscan" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Hero Ontdek de Woningscan" })}>Ontdek de Woningscan <span aria-hidden="true">→</span></a><a class="button button--outline" href="/over" @click=${() => track("cta_click", { page_type: "home", cta_label: "Hero Ontdek DIMAC" })}>Ontdek DIMAC</a></div>
         <small>Gratis online Quickscan · Woningscan ter plaatse ${formatEuro(getProduct("woningscan")!.price)} ${VAT_LABEL}</small>
         <a class="home-hero__link" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Hero totaalrenovaties" })}>Een volledige renovatie plannen? Ontdek onze totaalrenovaties ↗</a>

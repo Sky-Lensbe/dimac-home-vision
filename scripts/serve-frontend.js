@@ -4,7 +4,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
-const port = Number(process.env.PORT || process.argv[2] || 8088);
+const argv = process.argv.slice(2);
+const cliPort =
+  argv.find((arg) => arg.startsWith("--port="))?.split("=")[1] ??
+  (argv[argv.indexOf("--port") + 1] ?? "");
+const port = Number(process.env.PORT || cliPort || argv[0] || 8088);
 const mime = new Map([
   [".avif", "image/avif"],
   [".css", "text/css; charset=utf-8"],
