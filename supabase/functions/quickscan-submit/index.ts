@@ -61,7 +61,10 @@ Deno.serve(async (req) => {
   const ipHash = await sha256(`qs:${ip}`);
   const windowStart = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString();
   const { data: rl } = await db.from("quickscan_rate_limits").select("count").eq("ip_hash", ipHash).eq("window_start", windowStart).maybeSingle();
-  if ((rl?.count ?? 0) >= RATE_LIMIT_PER_HOUR) return json({ error: "Te veel aanvragen. Probeer het later opnieuw." }, 429);
+  if ((rl?.count ?? 0) >= RATE_LIMIT_PER_HOUR) {
+    const retryAt = new Date(Date.parse(windowStart) + 3_600_000).toISOString();
+    return json({ error: "rate_limited", code: "RATE_LIMITED", retryAt }, 429);
+  }
   await db.from("quickscan_rate_limits").upsert({ ip_hash: ipHash, window_start: windowStart, count: (rl?.count ?? 0) + 1 });
 
   const postal = /^\d{4}$/.test(d.municipality) ? d.municipality : null;

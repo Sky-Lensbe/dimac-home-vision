@@ -8,6 +8,7 @@ import type { ReportMeta } from "../../lib/quickscanPdf";
 import type { QuickscanReport23 } from "../../lib/quickscanReport";
 import { QuickscanElement, customElement, html, repeat } from "../shared";
 import { reportView } from "../quickscan-report";
+import { rateLimitMessage } from "../../lib/rateLimitMessage";
 
 @customElement("dimac-quickscan")
 class DimacQuickscan extends QuickscanElement {
@@ -189,6 +190,13 @@ class DimacQuickscan extends QuickscanElement {
           startedAt: this.startedAt,
         },
       });
+      if (error) {
+        const response = (error as { context?: Response }).context;
+        if (response?.status === 429) {
+          const body = await response.json().catch(() => ({}));
+          throw new Error(rateLimitMessage(body?.retryAt));
+        }
+      }
       if (error || !data?.ok) throw new Error(data?.error ?? "Er ging iets mis. Probeer het later opnieuw.");
       this.report = data.report;
       this.meta = data.report.meta;
