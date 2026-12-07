@@ -1,5 +1,3 @@
-// Application schema contract; schema-baseline.sql records the existing database.
-// These types do not create tables. Future changes use Supabase migrations.
 export type Json =
   | string
   | number
@@ -25,8 +23,9 @@ export type Database = {
           id: string
           name: string
           owner_status: string
-          payload: Json
+          payload: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           confirmation_status?: string
           created_at?: string
@@ -35,7 +34,7 @@ export type Database = {
           id: string
           name: string
           owner_status?: string
-          payload: Json
+          payload: NonNullable<Json>
         }
         Update: {
           confirmation_status?: string
@@ -45,7 +44,7 @@ export type Database = {
           id?: string
           name?: string
           owner_status?: string
-          payload?: Json
+          payload?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -57,6 +56,7 @@ export type Database = {
           id: string
           lead_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string | null
@@ -101,6 +101,7 @@ export type Database = {
           situation: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           consent_timestamp?: string | null
           consent_version?: string | null
@@ -147,6 +148,7 @@ export type Database = {
           ip_hash: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           ip_hash: string
@@ -161,64 +163,65 @@ export type Database = {
       }
       quickscan_reports: {
         Row: {
-          attention_points: Json
+          attention_points: NonNullable<Json>
           barometer_category: string
           barometer_score_internal: number | null
-          combination_advice: Json
+          combination_advice: NonNullable<Json>
           created_at: string
           delivery_status: string
-          domain_scores: Json
+          domain_scores: NonNullable<Json>
           drone_recommendation: boolean
           id: string
           information_coverage: string
           lead_id: string
           recommended_package: string | null
           report_number: string
-          report_snapshot: Json
+          report_snapshot: NonNullable<Json>
           report_version: string
           rule_version: string
-          safety_flags: Json
-          unknown_information: Json
+          safety_flags: NonNullable<Json>
+          unknown_information: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          attention_points: Json
+          attention_points: NonNullable<Json>
           barometer_category: string
           barometer_score_internal?: number | null
-          combination_advice: Json
+          combination_advice: NonNullable<Json>
           created_at?: string
           delivery_status?: string
-          domain_scores: Json
+          domain_scores: NonNullable<Json>
           drone_recommendation?: boolean
           id?: string
           information_coverage: string
           lead_id: string
           recommended_package?: string | null
           report_number: string
-          report_snapshot: Json
+          report_snapshot: NonNullable<Json>
           report_version: string
           rule_version: string
-          safety_flags: Json
-          unknown_information: Json
+          safety_flags: NonNullable<Json>
+          unknown_information: NonNullable<Json>
         }
         Update: {
-          attention_points?: Json
+          attention_points?: NonNullable<Json>
           barometer_category?: string
           barometer_score_internal?: number | null
-          combination_advice?: Json
+          combination_advice?: NonNullable<Json>
           created_at?: string
           delivery_status?: string
-          domain_scores?: Json
+          domain_scores?: NonNullable<Json>
           drone_recommendation?: boolean
           id?: string
           information_coverage?: string
           lead_id?: string
           recommended_package?: string | null
           report_number?: string
-          report_snapshot?: Json
+          report_snapshot?: NonNullable<Json>
           report_version?: string
           rule_version?: string
-          safety_flags?: Json
-          unknown_information?: Json
+          safety_flags?: NonNullable<Json>
+          unknown_information?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -232,21 +235,22 @@ export type Database = {
       }
       quickscan_responses: {
         Row: {
-          answer_value: Json
+          answer_value: NonNullable<Json>
           id: string
           lead_id: string
           question_id: string
           question_version: string
         }
+        ComputedFields: never
         Insert: {
-          answer_value: Json
+          answer_value: NonNullable<Json>
           id?: string
           lead_id: string
           question_id: string
           question_version: string
         }
         Update: {
-          answer_value?: Json
+          answer_value?: NonNullable<Json>
           id?: string
           lead_id?: string
           question_id?: string
@@ -268,6 +272,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
