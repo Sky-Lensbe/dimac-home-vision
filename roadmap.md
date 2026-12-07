@@ -66,3 +66,10 @@
 - [x] Werkelijk geladen livebestanden en TC01–TC05, veiligheidsvarianten, historie, PDF en rate-limit gecontroleerd zonder echte inzending
 - [x] Na succesvolle frontendcontrole release-import omgeschakeld en uitsluitend quickscan-submit uitgerold
 - [x] Productieversies, ketencompatibiliteit en oude/nieuwe adviezen opgeleverd; afwijkende TC05 zonder exacte invoer uitgesloten
+
+## Werkpakket 4 — versiegebonden presentatie 2.3.7
+- [x] Herstelpunt f1188eb en TC02/TC03/TC05-inhoudelijke verificatie vastleggen
+- [x] Afzonderlijke 2.3.7 online/PDF-presentatie met dynamisch grid, veiligheidsindeling en vloeiende paginering; 2.3.6 bevriezen
+- [x] TC01–TC05, inhoud/links, lang/VME/veiligheid/producten en historische invariantie; volledige browserreeks en PDF-pariteit controleren
+- [ ] Live 2.3.7 verifiëren en daarna quickscan-submit uitrollen — geblokkeerd: GitHub-publicatie gebeurt pas na deze beurt
+- [x] Vergelijking screenshots/pagina’s, bewijs en resterende grenzen opleveren; werkpakket 5 niet starten

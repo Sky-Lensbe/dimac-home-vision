@@ -107,7 +107,7 @@ async def main():
                             assert abs(line['x' + suffix] - (circle['x'] + circle['w']/2 - b['x'])) < 1
                             assert abs(line['y' + suffix] - (circle['y'] + circle['h']/2 - b['y'])) < 1
                 rec = report['v23']['recommendation']
-                acute = report.get('reportVersion') in ['qs-report-2.3.5','qs-report-2.3.6'] and bool(report.get('v235', {}).get('acute'))
+                acute = report.get('reportVersion') in ['qs-report-2.3.5','qs-report-2.3.6','qs-report-2.3.7'] and bool(report.get('v235', {}).get('acute'))
                 if acute:
                     assert data['price'] is None and not data['ctas'], (name, 'commercial safety regression')
                     assert await page.locator('.report-safety[role=alert]').count() == 1

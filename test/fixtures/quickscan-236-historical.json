@@ -1,0 +1,4518 @@
+{
+  "TC01": {
+    "ruleVersion": "qs-rules-2.3.4",
+    "reportVersion": "qs-report-2.3.6",
+    "questionVersion": "qs-questions-2.3.5",
+    "answers": {
+      "Q01": "eigenaar",
+      "Q02": "halfopen",
+      "Q03": "vanaf2011",
+      "O01": "150-199",
+      "R01": "nooit",
+      "Q04": [
+        "geen"
+      ],
+      "K01": "geen",
+      "Q14": "geen",
+      "Z01": "bereikbaar",
+      "DI01": "degelijk",
+      "Q18": "geen",
+      "MI01": "geisoleerd",
+      "G01": "hr",
+      "Q20": "tocht",
+      "Q22": "duidelijk",
+      "Q21": "nee",
+      "Q24": "terugkerend",
+      "Q25": [
+        "ramen"
+      ],
+      "Q26": "regelmatig",
+      "Q29": "geen",
+      "Q27": "koude",
+      "Q23": "nee",
+      "Q30": "geen",
+      "Q34": "b",
+      "H01": [
+        "warmtepomp"
+      ],
+      "H02": "6-10",
+      "Q42": "normaal",
+      "Q43": "nee",
+      "Q44": "12m",
+      "H03": [
+        "vloerverwarming"
+      ],
+      "Q41": "geen",
+      "V01": "mechanisch",
+      "Q39": "beperkt",
+      "Q46": [
+        "ramen"
+      ],
+      "Q48": "nee",
+      "Q49": "1j"
+    },
+    "answerLabels": {
+      "Q01": {
+        "q": "Wat is uw situatie?",
+        "a": "Eigenaar met renovatieplannen"
+      },
+      "Q02": {
+        "q": "Welk type woning betreft het?",
+        "a": "Halfopen bebouwing"
+      },
+      "Q03": {
+        "q": "Wanneer werd de woning gebouwd?",
+        "a": "Vanaf 2011"
+      },
+      "O01": {
+        "q": "Wat is ongeveer de bewoonbare oppervlakte van de woning?",
+        "a": "150–199 m²"
+      },
+      "R01": {
+        "q": "Wanneer werd de woning voor het laatst grondig gerenoveerd?",
+        "a": "Nooit grondig gerenoveerd"
+      },
+      "Q04": {
+        "q": "Werden er wel afzonderlijke onderdelen vernieuwd?",
+        "a": "Geen gekende renovaties"
+      },
+      "K01": {
+        "q": "Heeft de woning een kelder of kruipruimte?",
+        "a": "Geen"
+      },
+      "Q14": {
+        "q": "Wat is de gekende toestand van het dak?",
+        "a": "Geen gekende problemen"
+      },
+      "Z01": {
+        "q": "Is er een zolderruimte aanwezig?",
+        "a": "Ja, bereikbaar"
+      },
+      "DI01": {
+        "q": "Weet u of het dak geïsoleerd is?",
+        "a": "Ja, recent of aantoonbaar degelijk"
+      },
+      "Q18": {
+        "q": "Hoe is de zichtbare toestand van de gevel?",
+        "a": "Geen gekende problemen"
+      },
+      "MI01": {
+        "q": "Wat weet u over de isolatie van de buitenmuren?",
+        "a": "Geïsoleerd"
+      },
+      "G01": {
+        "q": "Welk type beglazing is voornamelijk aanwezig?",
+        "a": "Hoogrendementsglas"
+      },
+      "Q20": {
+        "q": "Wat is de toestand van de ramen?",
+        "a": "Tocht of sluitproblemen"
+      },
+      "Q22": {
+        "q": "Voelt u tocht langs gesloten ramen of deuren?",
+        "a": "Duidelijk"
+      },
+      "Q21": {
+        "q": "Is er condens tussen de glasplaten?",
+        "a": "Nee"
+      },
+      "Q24": {
+        "q": "Zijn er vocht-, schimmel- of waterproblemen?",
+        "a": "Terugkerende condens of schimmel"
+      },
+      "Q25": {
+        "q": "Waar merkt u dit probleem?",
+        "a": "Rond ramen"
+      },
+      "Q26": {
+        "q": "Is het probleem terugkerend?",
+        "a": "Regelmatig"
+      },
+      "Q29": {
+        "q": "Is er zichtbare schimmelvorming, en zo ja, hoe uitgebreid?",
+        "a": "Geen zichtbare schimmel, alleen condens"
+      },
+      "Q27": {
+        "q": "Wanneer treedt het probleem vooral op?",
+        "a": "In koude periodes"
+      },
+      "Q23": {
+        "q": "Zijn er vochtplekken rond ramen of gevel na regen?",
+        "a": "Nee"
+      },
+      "Q30": {
+        "q": "Zijn er scheuren, verzakkingen of vervormingen?",
+        "a": "Geen gekende problemen"
+      },
+      "Q34": {
+        "q": "Wat is het EPC-label?",
+        "a": "B"
+      },
+      "H01": {
+        "q": "Welke verwarmingssystemen zijn aanwezig in uw woning?",
+        "a": "Warmtepomp"
+      },
+      "H02": {
+        "q": "Hoe oud is de huidige verwarmingsinstallatie ongeveer?",
+        "a": "6–10 jaar"
+      },
+      "Q42": {
+        "q": "Hoe functioneert de verwarming momenteel?",
+        "a": "Functioneert normaal"
+      },
+      "Q43": {
+        "q": "Is er momenteel een CO-alarm of vermoeden van een gaslek?",
+        "a": "Nee"
+      },
+      "Q44": {
+        "q": "Wanneer werd de verwarmingsinstallatie voor het laatst onderhouden?",
+        "a": "In de afgelopen 12 maanden"
+      },
+      "H03": {
+        "q": "Hoe wordt de warmte in uw woning verspreid?",
+        "a": "Vloerverwarming"
+      },
+      "Q41": {
+        "q": "Zijn er gekende problemen met de elektriciteit?",
+        "a": "Geen gekende problemen"
+      },
+      "V01": {
+        "q": "Hoe wordt de woning geventileerd?",
+        "a": "Mechanisch systeem"
+      },
+      "Q39": {
+        "q": "Zijn er problemen met de ventilatie?",
+        "a": "Beperkt of onduidelijk"
+      },
+      "Q46": {
+        "q": "Welke werken overweegt u?",
+        "a": "Ramen"
+      },
+      "Q48": {
+        "q": "Wilt u weten hoeveel uw renovatie ongeveer kan kosten?",
+        "a": "Nee"
+      },
+      "Q49": {
+        "q": "Wanneer wilt u met de renovatiewerken starten?",
+        "a": "Binnen het jaar"
+      }
+    },
+    "context": {
+      "version": "qs-questions-2.3.5",
+      "propertyType": "halfopen",
+      "buildPeriod": "vanaf2011",
+      "livingArea": "150-199",
+      "lastMajorRenovation": "nooit",
+      "renovatedParts": [
+        "geen"
+      ],
+      "basement": "geen",
+      "attic": "bereikbaar",
+      "outbuildings": null,
+      "documents": null,
+      "urbanPlanning": null,
+      "floorBuild": null,
+      "sewer": null,
+      "pipesAge": null,
+      "asbestos": null,
+      "kitchenAge": null,
+      "bathroomAge": null,
+      "plannedWorks": [
+        "ramen"
+      ]
+    },
+    "scoreInternal": 41,
+    "category": {
+      "id": "verhoogd",
+      "label": "Verhoogde renovatiesignalen",
+      "text": "U meldt meerdere of duidelijke signalen. Een verdere beoordeling helpt om prioriteiten te bepalen."
+    },
+    "level": 2,
+    "domainScores": {
+      "B": 6,
+      "V": 7,
+      "E": 1,
+      "T": 3,
+      "S": 0
+    },
+    "coverage": {
+      "weighted": 1,
+      "unknownDomains": []
+    },
+    "safety": [],
+    "points": [
+      {
+        "id": "AP-TOCHT",
+        "domain": "B",
+        "title": "Tocht",
+        "text": "U ervaart tocht langs gesloten ramen of deuren. De aansluitingen, dichtingen en algemene toestand van het schrijnwerk verdienen mogelijk extra aandacht.",
+        "next": "Laat dichtingen en aansluitingen van het schrijnwerk bekijken.",
+        "severity": 6,
+        "safety": false
+      },
+      {
+        "id": "AP-SCHIMMEL",
+        "domain": "V",
+        "title": "Schimmel of condens",
+        "text": "U vermeldt terugkerende condens of schimmel. Ventilatie, vochtbelasting, oppervlaktetemperaturen en andere mogelijke oorzaken moeten in samenhang worden bekeken.",
+        "next": "Bekijk ventilatie en isolatie samen met het vochtprobleem.",
+        "severity": 5,
+        "safety": false
+      },
+      {
+        "id": "AP-VENT",
+        "domain": "T",
+        "title": "Ventilatie",
+        "text": "U geeft aan dat de ventilatie beperkt, onduidelijk of defect is. Ventilatie speelt een rol bij binnenluchtkwaliteit en vochtbeheersing.",
+        "next": "Laat de ventilatie beoordelen, zeker bij isolatie- of raamwerken.",
+        "severity": 4,
+        "safety": false
+      }
+    ],
+    "energy": [
+      "EPC B: een goede energieprestatie; geen ernstig renovatieprobleem."
+    ],
+    "notices": [],
+    "unknown": {
+      "level": "uitgebreid",
+      "label": "Voldoende informatie voor een eerste indicatie",
+      "text": "De beantwoorde hoofdonderdelen zijn voldoende beschreven voor een eerste indicatie. Een ingevulde vraag betekent niet dat het onderdeel onderzocht is.",
+      "items": [],
+      "skipped": [],
+      "sentence": ""
+    },
+    "combinations": [],
+    "nextStep": {
+      "title": "Een vrijblijvende professionele vervolgstap",
+      "text": "Wilt u de aandachtspunten uit dit rapport laten bevestigen of beter begrijpen? Een beoordeling ter plaatse door DIMAC geeft u een onderbouwd beeld van de toestand van de woning. We bespreken graag vrijblijvend welke vervolgstap het best bij uw situatie past."
+    },
+    "apartment": null,
+    "drone": false,
+    "droneText": null,
+    "profile": [
+      {
+        "label": "Situatie",
+        "value": "Eigenaar met renovatieplannen"
+      },
+      {
+        "label": "Woningtype",
+        "value": "Halfopen bebouwing"
+      },
+      {
+        "label": "Bouwperiode",
+        "value": "Vanaf 2011"
+      },
+      {
+        "label": "Geschatte bewoonbare oppervlakte",
+        "value": "150–199 m²"
+      },
+      {
+        "label": "Laatste grondige renovatie",
+        "value": "Nooit grondig gerenoveerd"
+      },
+      {
+        "label": "Gekende renovaties",
+        "value": "Geen gekende renovaties"
+      },
+      {
+        "label": "Kelder of kruipruimte",
+        "value": "Geen"
+      },
+      {
+        "label": "Zolder",
+        "value": "Ja, bereikbaar"
+      },
+      {
+        "label": "Geplande werken",
+        "value": "Ramen"
+      }
+    ],
+    "summary": "Op basis van uw antwoorden valt uw woning in de categorie \"Verhoogde renovatiesignalen\". De belangrijkste aandachtspunten zijn: tocht, schimmel of condens en ventilatie. Informatiezekerheid: voldoende informatie voor een eerste indicatie.",
+    "limits": "De Quickscan is een eerste analyse op basis van uw eigen antwoorden. Er vond geen inspectie ter plaatse plaats. Deze analyse vormt geen diagnose, keuring, attest of garantie en vervangt geen beoordeling door een vakpersoon. Er worden geen uitspraken gedaan over asbest, vergunningen of de stabiliteit. De barometer geeft de door u opgegeven signalen weer, niet een bewezen renovatienoodzaak. De gebruikte wegingen zijn ontwerpwaarden.",
+    "preview": {
+      "category": {
+        "id": "verhoogd",
+        "label": "Verhoogde renovatiesignalen",
+        "text": "U meldt meerdere of duidelijke signalen. Een verdere beoordeling helpt om prioriteiten te bepalen."
+      },
+      "level": 2,
+      "headline": "Dak, gevel en schrijnwerk verdienen extra aandacht.",
+      "nuance": "Dit is een eerste indicatie op basis van uw eigen antwoorden en geen vaststelling ter plaatse."
+    },
+    "v23": {
+      "illustration": "halfopen",
+      "information": {
+        "topics": [],
+        "sentence": "Over de beantwoorde technische onderwerpen zijn geen bijkomende onzekerheden gemeld. Niet alle onderdelen zijn daarmee onderzocht."
+      },
+      "coOwnership": null,
+      "facts": [
+        {
+          "label": "Woningtype",
+          "value": "Halfopen bebouwing"
+        },
+        {
+          "label": "Bouwperiode",
+          "value": "Vanaf 2011"
+        },
+        {
+          "label": "Geschatte oppervlakte",
+          "value": "150–199 m²"
+        },
+        {
+          "label": "EPC-label",
+          "value": "EPC B"
+        }
+      ],
+      "conclusion": "Uw antwoorden bevatten meerdere of duidelijke signalen. Het loont om prioriteiten te bepalen voor u verdere beslissingen neemt. De gemelde signalen of geplande werken rond vocht, schrijnwerk en ventilatie worden best in samenhang bekeken, zonder dat dit een bewezen oorzaak of noodzakelijke ingreep betekent.",
+      "highlights": [
+        {
+          "id": "AP-TOCHT",
+          "domain": "B",
+          "title": "Tocht en sluitproblemen",
+          "short": "Signalen van luchtlekken of een slechte afstelling ter hoogte van het schrijnwerk.",
+          "icon": "window",
+          "severity": 6,
+          "safety": false,
+          "next": "Laat dichtingen en aansluitingen van het schrijnwerk bekijken."
+        },
+        {
+          "id": "AP-SCHIMMEL",
+          "domain": "V",
+          "title": "Terugkerende condens",
+          "short": "U meldt terugkerende condens zonder zichtbare schimmel. De oorzaak is nog niet gekend.",
+          "icon": "drop",
+          "severity": 5,
+          "safety": false,
+          "next": "Laat bij condens rond ramen de ventilatiewerking, binnenluchtvochtigheid, oppervlaktetemperaturen, beglazing en aansluitingen van het schrijnwerk samen bekijken. Onderzoek luchtlekken en koudebruggen afzonderlijk. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. Volgens uw antwoorden treedt het probleem vooral op: in koude periodes. Laat ook de gemelde beperkte of ontbrekende ventilatiewerking beoordelen, zonder die automatisch als oorzaak vast te stellen."
+        },
+        {
+          "id": "AP-VENT",
+          "domain": "T",
+          "title": "Werking van de ventilatie",
+          "short": "De ventilatie werkt volgens u beperkt, onduidelijk of onvoldoende.",
+          "icon": "fan",
+          "severity": 4,
+          "safety": false,
+          "next": "Laat de ventilatie beoordelen, zeker bij isolatie- of raamwerken."
+        }
+      ],
+      "findings": [
+        {
+          "id": "AP-TOCHT",
+          "domain": "B",
+          "title": "Tocht en sluitproblemen",
+          "short": "Signalen van luchtlekken of een slechte afstelling ter hoogte van het schrijnwerk.",
+          "icon": "window",
+          "severity": 6,
+          "safety": false,
+          "next": "Laat dichtingen en aansluitingen van het schrijnwerk bekijken."
+        },
+        {
+          "id": "AP-SCHIMMEL",
+          "domain": "V",
+          "title": "Terugkerende condens",
+          "short": "U meldt terugkerende condens zonder zichtbare schimmel. De oorzaak is nog niet gekend.",
+          "icon": "drop",
+          "severity": 5,
+          "safety": false,
+          "next": "Laat bij condens rond ramen de ventilatiewerking, binnenluchtvochtigheid, oppervlaktetemperaturen, beglazing en aansluitingen van het schrijnwerk samen bekijken. Onderzoek luchtlekken en koudebruggen afzonderlijk. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. Volgens uw antwoorden treedt het probleem vooral op: in koude periodes. Laat ook de gemelde beperkte of ontbrekende ventilatiewerking beoordelen, zonder die automatisch als oorzaak vast te stellen."
+        },
+        {
+          "id": "AP-VENT",
+          "domain": "T",
+          "title": "Werking van de ventilatie",
+          "short": "De ventilatie werkt volgens u beperkt, onduidelijk of onvoldoende.",
+          "icon": "fan",
+          "severity": 4,
+          "safety": false,
+          "next": "Laat de ventilatie beoordelen, zeker bij isolatie- of raamwerken."
+        }
+      ],
+      "domains": [
+        {
+          "code": "B",
+          "title": "Dak, gevel en buitenschrijnwerk",
+          "icon": "roof",
+          "status": "duidelijk",
+          "statusLabel": "Duidelijke aandachtspunten",
+          "analysis": "U vermeldt ramen: tocht of sluitproblemen en tocht langs ramen of deuren: duidelijk.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "V",
+          "title": "Vocht en waterinfiltratie",
+          "icon": "drop",
+          "status": "duidelijk",
+          "statusLabel": "Duidelijke aandachtspunten",
+          "analysis": "U meldt terugkerende condens zonder zichtbare schimmel. Laat bij condens rond ramen de ventilatiewerking, binnenluchtvochtigheid, oppervlaktetemperaturen, beglazing en aansluitingen van het schrijnwerk samen bekijken. Onderzoek luchtlekken en koudebruggen afzonderlijk. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. Volgens uw antwoorden treedt het probleem vooral op: in koude periodes. Laat ook de gemelde beperkte of ontbrekende ventilatiewerking beoordelen, zonder die automatisch als oorzaak vast te stellen.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "E",
+          "title": "Energie en isolatie",
+          "icon": "leaf",
+          "status": "beperkt",
+          "statusLabel": "Beperkte signalen",
+          "analysis": "U vermeldt EPC: B. Het EPC-label (B) wijst op een goede energieprestatie. Een EPC is geen bouwkundige keuring.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "T",
+          "title": "Technische installaties",
+          "icon": "gear",
+          "status": "beperkt",
+          "statusLabel": "Beperkte signalen",
+          "analysis": "U meldt geen gekende problemen aan de elektrische installatie; dit is geen keuring. De opgegeven leeftijd van de verwarmingsinstallatie is 6–10 jaar. De verwarming functioneert volgens uw antwoorden normaal. Laatste gemelde onderhoud: in de afgelopen 12 maanden. Ventilatiewerking: Beperkt of onduidelijk.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "S",
+          "title": "Scheuren en vervormingen",
+          "icon": "crack",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        }
+      ],
+      "connections": [
+        {
+          "id": "LINK-VOCHT-VENT-RAMEN",
+          "title": "Vocht, ventilatie en schrijnwerk",
+          "nodes": [
+            {
+              "icon": "drop",
+              "label": "Vocht",
+              "caption": "Terugkerende condens wijst op een verhoogde vochtbelasting."
+            },
+            {
+              "icon": "window",
+              "label": "Schrijnwerk",
+              "caption": "Luchtlekken en koude oppervlakken kunnen het comfort verminderen en onder bepaalde omstandigheden condensvorming bevorderen."
+            },
+            {
+              "icon": "fan",
+              "label": "Ventilatie",
+              "caption": "Onvoldoende ventilatie kan vochtproblemen versterken."
+            }
+          ],
+          "text": "Uw antwoorden vermelden terugkerende condens zonder zichtbare schimmel, tocht en een mogelijk beperkte ventilatiewerking. Deze signalen kunnen verband houden. Een plaatsbeoordeling kan helpen om mogelijke oorzaken beter van elkaar te onderscheiden.",
+          "evidence": [
+            "Q24",
+            "Q20",
+            "Q22",
+            "Q39",
+            "V01"
+          ],
+          "relevance": 14
+        }
+      ],
+      "adviceTitle": "Hoe pakt u uw renovatie verstandig aan?",
+      "actions": [
+        {
+          "id": "ACT-RAMEN",
+          "icon": "window",
+          "title": "Controleer het schrijnwerk",
+          "text": "Onderzoek de raamafstelling, de dichtingen en de aansluitingen tussen raamkaders en muren.",
+          "next": null
+        },
+        {
+          "id": "ACT-VOCHT",
+          "icon": "drop",
+          "title": "Onderzoek de vochtplek",
+          "text": "U meldt terugkerende condens zonder zichtbare schimmel.",
+          "next": "Laat bij condens rond ramen de ventilatiewerking, binnenluchtvochtigheid, oppervlaktetemperaturen, beglazing en aansluitingen van het schrijnwerk samen bekijken. Onderzoek luchtlekken en koudebruggen afzonderlijk. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. Volgens uw antwoorden treedt het probleem vooral op: in koude periodes. Laat ook de gemelde beperkte of ontbrekende ventilatiewerking beoordelen, zonder die automatisch als oorzaak vast te stellen."
+        },
+        {
+          "id": "ACT-VENT",
+          "icon": "fan",
+          "title": "Controleer de ventilatie",
+          "text": "Verifieer de werking van het mechanische systeem en vraag de onderhoudsinformatie op.",
+          "next": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "Volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat ook de isolatiegegevens.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "onbekend",
+          "note": "Een ontbrekend verslag bewijst geen defect.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en vergunningen",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsverslagen verwarming",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-VENTILATIE",
+          "label": "Informatie over het ventilatiesysteem",
+          "status": "onbekend",
+          "note": "Type, inregeling en onderhoud.",
+          "statusLabel": "Onbekend"
+        }
+      ],
+      "recommendation": {
+        "productId": "woningscan",
+        "reasonCode": "WS-TECH-OWNER",
+        "title": "Woningscan ter plaatse",
+        "motivation": "Uw antwoorden bevatten technische aandachtspunten (tocht en sluitproblemen, terugkerende condens en werking van de ventilatie) die online niet definitief beoordeeld kunnen worden. Een plaatsbezoek helpt om prioriteiten te bepalen voordat u werken laat uitvoeren.",
+        "gains": "Extra zekerheid: een deskundige bekijkt de gemelde punten ter plaatse en zet de vaststellingen in volgorde van belang.",
+        "benefits": [
+          "Inspectie ter plaatse",
+          "Controle van de belangrijkste bouwtechnische onderdelen",
+          "Prioritering van relevante vaststellingen"
+        ],
+        "price": 299,
+        "vatRate": 0.21,
+        "availability": "available",
+        "ctaLabel": "Vraag mijn Woningscan aan",
+        "ctaPath": "/woningscan?pakket=woningscan#aanvraag",
+        "infoPath": "/woningscan#pakketten",
+        "infoLabel": "Vergelijk de Woningscans",
+        "comparePath": "/woningscan#pakketten",
+        "drone": null,
+        "secondary": null,
+        "safetyFirst": false,
+        "limitation": "Een Woningscan is een visuele, niet-destructieve beoordeling. Ze vervangt geen wettelijke keuring, destructief onderzoek of stabiliteitsstudie.",
+        "priceNote": "Prijs en beschikbaarheid zoals op de rapportdatum; die kunnen later wijzigen."
+      }
+    },
+    "v232": {
+      "version": "v232",
+      "legalVersion": "qs-legal-2026-11-10",
+      "legalVerifiedAt": "2026-11-10",
+      "energy": {
+        "label": "B",
+        "band": "gunstig",
+        "title": "EPC-label B: gunstige energieprestatie",
+        "text": "Een EPC-label B wijst op een gunstige energieprestatie. Het zegt niets over vocht, stabiliteit, elektriciteit of veiligheid; die onderdelen blijven afzonderlijk beoordeeld in dit rapport.",
+        "points": [],
+        "evidence": [
+          "Q34",
+          "DI01",
+          "MI01",
+          "G01",
+          "H01",
+          "H02",
+          "Q42"
+        ]
+      },
+      "legal": [],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "niet-gevraagd",
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en relevante vergunningen",
+          "status": "niet-gevraagd",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsdocumenten verwarming",
+          "status": "niet-gevraagd",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        }
+      ],
+      "phases": [
+        {
+          "id": "A",
+          "title": "Onderzoek en voorbereiding",
+          "why": "Wat u nu nog niet weet, bepaalt mee welke werken zinvol zijn.",
+          "items": [
+            "Laat de gemelde vochtproblemen onderzoeken."
+          ],
+          "decide": null
+        },
+        {
+          "id": "B",
+          "title": "Vocht, buitenschil en isolatie",
+          "why": "De buitenschil beschermt alles wat binnen volgt.",
+          "items": [
+            "Pak de oorzaak van gemelde vochtproblemen aan vóór verdere afwerking."
+          ],
+          "decide": null
+        }
+      ],
+      "actions": {
+        "technical": [
+          {
+            "id": "ACT-RAMEN",
+            "icon": "window",
+            "title": "Controleer het schrijnwerk",
+            "text": "Onderzoek de raamafstelling, de dichtingen en de aansluitingen tussen raamkaders en muren.",
+            "next": null
+          },
+          {
+            "id": "ACT-VOCHT",
+            "icon": "drop",
+            "title": "Onderzoek de vochtbron",
+            "text": "U meldt terugkerende condens zonder zichtbare schimmel.",
+            "next": "Laat bij condens rond ramen de ventilatiewerking, binnenluchtvochtigheid, oppervlaktetemperaturen, beglazing en aansluitingen van het schrijnwerk samen bekijken. Onderzoek luchtlekken en koudebruggen afzonderlijk. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. Volgens uw antwoorden treedt het probleem vooral op: in koude periodes. Laat ook de gemelde beperkte of ontbrekende ventilatiewerking beoordelen, zonder die automatisch als oorzaak vast te stellen."
+          },
+          {
+            "id": "ACT-VENT",
+            "icon": "fan",
+            "title": "Controleer de ventilatie",
+            "text": "Verifieer de werking van het mechanische systeem en vraag de onderhoudsinformatie op.",
+            "next": null
+          }
+        ],
+        "documents": []
+      }
+    },
+    "v233": {
+      "version": "v233",
+      "coverage": {
+        "level": 1,
+        "label": "Voldoende informatie voor een eerste indicatie",
+        "incompleteDomains": [],
+        "missingContext": []
+      },
+      "conclusion": "Uw belangrijkste aandachtspunt is tocht en sluitproblemen. U overweegt ramen. Een gerichte beoordeling van de gemelde punten ter plaatse is de logische volgende stap; zie het advies verder in dit rapport.",
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "content": "gekend",
+          "note": "Het label (B) is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": "Inhoud gekend"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en relevante vergunningen",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": null,
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsdocumenten verwarming",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": null,
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        }
+      ]
+    },
+    "v234": {
+      "version": "v234",
+      "premiums": {
+        "title": "Mogelijke premies en financiële ondersteuning",
+        "intro": "Raadpleeg de officiële informatie over premies en financiering voor uw woning en plannen. De genoemde categorieën zijn onderzoekspunten, geen bevestiging van persoonlijke premiegeschiktheid.",
+        "relevant": [
+          "beglazing"
+        ],
+        "note": "Informeer ook bij het bevoegde Energiehuis en eventueel het gemeentelijke woonloket.",
+        "closing": "Premies en voorwaarden kunnen wijzigen. Controleer steeds de actuele voorwaarden bij de bevoegde instantie voordat u werken bestelt of uitvoert.",
+        "sources": [
+          {
+            "label": "Premiezoeker",
+            "url": "https://www.premiezoeker.be/"
+          },
+          {
+            "label": "Vlaanderen.be — Premies voor renovatie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwPremie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwLening",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/lenen-voor-een-woning/mijn-verbouwlening"
+          }
+        ]
+      }
+    },
+    "v235": {
+      "version": "v235",
+      "acute": [],
+      "instructions": [],
+      "conclusion": null,
+      "sources": [],
+      "verifiedAt": "2026-12-07"
+    },
+    "v236": {
+      "version": "v236",
+      "questionsTitle": "Vragen voor uw syndicus",
+      "checklistTitle": "VME-documentenchecklist",
+      "adviceLabel": "Waarom deze dienst?",
+      "safetyTransition": null,
+      "premiumRelevanceLabel": "Mogelijk relevante renovatiecategorieën om bij de officiële instanties na te gaan"
+    },
+    "meta": {
+      "reportNumber": "QS-20261207-TEST0000",
+      "name": "Synthetische visuele controle",
+      "municipality": "Diest",
+      "date": "2026-12-07"
+    }
+  },
+  "TC02": {
+    "ruleVersion": "qs-rules-2.3.4",
+    "reportVersion": "qs-report-2.3.6",
+    "questionVersion": "qs-questions-2.3.5",
+    "answers": {
+      "Q01": "eigenaar",
+      "Q02": "appartement",
+      "Q03": "1991-2010",
+      "BJ01": "voor2001",
+      "O02": "75-99",
+      "R01": "11-20",
+      "Q04A": [
+        "geen"
+      ],
+      "G01": "dubbel",
+      "Q20": "geen",
+      "Q24": "geen",
+      "Q30": "geen",
+      "Q34": "c",
+      "H01": [
+        "gas"
+      ],
+      "H02": "6-10",
+      "Q42": "normaal",
+      "Q43": "nee",
+      "Q44": "12m",
+      "H03": [
+        "radiatoren"
+      ],
+      "Q41": "geen",
+      "SL01": "16-25",
+      "A01": "geen",
+      "CD01": "problemen",
+      "CL01": "onbekend",
+      "A02": "ingrijpend",
+      "A03": "omvang",
+      "A06": [
+        "dak",
+        "gevel"
+      ],
+      "A07": "besproken",
+      "A04": "beperkt",
+      "A05": [
+        "verslagen"
+      ],
+      "Q46A": [
+        "geen"
+      ],
+      "AK01": "11-20",
+      "AB01": "11-20",
+      "Q48": "nee",
+      "Q49": "onbekend"
+    },
+    "answerLabels": {
+      "Q01": {
+        "q": "Wat is uw situatie?",
+        "a": "Eigenaar met renovatieplannen"
+      },
+      "Q02": {
+        "q": "Welk type woning betreft het?",
+        "a": "Appartement"
+      },
+      "Q03": {
+        "q": "Wanneer werd het appartementsgebouw gebouwd?",
+        "a": "1991–2010"
+      },
+      "BJ01": {
+        "q": "Is het appartementsgebouw gebouwd vóór 2001 of vanaf 2001?",
+        "a": "Vóór 2001"
+      },
+      "O02": {
+        "q": "Wat is ongeveer de bewoonbare oppervlakte van het appartement?",
+        "a": "75–99 m²"
+      },
+      "R01": {
+        "q": "Wanneer werd het appartement zelf voor het laatst grondig gerenoveerd?",
+        "a": "11–20 jaar geleden"
+      },
+      "Q04A": {
+        "q": "Welke onderdelen binnen het appartement werden volgens u ooit vernieuwd?",
+        "a": "Geen gekende renovaties"
+      },
+      "G01": {
+        "q": "Welk type beglazing is voornamelijk aanwezig?",
+        "a": "Ouder dubbel glas"
+      },
+      "Q20": {
+        "q": "Wat is de toestand van de ramen?",
+        "a": "Geen gekende problemen"
+      },
+      "Q24": {
+        "q": "Zijn er vocht-, schimmel- of waterproblemen?",
+        "a": "Geen gekende problemen"
+      },
+      "Q30": {
+        "q": "Zijn er scheuren, verzakkingen of vervormingen?",
+        "a": "Geen gekende problemen"
+      },
+      "Q34": {
+        "q": "Wat is het EPC-label?",
+        "a": "C"
+      },
+      "H01": {
+        "q": "Welke verwarmingssystemen zijn aanwezig in uw woning?",
+        "a": "Aardgas"
+      },
+      "H02": {
+        "q": "Hoe oud is de huidige verwarmingsinstallatie ongeveer?",
+        "a": "6–10 jaar"
+      },
+      "Q42": {
+        "q": "Hoe functioneert de verwarming momenteel?",
+        "a": "Functioneert normaal"
+      },
+      "Q43": {
+        "q": "Is er momenteel een CO-alarm of vermoeden van een gaslek?",
+        "a": "Nee"
+      },
+      "Q44": {
+        "q": "Wanneer werd de verwarmingsinstallatie voor het laatst onderhouden?",
+        "a": "In de afgelopen 12 maanden"
+      },
+      "H03": {
+        "q": "Hoe wordt de warmte in uw woning verspreid?",
+        "a": "Radiatoren"
+      },
+      "Q41": {
+        "q": "Zijn er gekende problemen met de elektriciteit?",
+        "a": "Geen gekende problemen"
+      },
+      "SL01": {
+        "q": "Hoe oud zijn de sanitaire leidingen en afvoeren binnen het appartement ongeveer?",
+        "a": "16–25 jaar"
+      },
+      "A01": {
+        "q": "Wat weet u over de toestand van de overige gemeenschappelijke delen?",
+        "a": "Geen gekende problemen"
+      },
+      "CD01": {
+        "q": "Wat weet u over de renovatie van het gemeenschappelijke dak en de gevel?",
+        "a": "Er zijn gekende problemen"
+      },
+      "CL01": {
+        "q": "Zijn de gemeenschappelijke leidingen recent vernieuwd?",
+        "a": "Weet ik niet"
+      },
+      "A02": {
+        "q": "Zijn er werken aan de gemeenschappelijke delen gepland of aangekondigd?",
+        "a": "Ingrijpende renovatiewerken"
+      },
+      "A03": {
+        "q": "Zijn er bijzondere bijdragen of grote bijkomende kosten aangekondigd?",
+        "a": "Ja, omvang nog onbekend"
+      },
+      "A06": {
+        "q": "Op welke onderdelen hebben de aangekondigde werken betrekking?",
+        "a": "Dak, Gevel"
+      },
+      "A07": {
+        "q": "Wat is de stand van deze werken?",
+        "a": "Besproken, nog niet goedgekeurd"
+      },
+      "A04": {
+        "q": "Wat weet u over het reservefonds van de mede-eigendom?",
+        "a": "Reservefonds aanwezig, maar mogelijk beperkt"
+      },
+      "A05": {
+        "q": "Welke VME-documenten zijn beschikbaar?",
+        "a": "Verslagen van de algemene vergadering"
+      },
+      "Q46A": {
+        "q": "Welke werken binnen het appartement overweegt u?",
+        "a": "Geen concrete werken"
+      },
+      "AK01": {
+        "q": "Wanneer werd de keuken voor het laatst grondig vernieuwd?",
+        "a": "11–20 jaar geleden"
+      },
+      "AB01": {
+        "q": "Wanneer werd de badkamer voor het laatst grondig vernieuwd?",
+        "a": "11–20 jaar geleden"
+      },
+      "Q48": {
+        "q": "Wilt u weten hoeveel uw renovatie ongeveer kan kosten?",
+        "a": "Nee"
+      },
+      "Q49": {
+        "q": "Wanneer wilt u met de renovatiewerken starten?",
+        "a": "Weet ik nog niet"
+      }
+    },
+    "context": {
+      "version": "qs-questions-2.3.5",
+      "propertyType": "appartement",
+      "buildPeriod": "1991-2010",
+      "livingArea": "75-99",
+      "lastMajorRenovation": "11-20",
+      "renovatedParts": [
+        "geen"
+      ],
+      "basement": null,
+      "attic": null,
+      "outbuildings": null,
+      "documents": null,
+      "urbanPlanning": null,
+      "floorBuild": null,
+      "sewer": null,
+      "pipesAge": "16-25",
+      "asbestos": null,
+      "kitchenAge": "11-20",
+      "bathroomAge": "11-20",
+      "plannedWorks": [
+        "geen"
+      ]
+    },
+    "scoreInternal": 8,
+    "category": {
+      "id": "beperkt",
+      "label": "Beperkte renovatiesignalen",
+      "text": "Op basis van uw antwoorden zijn er weinig signalen gemeld. Dat is geen bewijs dat alle onderdelen in orde zijn."
+    },
+    "level": 0,
+    "domainScores": {
+      "B": 0,
+      "V": 0,
+      "E": 3,
+      "T": 1,
+      "S": 0
+    },
+    "coverage": {
+      "weighted": 1,
+      "unknownDomains": []
+    },
+    "safety": [],
+    "points": [],
+    "energy": [
+      "Beglazing: ouder dubbel glas of verschillende soorten."
+    ],
+    "notices": [],
+    "unknown": {
+      "level": "uitgebreid",
+      "label": "Voldoende informatie voor een eerste indicatie",
+      "text": "De beantwoorde hoofdonderdelen zijn voldoende beschreven voor een eerste indicatie. Een ingevulde vraag betekent niet dat het onderdeel onderzocht is.",
+      "items": [],
+      "skipped": [],
+      "sentence": ""
+    },
+    "combinations": [],
+    "nextStep": {
+      "title": "Een vrijblijvende professionele vervolgstap",
+      "text": "Wilt u de aandachtspunten uit dit rapport laten bevestigen of beter begrijpen? Een beoordeling ter plaatse door DIMAC geeft u een onderbouwd beeld van de toestand van de woning. We bespreken graag vrijblijvend welke vervolgstap het best bij uw situatie past."
+    },
+    "apartment": {
+      "title": "Gemeenschappelijke delen en mogelijke toekomstige kosten",
+      "items": [
+        {
+          "label": "Wat weet u over de toestand van de overige gemeenschappelijke delen?",
+          "value": "Geen gekende problemen"
+        },
+        {
+          "label": "Wat weet u over de renovatie van het gemeenschappelijke dak en de gevel?",
+          "value": "Er zijn gekende problemen"
+        },
+        {
+          "label": "Zijn de gemeenschappelijke leidingen recent vernieuwd?",
+          "value": "Weet ik niet"
+        },
+        {
+          "label": "Zijn er werken aan de gemeenschappelijke delen gepland of aangekondigd?",
+          "value": "Ingrijpende renovatiewerken"
+        },
+        {
+          "label": "Op welke onderdelen hebben de aangekondigde werken betrekking?",
+          "value": "Dak, Gevel"
+        },
+        {
+          "label": "Wat is de stand van deze werken?",
+          "value": "Besproken, nog niet goedgekeurd"
+        },
+        {
+          "label": "Zijn er bijzondere bijdragen of grote bijkomende kosten aangekondigd?",
+          "value": "Ja, omvang nog onbekend"
+        },
+        {
+          "label": "Wat weet u over het reservefonds van de mede-eigendom?",
+          "value": "Reservefonds aanwezig, maar mogelijk beperkt"
+        },
+        {
+          "label": "Welke VME-documenten zijn beschikbaar?",
+          "value": "Verslagen van de algemene vergadering"
+        }
+      ],
+      "signals": [
+        "U vermeldt aandachtspunten aan de gemeenschappelijke delen. Ernstige collectieve signalen verdienen opvolging via de syndicus, ook al wegen ze niet mee in de privatieve barometer.",
+        "Er zijn middelgrote of ingrijpende werken aan de gemeenschappelijke delen aangekondigd.",
+        "De werken zijn besproken maar nog niet goedgekeurd door de algemene vergadering.",
+        "Er zijn bijkomende bijdragen aangekondigd.",
+        "Het reservefonds is volgens u beperkt of niet gekend. Of een fonds toereikend is, kan de Quickscan niet beoordelen."
+      ],
+      "groups": [
+        {
+          "title": "Technische informatie over de gemeenschappelijke delen",
+          "items": [
+            {
+              "label": "Wat weet u over de toestand van de overige gemeenschappelijke delen?",
+              "value": "Geen gekende problemen"
+            },
+            {
+              "label": "Wat weet u over de renovatie van het gemeenschappelijke dak en de gevel?",
+              "value": "Er zijn gekende problemen"
+            },
+            {
+              "label": "Zijn de gemeenschappelijke leidingen recent vernieuwd?",
+              "value": "Weet ik niet"
+            }
+          ],
+          "signals": [
+            "U vermeldt aandachtspunten aan de gemeenschappelijke delen. Ernstige collectieve signalen verdienen opvolging via de syndicus, ook al wegen ze niet mee in de privatieve barometer."
+          ]
+        },
+        {
+          "title": "Geplande werken",
+          "items": [
+            {
+              "label": "Zijn er werken aan de gemeenschappelijke delen gepland of aangekondigd?",
+              "value": "Ingrijpende renovatiewerken"
+            },
+            {
+              "label": "Op welke onderdelen hebben de aangekondigde werken betrekking?",
+              "value": "Dak, Gevel"
+            },
+            {
+              "label": "Wat is de stand van deze werken?",
+              "value": "Besproken, nog niet goedgekeurd"
+            }
+          ],
+          "signals": [
+            "Er zijn middelgrote of ingrijpende werken aan de gemeenschappelijke delen aangekondigd.",
+            "De werken zijn besproken maar nog niet goedgekeurd door de algemene vergadering."
+          ]
+        },
+        {
+          "title": "Financiële onzekerheden",
+          "items": [
+            {
+              "label": "Zijn er bijzondere bijdragen of grote bijkomende kosten aangekondigd?",
+              "value": "Ja, omvang nog onbekend"
+            },
+            {
+              "label": "Wat weet u over het reservefonds van de mede-eigendom?",
+              "value": "Reservefonds aanwezig, maar mogelijk beperkt"
+            },
+            {
+              "label": "Welke VME-documenten zijn beschikbaar?",
+              "value": "Verslagen van de algemene vergadering"
+            }
+          ],
+          "signals": [
+            "Er zijn bijkomende bijdragen aangekondigd.",
+            "Het reservefonds is volgens u beperkt of niet gekend. Of een fonds toereikend is, kan de Quickscan niet beoordelen."
+          ]
+        }
+      ],
+      "syndic": [
+        "Welke werken zijn gepland, wat is hun stand van zaken en hoe worden de kosten verdeeld?",
+        "Op welke werken hebben de bijzondere bijdragen betrekking en wanneer worden ze opgevraagd?",
+        "Hoe groot is het reservefonds en waarvoor is het bestemd?"
+      ],
+      "notes": [
+        "Dit onderdeel is gebaseerd op de informatie die u zelf opgeeft. De gemeenschappelijke delen werden niet ter plaatse geïnspecteerd en wegen niet mee in de privatieve barometer.",
+        "Welke delen gemeenschappelijk of privatief zijn (bijvoorbeeld ramen, gevels of balkons), hangt af van de basisakte en de relevante documenten.",
+        "Een aangekondigde renovatie of een beperkt reservefonds betekent niet automatisch dat u persoonlijk een bepaald bedrag verschuldigd bent. De exacte impact hangt af van de beslissingen van de VME en de kostenverdeling."
+      ]
+    },
+    "drone": false,
+    "droneText": null,
+    "profile": [
+      {
+        "label": "Situatie",
+        "value": "Eigenaar met renovatieplannen"
+      },
+      {
+        "label": "Woningtype",
+        "value": "Appartement"
+      },
+      {
+        "label": "Bouwperiode",
+        "value": "1991–2010"
+      },
+      {
+        "label": "Geschatte bewoonbare oppervlakte",
+        "value": "75–99 m²"
+      },
+      {
+        "label": "Laatste grondige renovatie",
+        "value": "11–20 jaar geleden"
+      },
+      {
+        "label": "Gekende renovaties binnen het appartement",
+        "value": "Geen gekende renovaties"
+      },
+      {
+        "label": "Geplande werken binnen het appartement",
+        "value": "Geen concrete werken"
+      }
+    ],
+    "summary": "Op basis van uw antwoorden valt uw appartement (privatieve delen) in de categorie \"Beperkte renovatiesignalen\". U meldt geen uitgesproken aandachtspunten. Deze renovatiebarometer beoordeelt de opgegeven signalen binnen het appartement. Ernstige aandachtspunten aan gemeenschappelijke delen worden afzonderlijk vermeld en vereisen eveneens opvolging. Informatiezekerheid: voldoende informatie voor een eerste indicatie. Voor de gemeenschappelijke delen zijn er afzonderlijke aandachtspunten; die staan los van de privatieve barometer.",
+    "limits": "De Quickscan is een eerste analyse op basis van uw eigen antwoorden. Er vond geen inspectie ter plaatse plaats. Deze analyse vormt geen diagnose, keuring, attest of garantie en vervangt geen beoordeling door een vakpersoon. Er worden geen uitspraken gedaan over asbest, vergunningen of de stabiliteit. De barometer geeft de door u opgegeven signalen weer, niet een bewezen renovatienoodzaak. De gebruikte wegingen zijn ontwerpwaarden.",
+    "preview": {
+      "category": {
+        "id": "beperkt",
+        "label": "Beperkte renovatiesignalen",
+        "text": "Op basis van uw antwoorden zijn er weinig signalen gemeld. Dat is geen bewijs dat alle onderdelen in orde zijn."
+      },
+      "level": 0,
+      "headline": "Er zijn op basis van uw antwoorden geen uitgesproken aandachtspunten gemeld.",
+      "nuance": "Dit is een eerste indicatie op basis van uw eigen antwoorden en geen vaststelling ter plaatse."
+    },
+    "v23": {
+      "illustration": "appartement",
+      "information": {
+        "topics": [],
+        "sentence": "Over de beantwoorde technische onderwerpen zijn geen bijkomende onzekerheden gemeld. Niet alle onderdelen zijn daarmee onderzocht."
+      },
+      "coOwnership": {
+        "cards": [
+          {
+            "id": "VME-STATE",
+            "title": "Overige gemeenschappelijke delen",
+            "icon": "building",
+            "text": "Volgens uw antwoorden: Geen gekende problemen. Deze vraag betreft de overige gemeenschappelijke delen, bijvoorbeeld balkons, lift, traphal en collectieve installaties; dak en gevel zijn afzonderlijk bevraagd.",
+            "uncertain": false
+          },
+          {
+            "id": "VME-SHELL",
+            "title": "Gemeenschappelijk dak en gevel",
+            "icon": "roof",
+            "text": "Volgens uw antwoorden: Er zijn gekende problemen. Dit specifieke signaal blijft van belang, ook wanneer u voor de overige gemeenschappelijke delen geen problemen meldt. De basisakte bepaalt de afbakening.",
+            "uncertain": false
+          },
+          {
+            "id": "VME-PIPES",
+            "title": "Vernieuwing gemeenschappelijke leidingen",
+            "icon": "pipe",
+            "text": "Nog te verifiëren bij uw syndicus. Dit antwoord gaat over vernieuwing, niet over een technische keuring of een vastgesteld defect.",
+            "uncertain": true
+          },
+          {
+            "id": "VME-WORKS",
+            "title": "Geplande gemeenschappelijke werken",
+            "icon": "plan",
+            "text": "Volgens uw antwoorden: Ingrijpende renovatiewerken. Betrokken onderdelen: Dak, Gevel.",
+            "uncertain": false
+          },
+          {
+            "id": "VME-DECISIONS",
+            "title": "Besluitvorming binnen de VME",
+            "icon": "doc",
+            "text": "Volgens uw antwoorden: Besproken, nog niet goedgekeurd.",
+            "uncertain": false
+          },
+          {
+            "id": "VME-FUNDS",
+            "title": "Reservefonds en bijdragen",
+            "icon": "doc",
+            "text": "Reservefonds: reservefonds aanwezig, maar mogelijk beperkt. Bijzondere bijdragen: ja, omvang nog onbekend. De Quickscan bepaalt geen bedragen of toekomstige kosten en beoordeelt niet of het fonds toereikend is.",
+            "uncertain": true
+          },
+          {
+            "id": "VME-DOCUMENTS",
+            "title": "Beschikbaarheid VME-documenten",
+            "icon": "doc",
+            "text": "Volgens uw antwoorden: Verslagen van de algemene vergadering. Niet gekend of niet geselecteerd betekent niet automatisch onbestaand.",
+            "uncertain": false
+          }
+        ],
+        "questions": [
+          "Wat is gekend over de technische toestand van de gemeenschappelijke delen (dak, gevel, leidingen, lift, balkons)? Kunt u beschikbare inspectie- en onderhoudsgegevens bezorgen?",
+          "Welke werken aan de gemeenschappelijke delen zijn besproken, gepland of goedgekeurd, welke onderdelen betreffen ze en wat is de stand van zaken?",
+          "Kunt u de actuele informatie over het reservefonds en eventuele besliste of besproken bijzondere bijdragen bezorgen, inclusief de verdeling en het tijdstip?",
+          "Kunt u de verslagen van de laatste algemene vergaderingen, de relevante VME-beslissingen en het meerjarig onderhoudsplan (indien beschikbaar) bezorgen?"
+        ],
+        "checklist": [
+          "Basisakte en afbakening privatieve/gemeenschappelijke delen",
+          "Verslagen algemene vergadering en relevante VME-beslissingen",
+          "Reservefonds, rekeningen en bijzondere bijdragen",
+          "Meerjarig onderhoudsplan, indien beschikbaar"
+        ]
+      },
+      "facts": [
+        {
+          "label": "Woningtype",
+          "value": "Appartement"
+        },
+        {
+          "label": "Bouwperiode",
+          "value": "1991–2010"
+        },
+        {
+          "label": "Geschatte oppervlakte",
+          "value": "75–99 m²"
+        },
+        {
+          "label": "EPC-label",
+          "value": "EPC C"
+        }
+      ],
+      "conclusion": "Uw antwoorden bevatten weinig signalen. Dat is een goed vertrekpunt, maar geen bevestiging dat alles in orde is. De gemelde signalen of geplande werken rond mede-eigendom en VME-documenten worden best in samenhang bekeken, zonder dat dit een bewezen oorzaak of noodzakelijke ingreep betekent. De barometer beoordeelt de privatieve delen; gemeenschappelijke delen staan apart.",
+      "highlights": [],
+      "findings": [],
+      "domains": [
+        {
+          "code": "B",
+          "title": "Dak, gevel en buitenschrijnwerk",
+          "icon": "roof",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": "Beoordeling binnen het appartement."
+        },
+        {
+          "code": "V",
+          "title": "Vocht en waterinfiltratie",
+          "icon": "drop",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": "Beoordeling binnen het appartement."
+        },
+        {
+          "code": "E",
+          "title": "Energie en isolatie",
+          "icon": "leaf",
+          "status": "beperkt",
+          "statusLabel": "Beperkte signalen",
+          "analysis": "U vermeldt beglazing: ouder dubbel glas en EPC: C.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": "Beoordeling binnen het appartement."
+        },
+        {
+          "code": "T",
+          "title": "Technische installaties",
+          "icon": "gear",
+          "status": "beperkt",
+          "statusLabel": "Beperkte signalen",
+          "analysis": "U meldt geen gekende problemen aan de elektrische installatie; dit is geen keuring. De opgegeven leeftijd van de verwarmingsinstallatie is 6–10 jaar. De verwarming functioneert volgens uw antwoorden normaal. Laatste gemelde onderhoud: in de afgelopen 12 maanden. Sanitaire leidingen: 16–25 jaar.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": "Beoordeling binnen het appartement."
+        },
+        {
+          "code": "S",
+          "title": "Scheuren en vervormingen",
+          "icon": "crack",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": "Beoordeling binnen het appartement."
+        }
+      ],
+      "connections": [
+        {
+          "id": "LINK-VME-KOSTEN",
+          "title": "Appartement en gemeenschappelijke kosten",
+          "nodes": [
+            {
+              "icon": "building",
+              "label": "Mede-eigendom",
+              "caption": "Aangekondigde werken of bijdragen."
+            },
+            {
+              "icon": "doc",
+              "label": "VME-documenten",
+              "caption": "Verslagen, reservefonds en besluiten."
+            }
+          ],
+          "text": "Er zijn werken of bijkomende bijdragen in de mede-eigendom aangekondigd. Die staan los van de privatieve barometer, maar kunnen uw kosten beïnvloeden. De VME-documenten geven daar meer duidelijkheid over.",
+          "evidence": [
+            "A02",
+            "A03"
+          ],
+          "relevance": 4
+        }
+      ],
+      "adviceTitle": "Hoe pakt u de renovatie van uw appartement verstandig aan?",
+      "actions": [
+        {
+          "id": "ACT-SYNDICUS",
+          "icon": "building",
+          "title": "Stel uw vragen aan de syndicus",
+          "text": "Wat is gekend over de technische toestand van de gemeenschappelijke delen (dak, gevel, leidingen, lift, balkons)? Kunt u beschikbare inspectie- en onderhoudsgegevens bezorgen?",
+          "next": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "Volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat ook de isolatiegegevens.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "onbekend",
+          "note": "Een ontbrekend verslag bewijst geen defect.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "onbekend",
+          "note": "Voor een appartement in een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Voor de gemene delen moet de VME uiterlijk eind 2026 over een eigen attest beschikken. Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsverslagen verwarming",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-VME-AV",
+          "label": "Verslagen van de algemene vergadering",
+          "status": "beschikbaar",
+          "note": null,
+          "statusLabel": "Beschikbaar"
+        },
+        {
+          "id": "DOC-VME-FONDS",
+          "label": "Informatie over het reservefonds",
+          "status": "verifieren",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-VME-PLAN",
+          "label": "Meerjarig onderhoudsplan",
+          "status": "verifieren",
+          "note": "Indien beschikbaar; onbekend betekent niet onbestaand.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-VME-BIJDRAGEN",
+          "label": "Informatie over bijzondere bijdragen",
+          "status": "verifieren",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-VME-BASISAKTE",
+          "label": "Basisakte",
+          "status": "onbekend",
+          "note": "Afbakening van privatieve en gemeenschappelijke delen.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-VME-BESLUIT",
+          "label": "Renovatiebesluiten en bijzondere bijdragen",
+          "status": "verifieren",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        }
+      ],
+      "recommendation": {
+        "productId": null,
+        "reasonCode": "NONE-VME",
+        "title": "Uw rapport als vertrekpunt",
+        "motivation": "U meldt vooral aandachtspunten aan de gemeenschappelijke delen, zonder duidelijke technische signalen in het appartement zelf. Een Woningscan beoordeelt de privatieve delen en is daarom nu geen logische volgende stap. Vraag eerst de VME-documenten op en bespreek de gemeenschappelijke punten met de syndicus.",
+        "gains": "",
+        "benefits": [],
+        "price": null,
+        "vatRate": 0.21,
+        "availability": null,
+        "ctaLabel": "Bekijk de Woningscans",
+        "ctaPath": null,
+        "infoPath": "/woningscan#pakketten",
+        "infoLabel": "Vergelijk de Woningscans",
+        "comparePath": "/woningscan#pakketten",
+        "drone": null,
+        "secondary": null,
+        "safetyFirst": false,
+        "limitation": "",
+        "priceNote": "Prijs en beschikbaarheid zoals op de rapportdatum; die kunnen later wijzigen."
+      }
+    },
+    "v232": {
+      "version": "v232",
+      "legalVersion": "qs-legal-2026-11-10",
+      "legalVerifiedAt": "2026-11-10",
+      "energy": {
+        "label": "C",
+        "band": "midden",
+        "title": "EPC-label C: gerichte verbeterpunten",
+        "text": "Met label C zijn er doorgaans gerichte energetische verbeterpunten, zonder dat een ingrijpende energetische renovatie automatisch nodig is. Uw antwoorden geven al enkele aanknopingspunten.",
+        "points": [
+          "Beglazing: ouder dubbel glas."
+        ],
+        "evidence": [
+          "Q34",
+          "G01",
+          "H01",
+          "H02",
+          "Q42"
+        ]
+      },
+      "legal": [
+        {
+          "id": "LEG-EPC-GD",
+          "level": "info",
+          "title": "EPC van de gemeenschappelijke delen",
+          "text": "Een appartementsgebouw moet in principe over een afzonderlijk EPC voor de gemeenschappelijke delen beschikken, behalve wanneer het volledige gebouw nieuwbouw is. Een gebouw of appartement dat een ingrijpende energetische renovatie onderging, geldt daarbij niet als nieuwbouw. Dit EPC staat los van het EPC van het appartement.",
+          "verify": [
+            "Vraag de syndicus of het EPC gemeenschappelijke delen beschikbaar is en welke collectieve maatregelen het aanbeveelt."
+          ],
+          "sources": [
+            {
+              "label": "Vlaanderen.be — EPC van de gemeenschappelijke delen",
+              "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/energieprestatiecertificaten-epcs/epc-van-de-gemeenschappelijke-delen-van-een-appartementsgebouw"
+            }
+          ]
+        },
+        {
+          "id": "LEG-ASBEST-GD",
+          "level": "info",
+          "title": "Asbestattest gemene delen",
+          "text": "Voor gebouwen van vóór 2001 moet de VME uiterlijk op 31 december 2026 over een asbestattest voor de gemene delen beschikken. Vanaf 1 januari 2027 moet bij elke overdracht van een appartement zowel het attest van het appartement als dat van de gemene delen overhandigd worden.",
+          "verify": [
+            "Vraag de syndicus naar de stand van het asbestattest voor de gemene delen."
+          ],
+          "sources": [
+            {
+              "label": "OVAM — Asbestattest voor de gemene delen",
+              "url": "https://ovam.vlaanderen.be/gemene-delen"
+            }
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "niet-gevraagd",
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest van het appartement",
+          "status": "niet-gevraagd",
+          "note": "Voor een appartement in een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Voor de gemene delen moet de VME uiterlijk eind 2026 over een eigen attest beschikken. Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsdocumenten verwarming",
+          "status": "niet-gevraagd",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-EPC-GD",
+          "label": "EPC gemeenschappelijke delen",
+          "status": "niet-gevraagd",
+          "note": "Niet uitgevraagd; vraag het na bij de syndicus.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-ASBEST-GD",
+          "label": "Asbestattest gemene delen",
+          "status": "niet-gevraagd",
+          "note": "Verplicht voor VME's van gebouwen vóór 2001, uiterlijk 31 december 2026.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-VME-AV",
+          "label": "Verslagen van de algemene vergadering",
+          "status": "beschikbaar",
+          "note": null,
+          "statusLabel": "Beschikbaar"
+        },
+        {
+          "id": "DOC-VME-FONDS",
+          "label": "Reservefonds",
+          "status": "verifieren",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-VME-BIJDRAGEN",
+          "label": "Bijzondere bijdragen",
+          "status": "verifieren",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        }
+      ],
+      "phases": [],
+      "actions": {
+        "technical": [],
+        "documents": [
+          {
+            "id": "ACT-SYNDICUS",
+            "icon": "building",
+            "title": "Stel uw vragen aan de syndicus",
+            "text": "Wat is gekend over de technische toestand van de gemeenschappelijke delen (dak, gevel, leidingen, lift, balkons)? Kunt u beschikbare inspectie- en onderhoudsgegevens bezorgen?",
+            "next": null
+          }
+        ]
+      }
+    },
+    "v233": {
+      "version": "v233",
+      "coverage": {
+        "level": 1,
+        "label": "Voldoende informatie voor een eerste indicatie",
+        "incompleteDomains": [],
+        "missingContext": []
+      },
+      "conclusion": "U meldt geen duidelijke bouwtechnische problemen. Vraag eerst de relevante VME-documenten op en bespreek de gemeenschappelijke punten met de syndicus.",
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "content": "gekend",
+          "note": "Het label (C) is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": "Inhoud gekend"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest van het appartement",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": "Voor een appartement in een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Voor de gemene delen moet de VME uiterlijk eind 2026 over een eigen attest beschikken. Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-EPC-GD",
+          "label": "EPC gemeenschappelijke delen",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": "Niet uitgevraagd; vraag het na bij de syndicus.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-ASBEST-GD",
+          "label": "Asbestattest gemene delen",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": "Verplicht voor VME's van gebouwen vóór 2001, uiterlijk 31 december 2026.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-VME-AV",
+          "label": "Verslagen van de algemene vergadering",
+          "status": "beschikbaar",
+          "content": null,
+          "note": null,
+          "statusLabel": "Beschikbaar",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-VME-FONDS",
+          "label": "Reservefonds",
+          "status": "verifieren",
+          "content": null,
+          "note": null,
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-VME-BIJDRAGEN",
+          "label": "Bijzondere bijdragen",
+          "status": "verifieren",
+          "content": null,
+          "note": null,
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        }
+      ]
+    },
+    "v234": {
+      "version": "v234",
+      "premiums": {
+        "title": "Mogelijke premies en financiële ondersteuning",
+        "intro": "Raadpleeg de officiële informatie over premies en financiering voor uw woning en plannen. De genoemde categorieën zijn onderzoekspunten, geen bevestiging van persoonlijke premiegeschiktheid.",
+        "relevant": [
+          "beglazing"
+        ],
+        "note": "Informeer ook bij het bevoegde Energiehuis en eventueel het gemeentelijke woonloket.",
+        "closing": "Premies en voorwaarden kunnen wijzigen. Controleer steeds de actuele voorwaarden bij de bevoegde instantie voordat u werken bestelt of uitvoert.",
+        "sources": [
+          {
+            "label": "Premiezoeker",
+            "url": "https://www.premiezoeker.be/"
+          },
+          {
+            "label": "Vlaanderen.be — Premies voor renovatie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwPremie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwLening",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/lenen-voor-een-woning/mijn-verbouwlening"
+          }
+        ]
+      }
+    },
+    "v235": {
+      "version": "v235",
+      "acute": [],
+      "instructions": [],
+      "conclusion": null,
+      "sources": [],
+      "verifiedAt": "2026-12-07"
+    },
+    "v236": {
+      "version": "v236",
+      "questionsTitle": "Vragen voor uw syndicus",
+      "checklistTitle": "VME-documentenchecklist",
+      "adviceLabel": "Waarom dit advies?",
+      "safetyTransition": null,
+      "premiumRelevanceLabel": "Mogelijk relevante renovatiecategorieën om bij de officiële instanties na te gaan"
+    },
+    "meta": {
+      "reportNumber": "QS-20261207-TEST0001",
+      "name": "Synthetische visuele controle",
+      "municipality": "Diest",
+      "date": "2026-12-07"
+    }
+  },
+  "TC03": {
+    "ruleVersion": "qs-rules-2.3.4",
+    "reportVersion": "qs-report-2.3.6",
+    "questionVersion": "qs-questions-2.3.5",
+    "answers": {
+      "Q01": "eigenaar",
+      "Q02": "gesloten",
+      "Q03": "1945-1969",
+      "O01": "100-149",
+      "R01": "nooit",
+      "Q04": [
+        "geen"
+      ],
+      "K01": "kelder",
+      "Q14": "oud",
+      "Q17": "nauwelijks",
+      "Z01": "moeilijk",
+      "DI01": "niet",
+      "Q18": "verwering",
+      "MI01": "niet",
+      "G01": "enkel",
+      "Q20": "verouderd",
+      "Q22": "duidelijk",
+      "VL01": "grond",
+      "VL02": "nee",
+      "Q24": "geen",
+      "Q28": "nee",
+      "Q30": "haar",
+      "AS01": "geen_attest",
+      "RI01": "riolering",
+      "Q34": "f",
+      "Q37": "sterk",
+      "Q38": "heel",
+      "H01": [
+        "gas"
+      ],
+      "H02": "gt20",
+      "Q42": "ouder",
+      "Q43": "nee",
+      "Q44": "gt3j",
+      "H03": [
+        "radiatoren"
+      ],
+      "Q41": "gedateerd",
+      "Q40": "inbreuken",
+      "V01": "natuurlijk",
+      "Q39": "beperkt",
+      "SL01": "origineel",
+      "Q45": "verstopping",
+      "Q46": [
+        "volledig",
+        "dak",
+        "isolatie",
+        "ramen",
+        "elektriciteit",
+        "verwarming"
+      ],
+      "Q47": "ja",
+      "Q48": "ja",
+      "Q49": "3m",
+      "Q50": "ja"
+    },
+    "answerLabels": {
+      "Q01": {
+        "q": "Wat is uw situatie?",
+        "a": "Eigenaar met renovatieplannen"
+      },
+      "Q02": {
+        "q": "Welk type woning betreft het?",
+        "a": "Gesloten bebouwing"
+      },
+      "Q03": {
+        "q": "Wanneer werd de woning gebouwd?",
+        "a": "1945–1969"
+      },
+      "O01": {
+        "q": "Wat is ongeveer de bewoonbare oppervlakte van de woning?",
+        "a": "100–149 m²"
+      },
+      "R01": {
+        "q": "Wanneer werd de woning voor het laatst grondig gerenoveerd?",
+        "a": "Nooit grondig gerenoveerd"
+      },
+      "Q04": {
+        "q": "Werden er wel afzonderlijke onderdelen vernieuwd?",
+        "a": "Geen gekende renovaties"
+      },
+      "K01": {
+        "q": "Heeft de woning een kelder of kruipruimte?",
+        "a": "Kelder"
+      },
+      "Q14": {
+        "q": "Wat is de gekende toestand van het dak?",
+        "a": "Ouder dak zonder gekende problemen"
+      },
+      "Q17": {
+        "q": "Zijn de dakvlakken goed zichtbaar vanaf de grond?",
+        "a": "Nauwelijks"
+      },
+      "Z01": {
+        "q": "Is er een zolderruimte aanwezig?",
+        "a": "Ja, maar niet of moeilijk bereikbaar"
+      },
+      "DI01": {
+        "q": "Weet u of het dak geïsoleerd is?",
+        "a": "Niet geïsoleerd"
+      },
+      "Q18": {
+        "q": "Hoe is de zichtbare toestand van de gevel?",
+        "a": "Plaatselijke verwering"
+      },
+      "MI01": {
+        "q": "Wat weet u over de isolatie van de buitenmuren?",
+        "a": "Niet geïsoleerd"
+      },
+      "G01": {
+        "q": "Welk type beglazing is voornamelijk aanwezig?",
+        "a": "Enkel glas"
+      },
+      "Q20": {
+        "q": "Wat is de toestand van de ramen?",
+        "a": "Verouderd"
+      },
+      "Q22": {
+        "q": "Voelt u tocht langs gesloten ramen of deuren?",
+        "a": "Duidelijk"
+      },
+      "VL01": {
+        "q": "Wat weet u over de opbouw van de vloer op het gelijkvloers?",
+        "a": "Vloer op volle grond"
+      },
+      "VL02": {
+        "q": "Is de vloer op het gelijkvloers geïsoleerd?",
+        "a": "Nee"
+      },
+      "Q24": {
+        "q": "Zijn er vocht-, schimmel- of waterproblemen?",
+        "a": "Geen gekende problemen"
+      },
+      "Q28": {
+        "q": "Komt er water in de kelder?",
+        "a": "Nee"
+      },
+      "Q30": {
+        "q": "Zijn er scheuren, verzakkingen of vervormingen?",
+        "a": "Kleine, volgens u stabiele scheuren"
+      },
+      "AS01": {
+        "q": "Wat weet u over mogelijke asbesthoudende materialen in het pand?",
+        "a": "Geen attest beschikbaar"
+      },
+      "RI01": {
+        "q": "Wat weet u over de aansluiting en afvoer van afvalwater?",
+        "a": "Aangesloten op de openbare riolering"
+      },
+      "Q34": {
+        "q": "Wat is het EPC-label?",
+        "a": "F"
+      },
+      "Q37": {
+        "q": "Ervaart u temperatuurproblemen?",
+        "a": "Sterke koude of oververhitting"
+      },
+      "Q38": {
+        "q": "Waar ervaart u de meeste comfortproblemen?",
+        "a": "Hele woning"
+      },
+      "H01": {
+        "q": "Welke verwarmingssystemen zijn aanwezig in uw woning?",
+        "a": "Aardgas"
+      },
+      "H02": {
+        "q": "Hoe oud is de huidige verwarmingsinstallatie ongeveer?",
+        "a": "Meer dan 20 jaar"
+      },
+      "Q42": {
+        "q": "Hoe functioneert de verwarming momenteel?",
+        "a": "Functioneert, maar is verouderd"
+      },
+      "Q43": {
+        "q": "Is er momenteel een CO-alarm of vermoeden van een gaslek?",
+        "a": "Nee"
+      },
+      "Q44": {
+        "q": "Wanneer werd de verwarmingsinstallatie voor het laatst onderhouden?",
+        "a": "Meer dan drie jaar geleden"
+      },
+      "H03": {
+        "q": "Hoe wordt de warmte in uw woning verspreid?",
+        "a": "Radiatoren"
+      },
+      "Q41": {
+        "q": "Zijn er gekende problemen met de elektriciteit?",
+        "a": "Verouderd, zonder gekende problemen"
+      },
+      "Q40": {
+        "q": "Is er een recent keuringsverslag van de elektrische installatie?",
+        "a": "Ja, met belangrijke inbreuken"
+      },
+      "V01": {
+        "q": "Hoe wordt de woning geventileerd?",
+        "a": "Natuurlijk of via roosters"
+      },
+      "Q39": {
+        "q": "Zijn er problemen met de ventilatie?",
+        "a": "Beperkt of onduidelijk"
+      },
+      "SL01": {
+        "q": "Hoe oud zijn de sanitaire leidingen en afvoeren ongeveer?",
+        "a": "Vermoedelijk origineel"
+      },
+      "Q45": {
+        "q": "Zijn er problemen met sanitair of afvoer?",
+        "a": "Terugkerende verstoppingen"
+      },
+      "Q46": {
+        "q": "Welke werken overweegt u?",
+        "a": "Volledige renovatie, Dak, Isolatie, Ramen, Elektriciteit, Verwarming"
+      },
+      "Q47": {
+        "q": "Wilt u de verschillende werken in een logische volgorde plannen?",
+        "a": "Ja"
+      },
+      "Q48": {
+        "q": "Wilt u weten hoeveel uw renovatie ongeveer kan kosten?",
+        "a": "Ja"
+      },
+      "Q49": {
+        "q": "Wanneer wilt u met de renovatiewerken starten?",
+        "a": "Binnen drie maanden"
+      },
+      "Q50": {
+        "q": "Wilt u moeilijk zichtbare delen van het dak beter laten beoordelen?",
+        "a": "Ja"
+      }
+    },
+    "context": {
+      "version": "qs-questions-2.3.5",
+      "propertyType": "gesloten",
+      "buildPeriod": "1945-1969",
+      "livingArea": "100-149",
+      "lastMajorRenovation": "nooit",
+      "renovatedParts": [
+        "geen"
+      ],
+      "basement": "kelder",
+      "attic": "moeilijk",
+      "outbuildings": null,
+      "documents": null,
+      "urbanPlanning": null,
+      "floorBuild": "grond",
+      "sewer": "riolering",
+      "pipesAge": "origineel",
+      "asbestos": "geen_attest",
+      "kitchenAge": null,
+      "bathroomAge": null,
+      "plannedWorks": [
+        "volledig",
+        "dak",
+        "isolatie",
+        "ramen",
+        "elektriciteit",
+        "verwarming"
+      ]
+    },
+    "scoreInternal": 51,
+    "category": {
+      "id": "verhoogd",
+      "label": "Verhoogde renovatiesignalen",
+      "text": "U meldt meerdere of duidelijke signalen. Een verdere beoordeling helpt om prioriteiten te bepalen."
+    },
+    "level": 2,
+    "domainScores": {
+      "B": 6,
+      "V": 0,
+      "E": 9,
+      "T": 8,
+      "S": 2
+    },
+    "coverage": {
+      "weighted": 1,
+      "unknownDomains": []
+    },
+    "safety": [],
+    "points": [
+      {
+        "id": "AP-EPC",
+        "domain": "E",
+        "title": "Energieprestatie (EPC E/F)",
+        "text": "Het opgegeven EPC-label wijst op mogelijke kansen voor energetische verbetering. Welke ingrepen zinvol zijn, hangt af van de bestaande isolatie, technieken en renovatieplannen.",
+        "next": "Bekijk isolatie, beglazing en verwarming als één geheel.",
+        "severity": 9,
+        "safety": false
+      },
+      {
+        "id": "AP-ELEK",
+        "domain": "T",
+        "title": "Elektrische installatie",
+        "text": "U vermeldt aandachtspunten bij de elektrische installatie. Het is aangewezen deze informatie te vergelijken met eventuele keuringsverslagen en indien nodig een bevoegde vakpersoon te raadplegen.",
+        "next": "Laat de installatie nakijken door een erkend elektricien.",
+        "severity": 8,
+        "safety": false
+      },
+      {
+        "id": "AP-TOCHT",
+        "domain": "B",
+        "title": "Tocht",
+        "text": "U ervaart tocht langs gesloten ramen of deuren. De aansluitingen, dichtingen en algemene toestand van het schrijnwerk verdienen mogelijk extra aandacht.",
+        "next": "Laat dichtingen en aansluitingen van het schrijnwerk bekijken.",
+        "severity": 6,
+        "safety": false
+      }
+    ],
+    "energy": [
+      "Dak: volgens u niet geïsoleerd.",
+      "Buitenmuren: volgens u niet geïsoleerd.",
+      "Vloer: volgens u niet geïsoleerd.",
+      "Beglazing: voornamelijk enkel glas.",
+      "EPC E of F: er zijn waarschijnlijk energetische verbetermogelijkheden."
+    ],
+    "notices": [
+      {
+        "id": "NOT-ASBEST-ATTEST",
+        "title": "Asbestinformatie ontbreekt",
+        "text": "Er is geen asbestattest gekend. Dat betekent niet dat er asbest aanwezig of afwezig is. Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan."
+      }
+    ],
+    "unknown": {
+      "level": "uitgebreid",
+      "label": "Voldoende informatie voor een eerste indicatie",
+      "text": "De beantwoorde hoofdonderdelen zijn voldoende beschreven voor een eerste indicatie. Een ingevulde vraag betekent niet dat het onderdeel onderzocht is.",
+      "items": [
+        {
+          "id": "UNK-ASBEST",
+          "label": "mogelijke asbesthoudende materialen"
+        }
+      ],
+      "skipped": [],
+      "sentence": "Over mogelijke asbesthoudende materialen ontbreken nog gegevens. Daardoor blijft de beoordeling van dit onderdeel beperkt. Onbekende informatie betekent niet dat een onderdeel defect is."
+    },
+    "combinations": [
+      {
+        "id": "COM-01",
+        "title": "Dak en isolatie",
+        "text": "Bereid dakwerken en dakisolatie samen voor, zodat u het dak maar één keer moet openen."
+      },
+      {
+        "id": "COM-02",
+        "title": "Ramen en gevel",
+        "text": "Stem de raamaansluitingen en de gevelafwerking of gevelisolatie op elkaar af."
+      },
+      {
+        "id": "COM-03",
+        "title": "Isolatie en ventilatie",
+        "text": "Beoordeel ventilatie en luchtdichtheid samen wanneer u isoleert."
+      }
+    ],
+    "nextStep": {
+      "title": "Een vrijblijvende professionele vervolgstap",
+      "text": "Wilt u de aandachtspunten uit dit rapport laten bevestigen of beter begrijpen? Een beoordeling ter plaatse door DIMAC geeft u een onderbouwd beeld van de toestand van de woning. We bespreken graag vrijblijvend welke vervolgstap het best bij uw situatie past."
+    },
+    "apartment": null,
+    "drone": true,
+    "droneText": "Omdat u aandachtspunten aan het dak vermeldt, kan een aanvullende drone-dakscreening nuttig zijn om zichtbare dakonderdelen vanuit de lucht te bekijken. De uitvoering is afhankelijk van de plaatselijke situatie, weersomstandigheden en toepasselijke regelgeving.",
+    "profile": [
+      {
+        "label": "Situatie",
+        "value": "Eigenaar met renovatieplannen"
+      },
+      {
+        "label": "Woningtype",
+        "value": "Gesloten bebouwing"
+      },
+      {
+        "label": "Bouwperiode",
+        "value": "1945–1969"
+      },
+      {
+        "label": "Geschatte bewoonbare oppervlakte",
+        "value": "100–149 m²"
+      },
+      {
+        "label": "Laatste grondige renovatie",
+        "value": "Nooit grondig gerenoveerd"
+      },
+      {
+        "label": "Gekende renovaties",
+        "value": "Geen gekende renovaties"
+      },
+      {
+        "label": "Kelder of kruipruimte",
+        "value": "Kelder"
+      },
+      {
+        "label": "Zolder",
+        "value": "Ja, maar niet of moeilijk bereikbaar"
+      },
+      {
+        "label": "Geplande werken",
+        "value": "Volledige renovatie, Dak, Isolatie, Ramen, Elektriciteit, Verwarming"
+      }
+    ],
+    "summary": "Op basis van uw antwoorden valt uw woning in de categorie \"Verhoogde renovatiesignalen\". De belangrijkste aandachtspunten zijn: energieprestatie (epc e/f), elektrische installatie en tocht. Informatiezekerheid: voldoende informatie voor een eerste indicatie. Bij uw geplande werken loont het om enkele onderdelen samen voor te bereiden.",
+    "limits": "De Quickscan is een eerste analyse op basis van uw eigen antwoorden. Er vond geen inspectie ter plaatse plaats. Deze analyse vormt geen diagnose, keuring, attest of garantie en vervangt geen beoordeling door een vakpersoon. Er worden geen uitspraken gedaan over asbest, vergunningen of de stabiliteit. De barometer geeft de door u opgegeven signalen weer, niet een bewezen renovatienoodzaak. De gebruikte wegingen zijn ontwerpwaarden.",
+    "preview": {
+      "category": {
+        "id": "verhoogd",
+        "label": "Verhoogde renovatiesignalen",
+        "text": "U meldt meerdere of duidelijke signalen. Een verdere beoordeling helpt om prioriteiten te bepalen."
+      },
+      "level": 2,
+      "headline": "Energie en isolatie verdienen extra aandacht.",
+      "nuance": "Dit is een eerste indicatie op basis van uw eigen antwoorden en geen vaststelling ter plaatse."
+    },
+    "v23": {
+      "illustration": "gesloten",
+      "information": {
+        "topics": [],
+        "sentence": "Over de beantwoorde technische onderwerpen zijn geen bijkomende onzekerheden gemeld. Niet alle onderdelen zijn daarmee onderzocht."
+      },
+      "coOwnership": null,
+      "facts": [
+        {
+          "label": "Woningtype",
+          "value": "Gesloten bebouwing"
+        },
+        {
+          "label": "Bouwperiode",
+          "value": "1945–1969"
+        },
+        {
+          "label": "Geschatte oppervlakte",
+          "value": "100–149 m²"
+        },
+        {
+          "label": "EPC-label",
+          "value": "EPC F"
+        }
+      ],
+      "conclusion": "Uw antwoorden bevatten meerdere of duidelijke signalen. Het loont om prioriteiten te bepalen voor u verdere beslissingen neemt. De gemelde signalen of geplande werken rond verwarming en isolatie worden best in samenhang bekeken, zonder dat dit een bewezen oorzaak of noodzakelijke ingreep betekent.",
+      "highlights": [
+        {
+          "id": "AP-EPC",
+          "domain": "E",
+          "title": "Energieprestatie (EPC E/F)",
+          "short": "Het EPC-label wijst op energetische verbetermogelijkheden.",
+          "icon": "leaf",
+          "severity": 9,
+          "safety": false,
+          "next": "Bekijk isolatie, beglazing en verwarming als één geheel."
+        },
+        {
+          "id": "AP-ELEK",
+          "domain": "T",
+          "title": "Belangrijke elektrische inbreuken in het keuringsverslag",
+          "short": "U omschrijft de elektrische installatie als verouderd; de afzonderlijk gemelde opmerkingen of inbreuken uit het keuringsverslag blijven van belang. U geeft aan dat het elektrische keuringsverslag belangrijke inbreuken vermeldt. Laat deze beoordelen door een vakbekwaam elektricien en volg de herstel- en herkeuringsverplichtingen uit het keuringsverslag.",
+          "icon": "bolt",
+          "severity": 8,
+          "safety": false,
+          "next": "Raadpleeg het keuringsverslag en de toepasselijke officiële voorschriften."
+        },
+        {
+          "id": "AP-TOCHT",
+          "domain": "B",
+          "title": "Tocht",
+          "short": "Signalen van luchtlekken of een slechte afstelling ter hoogte van het schrijnwerk.",
+          "icon": "window",
+          "severity": 6,
+          "safety": false,
+          "next": "Laat dichtingen en aansluitingen van het schrijnwerk bekijken."
+        }
+      ],
+      "findings": [
+        {
+          "id": "AP-EPC",
+          "domain": "E",
+          "title": "Energieprestatie (EPC E/F)",
+          "short": "Het EPC-label wijst op energetische verbetermogelijkheden.",
+          "icon": "leaf",
+          "severity": 9,
+          "safety": false,
+          "next": "Bekijk isolatie, beglazing en verwarming als één geheel."
+        },
+        {
+          "id": "AP-ELEK",
+          "domain": "T",
+          "title": "Belangrijke elektrische inbreuken in het keuringsverslag",
+          "short": "U omschrijft de elektrische installatie als verouderd; de afzonderlijk gemelde opmerkingen of inbreuken uit het keuringsverslag blijven van belang. U geeft aan dat het elektrische keuringsverslag belangrijke inbreuken vermeldt. Laat deze beoordelen door een vakbekwaam elektricien en volg de herstel- en herkeuringsverplichtingen uit het keuringsverslag.",
+          "icon": "bolt",
+          "severity": 8,
+          "safety": false,
+          "next": "Raadpleeg het keuringsverslag en de toepasselijke officiële voorschriften."
+        },
+        {
+          "id": "AP-TOCHT",
+          "domain": "B",
+          "title": "Tocht",
+          "short": "Signalen van luchtlekken of een slechte afstelling ter hoogte van het schrijnwerk.",
+          "icon": "window",
+          "severity": 6,
+          "safety": false,
+          "next": "Laat dichtingen en aansluitingen van het schrijnwerk bekijken."
+        },
+        {
+          "id": "AP-VERW",
+          "domain": "T",
+          "title": "Ouderdom en toestand van de verwarming",
+          "short": "Uw verwarmingsinstallatie is volgens uw antwoorden ouder, maar functioneert nog. Leeftijd alleen bewijst geen technisch defect. Laat de toestand en toekomstige vervangingsbehoefte beoordelen. Het laatste onderhoud dateert volgens uw antwoorden van meer dan drie jaar geleden. Laat nagaan of onderhoud nodig of achterstallig is, rekening houdend met installatietype, vermogen en toepasselijke voorschriften.",
+          "icon": "flame",
+          "severity": 3,
+          "safety": false,
+          "next": "Laat de gemelde toestand beoordelen; leeftijd of onbekend onderhoud bewijst geen defect."
+        },
+        {
+          "id": "AP-LEIDINGEN",
+          "domain": "T",
+          "title": "Oudere sanitaire leidingen",
+          "short": "De sanitaire leidingen zijn volgens u ouder of vermoedelijk origineel.",
+          "icon": "pipe",
+          "severity": 3,
+          "safety": false,
+          "next": "Laat de leidingen bekijken wanneer u badkamer, keuken of vloeren vernieuwt."
+        },
+        {
+          "id": "AP-VENT",
+          "domain": "T",
+          "title": "Werking van de ventilatie",
+          "short": "De ventilatie werkt volgens u beperkt, onduidelijk of onvoldoende.",
+          "icon": "fan",
+          "severity": 3,
+          "safety": false,
+          "next": "Laat de ventilatie beoordelen, zeker bij isolatie- of raamwerken."
+        },
+        {
+          "id": "AP-RAMEN-OUD",
+          "domain": "B",
+          "title": "Verouderde ramen",
+          "short": "U vermeldt dat uw ramen verouderd of beschadigd zijn.",
+          "icon": "window",
+          "severity": 3,
+          "safety": false,
+          "next": "Laat de toestand van het schrijnwerk beoordelen vóór u kiest voor vervanging."
+        },
+        {
+          "id": "AP-GEVEL",
+          "domain": "B",
+          "title": "Gevel",
+          "short": "U vermeldt verwering of beschadigde voegen of afwerking aan de gevel.",
+          "icon": "building",
+          "severity": 3,
+          "safety": false,
+          "next": "Laat de gevel en aansluitingen bekijken."
+        }
+      ],
+      "domains": [
+        {
+          "code": "B",
+          "title": "Dak, gevel en buitenschrijnwerk",
+          "icon": "roof",
+          "status": "duidelijk",
+          "statusLabel": "Duidelijke aandachtspunten",
+          "analysis": "U vermeldt dak: ouder dak zonder gekende problemen, gevel: plaatselijke verwering en ramen: verouderd.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "V",
+          "title": "Vocht en waterinfiltratie",
+          "icon": "drop",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "E",
+          "title": "Energie en isolatie",
+          "icon": "leaf",
+          "status": "ernstig",
+          "statusLabel": "Ernstige signalen",
+          "analysis": "U vermeldt dakisolatie: niet geïsoleerd, muurisolatie: niet geïsoleerd en beglazing: enkel glas.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "T",
+          "title": "Technische installaties",
+          "icon": "gear",
+          "status": "duidelijk",
+          "statusLabel": "Duidelijke aandachtspunten",
+          "analysis": "U omschrijft de elektrische installatie als verouderd; de afzonderlijk gemelde opmerkingen of inbreuken uit het keuringsverslag blijven van belang. U geeft aan dat het elektrische keuringsverslag belangrijke inbreuken vermeldt. Laat deze beoordelen door een vakbekwaam elektricien en volg de herstel- en herkeuringsverplichtingen uit het keuringsverslag. Uw verwarmingsinstallatie is volgens uw antwoorden ouder, maar functioneert nog. Leeftijd alleen bewijst geen technisch defect. Laat de toestand en toekomstige vervangingsbehoefte beoordelen. Het laatste onderhoud dateert volgens uw antwoorden van meer dan drie jaar geleden. Laat nagaan of onderhoud nodig of achterstallig is, rekening houdend met installatietype, vermogen en toepasselijke voorschriften. Sanitaire leidingen: Vermoedelijk origineel. Sanitair en afvoer: Terugkerende verstoppingen. Ventilatiewerking: Beperkt of onduidelijk.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "S",
+          "title": "Scheuren en vervormingen",
+          "icon": "crack",
+          "status": "beperkt",
+          "statusLabel": "Beperkte signalen",
+          "analysis": "U meldt kleine, volgens u stabiele scheuren. Dat is op zich geen ernstig structureel signaal. Volg op of ze groter worden.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        }
+      ],
+      "connections": [
+        {
+          "id": "LINK-VERW-ISOL",
+          "title": "Verwarming en isolatie",
+          "nodes": [
+            {
+              "icon": "flame",
+              "label": "Verwarming",
+              "caption": "Geplande vervanging of aanpassing."
+            },
+            {
+              "icon": "leaf",
+              "label": "Isolatie",
+              "caption": "Bepaalt de toekomstige warmtebehoefte."
+            }
+          ],
+          "text": "U overweegt werken aan de verwarming. De isolatie bepaalt mee hoeveel warmte de woning later nodig heeft; beoordeel beide samen voor u een installatie kiest.",
+          "evidence": [
+            "Q46",
+            "DI01",
+            "MI01",
+            "Q34"
+          ],
+          "relevance": 19
+        },
+        {
+          "id": "LINK-DAK-ISOL",
+          "title": "Dak en dakisolatie",
+          "nodes": [
+            {
+              "icon": "roof",
+              "label": "Dak",
+              "caption": "Gemelde aandachtspunten of geplande dakwerken."
+            },
+            {
+              "icon": "leaf",
+              "label": "Dakisolatie",
+              "caption": "Volgens uw antwoorden is het dak niet geïsoleerd."
+            }
+          ],
+          "text": "Wanneer het dak aandacht vraagt of werken gepland zijn, loont het om de dakisolatie in dezelfde beoordeling mee te nemen. Zo hoeft het dak maar één keer geopend te worden.",
+          "evidence": [
+            "Q14",
+            "DI01",
+            "Q46"
+          ],
+          "relevance": 16
+        }
+      ],
+      "adviceTitle": "Hoe pakt u uw renovatie verstandig aan?",
+      "actions": [
+        {
+          "id": "ACT-AP-EPC",
+          "icon": "leaf",
+          "title": "Laat energieprestatie (EPC E/F) beoordelen",
+          "text": "Het EPC-label wijst op energetische verbetermogelijkheden.",
+          "next": "Bekijk isolatie, beglazing en verwarming als één geheel."
+        },
+        {
+          "id": "ACT-AP-ELEK",
+          "icon": "bolt",
+          "title": "Beoordeel de gemelde elektrische toestand",
+          "text": "U omschrijft de elektrische installatie als verouderd; de afzonderlijk gemelde opmerkingen of inbreuken uit het keuringsverslag blijven van belang. U geeft aan dat het elektrische keuringsverslag belangrijke inbreuken vermeldt. Laat deze beoordelen door een vakbekwaam elektricien en volg de herstel- en herkeuringsverplichtingen uit het keuringsverslag.",
+          "next": "Volg de verplichtingen uit het keuringsverslag en de toepasselijke officiële voorschriften."
+        },
+        {
+          "id": "ACT-RAMEN",
+          "icon": "window",
+          "title": "Controleer het schrijnwerk",
+          "text": "Onderzoek de raamafstelling, de dichtingen en de aansluitingen tussen raamkaders en muren.",
+          "next": null
+        },
+        {
+          "id": "ACT-AP-VERW",
+          "icon": "flame",
+          "title": "Beoordeel de gemelde verwarmingscontext",
+          "text": "Uw verwarmingsinstallatie is volgens uw antwoorden ouder, maar functioneert nog. Leeftijd alleen bewijst geen technisch defect. Laat de toestand en toekomstige vervangingsbehoefte beoordelen. Het laatste onderhoud dateert volgens uw antwoorden van meer dan drie jaar geleden. Laat nagaan of onderhoud nodig of achterstallig is, rekening houdend met installatietype, vermogen en toepasselijke voorschriften.",
+          "next": "Vraag de technische en onderhoudsdocumenten op."
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "Volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat ook de isolatiegegevens.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "beschikbaar",
+          "note": null,
+          "statusLabel": "Beschikbaar"
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en vergunningen",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "verifieren",
+          "note": "Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsverslagen verwarming",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        }
+      ],
+      "recommendation": {
+        "productId": "woningscan-plus",
+        "reasonCode": "PLUS-COMPLEX-TECH",
+        "title": "Woningscan Plus",
+        "motivation": "U overweegt een volledige renovatie en meldt daarnaast technische aandachtspunten (energieprestatie (EPC E/F), belangrijke elektrische inbreuken in het keuringsverslag en tocht). Woningscan Plus brengt die punten uitgebreider in kaart en vertaalt ze naar een renovatiestappenplan.",
+        "gains": "Extra inzicht: fotodocumentatie, gedetailleerdere aanbevelingen en een logische volgorde van de werken.",
+        "benefits": [
+          "Fotodocumentatie van relevante vaststellingen",
+          "Renovatiestappenplan",
+          "Prioriteiten en aanbevelingen"
+        ],
+        "price": 449,
+        "vatRate": 0.21,
+        "availability": "available",
+        "ctaLabel": "Vraag mijn Woningscan Plus aan",
+        "ctaPath": "/woningscan?pakket=woningscan-plus#aanvraag",
+        "infoPath": "/woningscan#pakketten",
+        "infoLabel": "Vergelijk de Woningscans",
+        "comparePath": "/woningscan#pakketten",
+        "drone": {
+          "price": 125,
+          "text": "Omdat u aangeeft dat het dak vanaf de begane grond slechts gedeeltelijk of moeilijk zichtbaar is, kan een drone-dakscreening bijkomend zicht bieden op de zichtbare dakonderdelen. U geeft aan moeilijk zichtbare delen van het dak beter te willen laten beoordelen. De drone blijft optioneel, detecteert geen verborgen gebreken en garandeert geen volledige inspecteerbaarheid.",
+          "condition": "Uitvoering is afhankelijk van weersomstandigheden, vliegveiligheid, privacy, de geldende droneregels en de praktische bereikbaarheid."
+        },
+        "secondary": {
+          "productId": "woningscan",
+          "name": "Woningscan",
+          "price": 299,
+          "text": "Wenst u enkel een eerste bouwtechnisch overzicht, dan volstaat de Woningscan.",
+          "path": "/woningscan?pakket=woningscan#aanvraag"
+        },
+        "safetyFirst": false,
+        "limitation": "Een Woningscan is een visuele, niet-destructieve beoordeling. Ze vervangt geen wettelijke keuring, destructief onderzoek of stabiliteitsstudie.",
+        "priceNote": "Prijs en beschikbaarheid zoals op de rapportdatum; die kunnen later wijzigen."
+      }
+    },
+    "v232": {
+      "version": "v232",
+      "legalVersion": "qs-legal-2026-11-10",
+      "legalVerifiedAt": "2026-11-10",
+      "energy": {
+        "label": "F",
+        "band": "zwak",
+        "title": "EPC-label F: duidelijke energetische prioriteit",
+        "text": "Label F wijst op een zwakke energieprestatie. Raadpleeg het volledige EPC-verslag met de officiële aanbevelingen: het label alleen vertelt niet welke werken exact nodig zijn. Uw geplande dak, isolatie, ramen en verwarming sluiten hier mogelijk bij aan; laat de onderlinge afstemming beoordelen. De Quickscan voorspelt geen toekomstig label en belooft geen besparing.",
+        "points": [
+          "Volgens uw antwoorden is de dakisolatie beperkt of onvolledig.",
+          "De buitenmuren zijn volgens u niet of gedeeltelijk geïsoleerd.",
+          "De vloer op het gelijkvloers is volgens u niet of gedeeltelijk geïsoleerd.",
+          "Beglazing: enkel glas.",
+          "De verwarmingsinstallatie is volgens u meer dan 20 jaar oud; ouderdom alleen is geen gebrek."
+        ],
+        "evidence": [
+          "Q34",
+          "DI01",
+          "MI01",
+          "VL02",
+          "G01",
+          "H01",
+          "H02",
+          "Q42"
+        ]
+      },
+      "legal": [
+        {
+          "id": "LEG-RENO-VERIFIEER",
+          "level": "verificatie",
+          "title": "Renovatieverplichting: te verifiëren",
+          "text": "Voor de woning is label F opgegeven. Of er een renovatieverplichting geldt, hangt af van de datum en aard van de verwerving. Er kan al een lopende verplichting bestaan uit een eerdere overdracht. De Quickscan berekent geen persoonlijke termijn.",
+          "verify": [
+            "Ga na wanneer en hoe het eigendom verworven werd en of daarbij een renovatieverplichting ontstond.",
+            "Indien van toepassing: minimaal label D binnen 6 jaar, aan te tonen met een nieuw EPC."
+          ],
+          "sources": [
+            {
+              "label": "Vlaanderen.be — Renovatieverplichting voor residentiële gebouwen",
+              "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/kopen-en-verkopen/een-huis-of-appartement-kopen/renovatieverplichting-voor-residentiele-gebouwen"
+            }
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "beschikbaar",
+          "note": null,
+          "statusLabel": "Beschikbaar"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "niet-beschikbaar",
+          "note": "Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Niet beschikbaar"
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en relevante vergunningen",
+          "status": "niet-gevraagd",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsdocumenten verwarming",
+          "status": "niet-gevraagd",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        }
+      ],
+      "phases": [
+        {
+          "id": "A",
+          "title": "Onderzoek en voorbereiding",
+          "why": "Wat u nu nog niet weet, bepaalt mee welke werken zinvol zijn.",
+          "items": [
+            "Bepaal eerst de concrete renovatiescope: welke bouwdelen werkelijk aangepast moeten worden.",
+            "Ga de asbestinformatie na vóór ingrijpende werken.",
+            "Raadpleeg het volledige EPC-verslag en de officiële aanbevelingen.",
+            "Verifieer eventuele wettelijke randvoorwaarden, zoals een renovatieverplichting."
+          ],
+          "decide": null
+        },
+        {
+          "id": "B",
+          "title": "Vocht, buitenschil en isolatie",
+          "why": "De buitenschil beschermt alles wat binnen volgt.",
+          "items": [
+            "Bereid dak en dakisolatie samen voor; dat veronderstelt geen volledige dakvervanging.",
+            "Stem gevel, ramen en isolatie op elkaar af."
+          ],
+          "decide": null
+        },
+        {
+          "id": "C",
+          "title": "Technische installaties",
+          "why": "Installaties volgen best op de schil en gaan vóór de afwerking.",
+          "items": [
+            "Laat de toekomstige warmtebehoefte bepalen na de geplande isolatiewerken, voor u een definitieve installatie kiest.",
+            "Plan de elektriciteit en ventilatie samen en houd rekening met openbreekwerken."
+          ],
+          "decide": "De keuze van de installatie hangt af van de toekomstige warmtebehoefte."
+        }
+      ],
+      "actions": {
+        "technical": [
+          {
+            "id": "ACT-AP-EPC",
+            "icon": "leaf",
+            "title": "Laat energieprestatie (EPC E/F) beoordelen",
+            "text": "Het EPC-label wijst op energetische verbetermogelijkheden.",
+            "next": "Bekijk isolatie, beglazing en verwarming als één geheel."
+          },
+          {
+            "id": "ACT-AP-ELEK",
+            "icon": "bolt",
+            "title": "Beoordeel de gemelde elektrische toestand",
+            "text": "U omschrijft de elektrische installatie als verouderd; de afzonderlijk gemelde opmerkingen of inbreuken uit het keuringsverslag blijven van belang. U geeft aan dat het elektrische keuringsverslag belangrijke inbreuken vermeldt. Laat deze beoordelen door een vakbekwaam elektricien en volg de herstel- en herkeuringsverplichtingen uit het keuringsverslag.",
+            "next": "Volg de verplichtingen uit het keuringsverslag en de toepasselijke officiële voorschriften."
+          },
+          {
+            "id": "ACT-RAMEN",
+            "icon": "window",
+            "title": "Controleer het schrijnwerk",
+            "text": "Onderzoek de raamafstelling, de dichtingen en de aansluitingen tussen raamkaders en muren.",
+            "next": null
+          },
+          {
+            "id": "ACT-AP-VERW",
+            "icon": "flame",
+            "title": "Beoordeel de gemelde verwarmingscontext",
+            "text": "Uw verwarmingsinstallatie is volgens uw antwoorden ouder, maar functioneert nog. Leeftijd alleen bewijst geen technisch defect. Laat de toestand en toekomstige vervangingsbehoefte beoordelen. Het laatste onderhoud dateert volgens uw antwoorden van meer dan drie jaar geleden. Laat nagaan of onderhoud nodig of achterstallig is, rekening houdend met installatietype, vermogen en toepasselijke voorschriften.",
+            "next": "Vraag de technische en onderhoudsdocumenten op."
+          },
+          {
+            "id": "ACT-AP-LEIDINGEN",
+            "icon": "pipe",
+            "title": "Laat oudere sanitaire leidingen beoordelen",
+            "text": "De sanitaire leidingen zijn volgens u ouder of vermoedelijk origineel.",
+            "next": "Laat de leidingen bekijken wanneer u badkamer, keuken of vloeren vernieuwt."
+          },
+          {
+            "id": "ACT-VENT",
+            "icon": "fan",
+            "title": "Controleer de ventilatie",
+            "text": "Ga na hoe de woning geventileerd wordt en of roosters of afvoeren goed werken.",
+            "next": null
+          },
+          {
+            "id": "ACT-AP-GEVEL",
+            "icon": "building",
+            "title": "Laat gevel beoordelen",
+            "text": "U vermeldt verwering of beschadigde voegen of afwerking aan de gevel.",
+            "next": "Laat de gevel en aansluitingen bekijken."
+          }
+        ],
+        "documents": [
+          {
+            "id": "ACT-LEG-RENO-VERIFIEER",
+            "icon": "doc",
+            "title": "Renovatieverplichting: te verifiëren",
+            "text": "Ga na wanneer en hoe het eigendom verworven werd en of daarbij een renovatieverplichting ontstond.",
+            "next": null
+          },
+          {
+            "id": "ACT-EPC-VERSLAG",
+            "icon": "leaf",
+            "title": "Raadpleeg het volledige EPC-verslag",
+            "text": "Het verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+            "next": null
+          }
+        ]
+      }
+    },
+    "v233": {
+      "version": "v233",
+      "coverage": {
+        "level": 1,
+        "label": "Voldoende informatie voor een eerste indicatie",
+        "incompleteDomains": [],
+        "missingContext": []
+      },
+      "conclusion": "Uw belangrijkste aandachtspunt is energieprestatie (EPC E/F). U overweegt dak, isolatie, ramen, elektriciteit en verwarming. U wilt inzicht krijgen in de mogelijke kosten. Een grondige voorbereiding met een uitgebreide beoordeling ter plaatse is hier de logische volgende stap; zie het advies verder in dit rapport.",
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "content": "gekend",
+          "note": "Het label (F) is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": "Inhoud gekend"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "beschikbaar",
+          "content": "aandachtspunt",
+          "note": null,
+          "statusLabel": "Beschikbaar",
+          "contentLabel": "Bevat volgens u een aandachtspunt"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "niet-beschikbaar",
+          "content": null,
+          "note": "Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Niet beschikbaar",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en relevante vergunningen",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": null,
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsdocumenten verwarming",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": null,
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        }
+      ]
+    },
+    "v234": {
+      "version": "v234",
+      "premiums": {
+        "title": "Mogelijke premies en financiële ondersteuning",
+        "intro": "Raadpleeg de officiële informatie over premies en financiering voor uw woning en plannen. De genoemde categorieën zijn onderzoekspunten, geen bevestiging van persoonlijke premiegeschiktheid.",
+        "relevant": [
+          "dakisolatie",
+          "vloerisolatie",
+          "gevel- of muurisolatie",
+          "beglazing",
+          "verwarmingswerken, afhankelijk van de daadwerkelijk gekozen installatie"
+        ],
+        "note": "Informeer ook bij het bevoegde Energiehuis en eventueel het gemeentelijke woonloket.",
+        "closing": "Premies en voorwaarden kunnen wijzigen. Controleer steeds de actuele voorwaarden bij de bevoegde instantie voordat u werken bestelt of uitvoert.",
+        "sources": [
+          {
+            "label": "Premiezoeker",
+            "url": "https://www.premiezoeker.be/"
+          },
+          {
+            "label": "Vlaanderen.be — Premies voor renovatie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwPremie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwLening",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/lenen-voor-een-woning/mijn-verbouwlening"
+          }
+        ]
+      }
+    },
+    "v235": {
+      "version": "v235",
+      "acute": [],
+      "instructions": [],
+      "conclusion": null,
+      "sources": [],
+      "verifiedAt": "2026-12-07"
+    },
+    "v236": {
+      "version": "v236",
+      "questionsTitle": "Vragen voor uw syndicus",
+      "checklistTitle": "VME-documentenchecklist",
+      "adviceLabel": "Waarom deze dienst?",
+      "safetyTransition": null,
+      "premiumRelevanceLabel": "Mogelijk relevante renovatiecategorieën om bij de officiële instanties na te gaan"
+    },
+    "meta": {
+      "reportNumber": "QS-20261207-TEST0002",
+      "name": "Synthetische visuele controle",
+      "municipality": "Diest",
+      "date": "2026-12-07"
+    }
+  },
+  "TC04": {
+    "ruleVersion": "qs-rules-2.3.4",
+    "reportVersion": "qs-report-2.3.6",
+    "questionVersion": "qs-questions-2.3.5",
+    "answers": {
+      "Q01": "koper",
+      "Q02": "open",
+      "Q03": "1970-1990",
+      "O01": "onbekend",
+      "R01": "onbekend",
+      "Q04": [
+        "onbekend"
+      ],
+      "Q06": [
+        "onbekend"
+      ],
+      "K01": "kelder",
+      "B01": "onbekend",
+      "ST01": "onbekend",
+      "FL01": "onbekend",
+      "FL02": "onbekend",
+      "Q14": "onbekend",
+      "Q17": "gedeeltelijk",
+      "Z01": "onbekend",
+      "DI01": "onbekend",
+      "Q18": "onbekend",
+      "MI01": "onbekend",
+      "G01": "onbekend",
+      "Q20": "onbekend",
+      "VL01": "onbekend",
+      "VL02": "onbekend",
+      "Q24": "vochtplekken",
+      "Q25": [
+        "kelder",
+        "buitenmuur"
+      ],
+      "Q26": "regelmatig",
+      "Q27": "regen",
+      "M01": "vermoeden",
+      "Q23": "soms",
+      "Q28": "soms",
+      "Q30": "onbekend",
+      "AS01": "onbekend",
+      "RI01": "onbekend",
+      "Q34": "onbekend",
+      "Q37": "onbekend",
+      "H01": [
+        "onbekend"
+      ],
+      "Q42": "onbekend",
+      "Q43": "nee",
+      "Q41": "onbekend",
+      "Q40": "onbekend",
+      "V01": "onbekend",
+      "SL01": "onbekend",
+      "Q45": "onbekend",
+      "Q46": [
+        "geen"
+      ],
+      "Q48": "twijfel",
+      "Q49": "3m",
+      "Q50": "ja"
+    },
+    "answerLabels": {
+      "Q01": {
+        "q": "Wat is uw situatie?",
+        "a": "Kandidaat-koper"
+      },
+      "Q02": {
+        "q": "Welk type woning betreft het?",
+        "a": "Open bebouwing"
+      },
+      "Q03": {
+        "q": "Wanneer werd de woning gebouwd?",
+        "a": "1970–1990"
+      },
+      "O01": {
+        "q": "Wat is ongeveer de bewoonbare oppervlakte van de woning?",
+        "a": "Weet ik niet"
+      },
+      "R01": {
+        "q": "Wanneer werd de woning voor het laatst grondig gerenoveerd?",
+        "a": "Weet ik niet"
+      },
+      "Q04": {
+        "q": "Welke onderdelen werden volgens u ooit vernieuwd?",
+        "a": "Weet ik niet"
+      },
+      "Q06": {
+        "q": "Welke documenten zijn beschikbaar?",
+        "a": "Weet ik niet"
+      },
+      "K01": {
+        "q": "Heeft de woning een kelder of kruipruimte?",
+        "a": "Kelder"
+      },
+      "B01": {
+        "q": "Zijn er bijgebouwen aanwezig?",
+        "a": "Weet ik niet"
+      },
+      "ST01": {
+        "q": "Bent u op de hoogte van mogelijke stedenbouwkundige onregelmatigheden aan het pand?",
+        "a": "Weet ik niet"
+      },
+      "FL01": {
+        "q": "Kent u de P-score (overstromingskans van het perceel)?",
+        "a": "Weet ik niet"
+      },
+      "FL02": {
+        "q": "Kent u de G-score (overstromingskans van het gebouw)?",
+        "a": "Weet ik niet"
+      },
+      "Q14": {
+        "q": "Wat is de gekende toestand van het dak?",
+        "a": "Weet ik niet"
+      },
+      "Q17": {
+        "q": "Zijn de dakvlakken goed zichtbaar vanaf de grond?",
+        "a": "Gedeeltelijk"
+      },
+      "Z01": {
+        "q": "Is er een zolderruimte aanwezig?",
+        "a": "Weet ik niet"
+      },
+      "DI01": {
+        "q": "Weet u of het dak geïsoleerd is?",
+        "a": "Weet ik niet"
+      },
+      "Q18": {
+        "q": "Hoe is de zichtbare toestand van de gevel?",
+        "a": "Weet ik niet"
+      },
+      "MI01": {
+        "q": "Wat weet u over de isolatie van de buitenmuren?",
+        "a": "Weet ik niet"
+      },
+      "G01": {
+        "q": "Welk type beglazing is voornamelijk aanwezig?",
+        "a": "Weet ik niet"
+      },
+      "Q20": {
+        "q": "Wat is de toestand van de ramen?",
+        "a": "Weet ik niet"
+      },
+      "VL01": {
+        "q": "Wat weet u over de opbouw van de vloer op het gelijkvloers?",
+        "a": "Weet ik niet"
+      },
+      "VL02": {
+        "q": "Is de vloer op het gelijkvloers geïsoleerd?",
+        "a": "Weet ik niet"
+      },
+      "Q24": {
+        "q": "Zijn er vocht-, schimmel- of waterproblemen?",
+        "a": "Vochtplekken"
+      },
+      "Q25": {
+        "q": "Waar merkt u dit probleem?",
+        "a": "Kelder, Buitenmuur"
+      },
+      "Q26": {
+        "q": "Is het probleem terugkerend?",
+        "a": "Regelmatig"
+      },
+      "Q27": {
+        "q": "Wanneer treedt het probleem vooral op?",
+        "a": "Na regen"
+      },
+      "M01": {
+        "q": "Komt er daadwerkelijk water naar binnen?",
+        "a": "Mogelijk, bij regen"
+      },
+      "Q23": {
+        "q": "Zijn er vochtplekken rond ramen of gevel na regen?",
+        "a": "Soms"
+      },
+      "Q28": {
+        "q": "Komt er water in de kelder?",
+        "a": "Soms na regen"
+      },
+      "Q30": {
+        "q": "Zijn er scheuren, verzakkingen of vervormingen?",
+        "a": "Weet ik niet"
+      },
+      "AS01": {
+        "q": "Wat weet u over mogelijke asbesthoudende materialen in het pand?",
+        "a": "Weet ik niet"
+      },
+      "RI01": {
+        "q": "Wat weet u over de aansluiting en afvoer van afvalwater?",
+        "a": "Weet ik niet"
+      },
+      "Q34": {
+        "q": "Wat is het EPC-label?",
+        "a": "Weet ik niet"
+      },
+      "Q37": {
+        "q": "Ervaart u temperatuurproblemen?",
+        "a": "Weet ik niet"
+      },
+      "H01": {
+        "q": "Welke verwarmingssystemen zijn aanwezig in uw woning?",
+        "a": "Weet ik niet"
+      },
+      "Q42": {
+        "q": "Hoe functioneert de verwarming momenteel?",
+        "a": "Weet ik niet"
+      },
+      "Q43": {
+        "q": "Is er momenteel een CO-alarm of vermoeden van een gaslek?",
+        "a": "Nee"
+      },
+      "Q41": {
+        "q": "Zijn er gekende problemen met de elektriciteit?",
+        "a": "Weet ik niet"
+      },
+      "Q40": {
+        "q": "Is er een recent keuringsverslag van de elektrische installatie?",
+        "a": "Weet ik niet"
+      },
+      "V01": {
+        "q": "Hoe wordt de woning geventileerd?",
+        "a": "Weet ik niet"
+      },
+      "SL01": {
+        "q": "Hoe oud zijn de sanitaire leidingen en afvoeren ongeveer?",
+        "a": "Weet ik niet"
+      },
+      "Q45": {
+        "q": "Zijn er problemen met sanitair of afvoer?",
+        "a": "Weet ik niet"
+      },
+      "Q46": {
+        "q": "Welke werken overweegt u?",
+        "a": "Geen concrete werken"
+      },
+      "Q48": {
+        "q": "Wilt u weten hoeveel uw renovatie ongeveer kan kosten?",
+        "a": "Ik twijfel"
+      },
+      "Q49": {
+        "q": "Wanneer verwacht u een beslissing te nemen over de woning?",
+        "a": "Binnen drie maanden"
+      },
+      "Q50": {
+        "q": "Wilt u moeilijk zichtbare delen van het dak beter laten beoordelen?",
+        "a": "Ja"
+      }
+    },
+    "context": {
+      "version": "qs-questions-2.3.5",
+      "propertyType": "open",
+      "buildPeriod": "1970-1990",
+      "livingArea": "onbekend",
+      "lastMajorRenovation": "onbekend",
+      "renovatedParts": [
+        "onbekend"
+      ],
+      "basement": "kelder",
+      "attic": "onbekend",
+      "outbuildings": "onbekend",
+      "documents": [
+        "onbekend"
+      ],
+      "urbanPlanning": "onbekend",
+      "floorBuild": "onbekend",
+      "sewer": "onbekend",
+      "pipesAge": "onbekend",
+      "asbestos": "onbekend",
+      "kitchenAge": null,
+      "bathroomAge": null,
+      "plannedWorks": [
+        "geen"
+      ]
+    },
+    "scoreInternal": 80,
+    "category": {
+      "id": "onvoldoende",
+      "label": "Onvoldoende informatie",
+      "text": "Onvoldoende informatie voor een algemene renovatie-indicatie."
+    },
+    "level": null,
+    "domainScores": {
+      "B": null,
+      "V": 8,
+      "E": null,
+      "T": null,
+      "S": null
+    },
+    "coverage": {
+      "weighted": 0.25,
+      "unknownDomains": [
+        "B",
+        "E",
+        "T",
+        "S"
+      ]
+    },
+    "safety": [],
+    "points": [
+      {
+        "id": "AP-VOCHT-REGEN",
+        "domain": "V",
+        "title": "Vocht tijdens of na regen",
+        "text": "U merkt vochtsporen of binnenkomend water op tijdens of na regen. Dit maakt een gerichte beoordeling van de mogelijke oorzaken van waterinfiltratie aangewezen.",
+        "next": "Laat de mogelijke infiltratieroute (dak, aansluitingen, gevel of goten) gericht beoordelen.",
+        "severity": 8,
+        "safety": false
+      }
+    ],
+    "energy": [
+      "Dak: isolatietoestand onbekend. Dat betekent niet dat er geen isolatie is.",
+      "Buitenmuren: isolatietoestand onbekend. Dat betekent niet dat er geen isolatie is.",
+      "Vloer: isolatietoestand onbekend. Dat betekent niet dat er geen isolatie is."
+    ],
+    "notices": [
+      {
+        "id": "NOT-ASBEST-ATTEST",
+        "title": "Asbestinformatie ontbreekt",
+        "text": "Er is geen asbestattest gekend. Dat betekent niet dat er asbest aanwezig of afwezig is. Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan."
+      },
+      {
+        "id": "NOT-RIOLERING",
+        "title": "Afvoer van afvalwater",
+        "text": "De aansluiting en afvoer van afvalwater zijn niet gekend. Dat betekent niet dat aansluiting ontbreekt. Vraag de beschikbare informatie op bij de eigenaar, gemeente of bevoegde rioolbeheerder. Dit is geen conformiteitsbeoordeling."
+      }
+    ],
+    "unknown": {
+      "level": "beperkt",
+      "label": "Meerdere kerngegevens ontbreken",
+      "text": "Meerdere belangrijke bouwdelen of installaties zijn onbekend. De beoordeling blijft daardoor beperkt.",
+      "items": [
+        {
+          "id": "UNK-DAK",
+          "label": "de toestand van het dak"
+        },
+        {
+          "id": "UNK-RAMEN",
+          "label": "de toestand van de ramen"
+        },
+        {
+          "id": "UNK-SCHEUR",
+          "label": "scheuren of vervormingen"
+        },
+        {
+          "id": "UNK-EPC",
+          "label": "het EPC-label"
+        }
+      ],
+      "skipped": [],
+      "sentence": "Over de toestand van het dak, de toestand van de ramen, scheuren of vervormingen en het EPC-label ontbreken nog gegevens. Daardoor blijft de beoordeling van deze onderdelen beperkt. Onbekende informatie betekent niet dat een onderdeel defect is."
+    },
+    "combinations": [],
+    "nextStep": {
+      "title": "Een vrijblijvende professionele vervolgstap",
+      "text": "Wilt u de aandachtspunten uit dit rapport laten bevestigen of beter begrijpen? Een beoordeling ter plaatse door DIMAC geeft u een onderbouwd beeld van de toestand van de woning. We bespreken graag vrijblijvend welke vervolgstap het best bij uw situatie past."
+    },
+    "apartment": null,
+    "drone": true,
+    "droneText": "Omdat u aandachtspunten aan het dak vermeldt, kan een aanvullende drone-dakscreening nuttig zijn om zichtbare dakonderdelen vanuit de lucht te bekijken. De uitvoering is afhankelijk van de plaatselijke situatie, weersomstandigheden en toepasselijke regelgeving.",
+    "profile": [
+      {
+        "label": "Situatie",
+        "value": "Kandidaat-koper"
+      },
+      {
+        "label": "Woningtype",
+        "value": "Open bebouwing"
+      },
+      {
+        "label": "Bouwperiode",
+        "value": "1970–1990"
+      },
+      {
+        "label": "Geschatte bewoonbare oppervlakte",
+        "value": "Weet ik niet"
+      },
+      {
+        "label": "Laatste grondige renovatie",
+        "value": "Weet ik niet"
+      },
+      {
+        "label": "Gekende renovaties",
+        "value": "Weet ik niet"
+      },
+      {
+        "label": "Kelder of kruipruimte",
+        "value": "Kelder"
+      },
+      {
+        "label": "Zolder",
+        "value": "Weet ik niet"
+      },
+      {
+        "label": "Geplande werken",
+        "value": "Geen concrete werken"
+      }
+    ],
+    "summary": "Op basis van uw antwoorden is er onvoldoende informatie voor een algemene renovatie-indicatie. De belangrijkste aandachtspunten zijn: vocht tijdens of na regen. Informatiezekerheid: meerdere kerngegevens ontbreken.",
+    "limits": "De Quickscan is een eerste analyse op basis van uw eigen antwoorden. Er vond geen inspectie ter plaatse plaats. Deze analyse vormt geen diagnose, keuring, attest of garantie en vervangt geen beoordeling door een vakpersoon. Er worden geen uitspraken gedaan over asbest, vergunningen of de stabiliteit. De barometer geeft de door u opgegeven signalen weer, niet een bewezen renovatienoodzaak. De gebruikte wegingen zijn ontwerpwaarden.",
+    "preview": {
+      "category": {
+        "id": "onvoldoende",
+        "label": "Onvoldoende informatie",
+        "text": "Onvoldoende informatie voor een algemene renovatie-indicatie."
+      },
+      "level": null,
+      "headline": "Vocht en waterdichtheid verdienen extra aandacht.",
+      "nuance": "Dit is een eerste indicatie op basis van uw eigen antwoorden en geen vaststelling ter plaatse."
+    },
+    "v23": {
+      "illustration": "open",
+      "information": {
+        "topics": [
+          {
+            "code": "B",
+            "name": "de toestand van het dak"
+          },
+          {
+            "code": "B",
+            "name": "de toestand van de ramen"
+          },
+          {
+            "code": "B",
+            "name": "de gevel"
+          },
+          {
+            "code": "E",
+            "name": "het EPC-label"
+          },
+          {
+            "code": "E",
+            "name": "de dakisolatie"
+          },
+          {
+            "code": "E",
+            "name": "de muurisolatie"
+          },
+          {
+            "code": "E",
+            "name": "het exacte beglazingstype"
+          },
+          {
+            "code": "T",
+            "name": "de elektrische installatie"
+          },
+          {
+            "code": "T",
+            "name": "het elektrische keuringsverslag"
+          },
+          {
+            "code": "T",
+            "name": "de verwarming"
+          },
+          {
+            "code": "T",
+            "name": "sanitair en afvoer"
+          },
+          {
+            "code": "S",
+            "name": "scheuren of vervormingen"
+          }
+        ],
+        "sentence": "Over de toestand van het dak, de toestand van de ramen, de gevel, het EPC-label, de dakisolatie, de muurisolatie, het exacte beglazingstype, de elektrische installatie, het elektrische keuringsverslag, de verwarming, sanitair en afvoer en scheuren of vervormingen ontbreken nog gegevens. Onbekende informatie betekent niet dat een onderdeel defect is."
+      },
+      "coOwnership": null,
+      "facts": [
+        {
+          "label": "Woningtype",
+          "value": "Open bebouwing"
+        },
+        {
+          "label": "Bouwperiode",
+          "value": "1970–1990"
+        }
+      ],
+      "conclusion": "Er ontbreekt te veel informatie voor een algemene indicatie. De belangrijkste stap is die gegevens eerst te verzamelen. De gemelde signalen of geplande werken rond keldervocht en mogelijke bron worden best in samenhang bekeken, zonder dat dit een bewezen oorzaak of noodzakelijke ingreep betekent. Over verschillende technische onderwerpen ontbreekt nog informatie; het detailoverzicht geeft aan welke gegevens u nog kunt verduidelijken. Voor een aankoopbeslissing loont het om deze punten eerst te verduidelijken.",
+      "highlights": [
+        {
+          "id": "AP-VOCHT-REGEN",
+          "domain": "V",
+          "title": "Vocht tijdens of na regen",
+          "short": "Vochtsporen of binnenkomend water tijdens of na regen.",
+          "icon": "drop",
+          "severity": 8,
+          "safety": false,
+          "next": "U meldt keldervocht vooral na regen. Laat de kelderwanden, waterdichting, aansluitingen en doorvoeren onderzoeken, samen met de afwatering rond de woning en mogelijke grondwaterinvloed. Mogelijke waterinfiltratie is te onderzoeken, niet vastgesteld. Laat het vocht aan de buitenmuur onderzoeken op mogelijke infiltratie, aansluitingen en condensatie. Bij vocht onderaan muren kan ook capillair vochttransport onderzocht worden; de Quickscan stelt geen opstijgend vocht vast. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. U vermoedt binnenkomend water bij regen; dat is nog geen bevestigde oorzaak. De ventilatie-informatie is niet gekend; vraag de beschikbare gegevens op."
+        }
+      ],
+      "findings": [
+        {
+          "id": "AP-VOCHT-REGEN",
+          "domain": "V",
+          "title": "Vocht tijdens of na regen",
+          "short": "Vochtsporen of binnenkomend water tijdens of na regen.",
+          "icon": "drop",
+          "severity": 8,
+          "safety": false,
+          "next": "U meldt keldervocht vooral na regen. Laat de kelderwanden, waterdichting, aansluitingen en doorvoeren onderzoeken, samen met de afwatering rond de woning en mogelijke grondwaterinvloed. Mogelijke waterinfiltratie is te onderzoeken, niet vastgesteld. Laat het vocht aan de buitenmuur onderzoeken op mogelijke infiltratie, aansluitingen en condensatie. Bij vocht onderaan muren kan ook capillair vochttransport onderzocht worden; de Quickscan stelt geen opstijgend vocht vast. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. U vermoedt binnenkomend water bij regen; dat is nog geen bevestigde oorzaak. De ventilatie-informatie is niet gekend; vraag de beschikbare gegevens op."
+        }
+      ],
+      "domains": [
+        {
+          "code": "B",
+          "title": "Dak, gevel en buitenschrijnwerk",
+          "icon": "roof",
+          "status": "onvoldoende",
+          "statusLabel": "Onvoldoende informatie",
+          "analysis": "Er is onvoldoende informatie beschikbaar om de toestand van dit onderdeel te beoordelen.",
+          "missing": "Nog onbekend: de toestand van het dak, de toestand van de ramen en de gevel.",
+          "missingItems": [
+            "de toestand van het dak",
+            "de toestand van de ramen",
+            "de gevel"
+          ],
+          "scopeNote": null
+        },
+        {
+          "code": "V",
+          "title": "Vocht en waterinfiltratie",
+          "icon": "drop",
+          "status": "duidelijk",
+          "statusLabel": "Duidelijke aandachtspunten",
+          "analysis": "U meldt vochtplekken. U meldt keldervocht vooral na regen. Laat de kelderwanden, waterdichting, aansluitingen en doorvoeren onderzoeken, samen met de afwatering rond de woning en mogelijke grondwaterinvloed. Mogelijke waterinfiltratie is te onderzoeken, niet vastgesteld. Laat het vocht aan de buitenmuur onderzoeken op mogelijke infiltratie, aansluitingen en condensatie. Bij vocht onderaan muren kan ook capillair vochttransport onderzocht worden; de Quickscan stelt geen opstijgend vocht vast. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. U vermoedt binnenkomend water bij regen; dat is nog geen bevestigde oorzaak. De ventilatie-informatie is niet gekend; vraag de beschikbare gegevens op.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "E",
+          "title": "Energie en isolatie",
+          "icon": "leaf",
+          "status": "onvoldoende",
+          "statusLabel": "Onvoldoende informatie",
+          "analysis": "Er is onvoldoende informatie beschikbaar om de toestand van dit onderdeel te beoordelen.",
+          "missing": "Nog onbekend: het EPC-label, de dakisolatie, de muurisolatie en het exacte beglazingstype.",
+          "missingItems": [
+            "het EPC-label",
+            "de dakisolatie",
+            "de muurisolatie",
+            "het exacte beglazingstype"
+          ],
+          "scopeNote": null
+        },
+        {
+          "code": "T",
+          "title": "Technische installaties",
+          "icon": "gear",
+          "status": "onvoldoende",
+          "statusLabel": "Onvoldoende informatie",
+          "analysis": "Er is onvoldoende informatie beschikbaar om de toestand van dit onderdeel te beoordelen.",
+          "missing": "Nog onbekend: de elektrische installatie, het elektrische keuringsverslag, de verwarming en sanitair en afvoer.",
+          "missingItems": [
+            "de elektrische installatie",
+            "het elektrische keuringsverslag",
+            "de verwarming",
+            "sanitair en afvoer"
+          ],
+          "scopeNote": null
+        },
+        {
+          "code": "S",
+          "title": "Scheuren en vervormingen",
+          "icon": "crack",
+          "status": "onvoldoende",
+          "statusLabel": "Onvoldoende informatie",
+          "analysis": "Er is onvoldoende informatie beschikbaar om de toestand van dit onderdeel te beoordelen.",
+          "missing": "Nog onbekend: scheuren of vervormingen.",
+          "missingItems": [
+            "scheuren of vervormingen"
+          ],
+          "scopeNote": null
+        }
+      ],
+      "connections": [
+        {
+          "id": "LINK-KELDER-REGEN",
+          "title": "Keldervocht en mogelijke vochtbron",
+          "nodes": [
+            {
+              "icon": "drop",
+              "label": "Keldervocht",
+              "caption": "Vooral na regen."
+            },
+            {
+              "icon": "building",
+              "label": "Mogelijke bron",
+              "caption": "Grondwater, afvoer, aansluitingen of buitenwanden."
+            }
+          ],
+          "text": "U meldt vocht in de kelder, vooral in samenhang met regen. Een gericht onderzoek naar de mogelijke vochtbron helpt bepalen of het om insijpeling, afvoer of condensatie gaat. Dit staat los van eventuele ventilatie in de woonruimtes.",
+          "evidence": [
+            "Q28",
+            "Q25",
+            "Q27"
+          ],
+          "relevance": 18
+        }
+      ],
+      "adviceTitle": "Wat controleert u best vóór uw aankoopbeslissing?",
+      "actions": [
+        {
+          "id": "ACT-VOCHT",
+          "icon": "drop",
+          "title": "Onderzoek de vochtplek",
+          "text": "U meldt vochtplekken.",
+          "next": "U meldt keldervocht vooral na regen. Laat de kelderwanden, waterdichting, aansluitingen en doorvoeren onderzoeken, samen met de afwatering rond de woning en mogelijke grondwaterinvloed. Mogelijke waterinfiltratie is te onderzoeken, niet vastgesteld. Laat het vocht aan de buitenmuur onderzoeken op mogelijke infiltratie, aansluitingen en condensatie. Bij vocht onderaan muren kan ook capillair vochttransport onderzocht worden; de Quickscan stelt geen opstijgend vocht vast. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. U vermoedt binnenkomend water bij regen; dat is nog geen bevestigde oorzaak. De ventilatie-informatie is niet gekend; vraag de beschikbare gegevens op."
+        },
+        {
+          "id": "ACT-ISOLATIE",
+          "icon": "leaf",
+          "title": "Verduidelijk de isolatie",
+          "text": "Vraag na hoe dak en buitenmuren geïsoleerd zijn. Het volledige EPC-verslag bevat vaak die gegevens; vraag het op bij de verkoper.",
+          "next": null
+        },
+        {
+          "id": "ACT-KEURING",
+          "icon": "bolt",
+          "title": "Vraag het elektrische keuringsverslag op",
+          "text": "Een ontbrekend verslag bewijst geen defect, maar het verslag geeft duidelijkheid over de installatie.",
+          "next": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "Volledig EPC-verslag",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "onbekend",
+          "note": "Een ontbrekend verslag bewijst geen defect.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en vergunningen",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "onbekend",
+          "note": "Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ISOLATIE",
+          "label": "Isolatiegegevens",
+          "status": "onbekend",
+          "note": "Bijvoorbeeld facturen, het EPC-verslag of technische fiches.",
+          "statusLabel": "Onbekend"
+        }
+      ],
+      "recommendation": {
+        "productId": "woningscan",
+        "reasonCode": "WS-TECH-BUYER",
+        "title": "Woningscan ter plaatse",
+        "motivation": "Uw antwoorden bevatten technische aandachtspunten die online niet definitief beoordeeld kunnen worden. Een plaatsbezoek kan de gemelde punten gerichter beoordelen voordat u een aankoopbeslissing neemt.",
+        "gains": "Extra zekerheid: een deskundige bekijkt de gemelde punten ter plaatse en zet de vaststellingen in volgorde van belang.",
+        "benefits": [
+          "Inspectie ter plaatse",
+          "Controle van de belangrijkste bouwtechnische onderdelen",
+          "Prioritering van relevante vaststellingen"
+        ],
+        "price": 299,
+        "vatRate": 0.21,
+        "availability": "available",
+        "ctaLabel": "Vraag mijn Woningscan aan",
+        "ctaPath": "/woningscan?pakket=woningscan#aanvraag",
+        "infoPath": "/woningscan#pakketten",
+        "infoLabel": "Vergelijk de Woningscans",
+        "comparePath": "/woningscan#pakketten",
+        "drone": {
+          "price": 125,
+          "text": "Omdat u aangeeft dat het dak vanaf de begane grond slechts gedeeltelijk of moeilijk zichtbaar is, kan een drone-dakscreening bijkomend zicht bieden op de zichtbare dakonderdelen. U geeft aan moeilijk zichtbare delen van het dak beter te willen laten beoordelen. De drone blijft optioneel, detecteert geen verborgen gebreken en garandeert geen volledige inspecteerbaarheid.",
+          "condition": "Uitvoering is afhankelijk van weersomstandigheden, vliegveiligheid, privacy, de geldende droneregels en de praktische bereikbaarheid."
+        },
+        "secondary": null,
+        "safetyFirst": false,
+        "limitation": "Een Woningscan is een visuele, niet-destructieve beoordeling. Ze vervangt geen wettelijke keuring, destructief onderzoek of stabiliteitsstudie.",
+        "priceNote": "Prijs en beschikbaarheid zoals op de rapportdatum; die kunnen later wijzigen."
+      }
+    },
+    "v232": {
+      "version": "v232",
+      "legalVersion": "qs-legal-2026-11-10",
+      "legalVerifiedAt": "2026-11-10",
+      "energy": {
+        "label": null,
+        "band": "onbekend",
+        "title": "Energieprestatie nog niet gekend",
+        "text": "Het EPC-label is niet gekend. Het EPC is een officiële bron voor de energieprestatie en bevat aanbevelingen; vraag het op of raadpleeg het voor u beslissingen neemt.",
+        "points": [
+          "Een deel van de isolatie- of beglazingsgegevens is onbekend; het volledige EPC-verslag kan die aanvullen."
+        ],
+        "evidence": [
+          "Q34",
+          "DI01",
+          "MI01",
+          "VL02",
+          "G01",
+          "H01",
+          "Q42"
+        ]
+      },
+      "legal": [
+        {
+          "id": "LEG-RENO-EPC-ONBEKEND",
+          "level": "verificatie",
+          "title": "EPC-label opvragen vóór aankoop",
+          "text": "Het EPC-label is niet gekend. Bij een label E of F kan na aankoop een renovatieverplichting gelden. Vraag het EPC op bij de verkoper.",
+          "verify": [
+            "Vraag het geldige EPC en het volledige verslag op."
+          ],
+          "sources": [
+            {
+              "label": "Vlaanderen.be — Renovatieverplichting voor residentiële gebouwen",
+              "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/kopen-en-verkopen/een-huis-of-appartement-kopen/renovatieverplichting-voor-residentiele-gebouwen"
+            }
+          ]
+        },
+        {
+          "id": "LEG-OVERSTROMING-ONBEKEND",
+          "level": "info",
+          "title": "Overstromingsinformatie",
+          "text": "De P- en G-score zijn niet gekend. Ze staan in de vastgoedadvertentie of het officiële overstromingsrapport. De Quickscan maakt geen inschatting van overstromingsrisico.",
+          "verify": [
+            "Raadpleeg de scores in de advertentie of het overstromingsrapport."
+          ],
+          "sources": [
+            {
+              "label": "Waterinfo — Informatieplicht overstromingsgevoeligheid",
+              "url": "https://www.waterinfo.vlaanderen.be/informatieplicht"
+            }
+          ]
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "onbekend",
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "onbekend",
+          "note": "Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en relevante vergunningen",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-RIOLERING",
+          "label": "Informatie over riolering en afvalwater",
+          "status": "onbekend",
+          "note": "Dit is geen conformiteitsbeoordeling.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-OVERSTROMING",
+          "label": "Officieel overstromingsrapport (P- en G-score)",
+          "status": "onbekend",
+          "note": "Administratieve informatie; geen bewijs van vochtproblemen.",
+          "statusLabel": "Onbekend"
+        }
+      ],
+      "phases": [],
+      "actions": {
+        "technical": [
+          {
+            "id": "ACT-VOCHT",
+            "icon": "drop",
+            "title": "Onderzoek de vochtbron",
+            "text": "U meldt vochtplekken.",
+            "next": "U meldt keldervocht vooral na regen. Laat de kelderwanden, waterdichting, aansluitingen en doorvoeren onderzoeken, samen met de afwatering rond de woning en mogelijke grondwaterinvloed. Mogelijke waterinfiltratie is te onderzoeken, niet vastgesteld. Laat het vocht aan de buitenmuur onderzoeken op mogelijke infiltratie, aansluitingen en condensatie. Bij vocht onderaan muren kan ook capillair vochttransport onderzocht worden; de Quickscan stelt geen opstijgend vocht vast. U beschrijft de frequentie als: regelmatig. Noteer de locaties en omstandigheden om het onderzoek te ondersteunen. U vermoedt binnenkomend water bij regen; dat is nog geen bevestigde oorzaak. De ventilatie-informatie is niet gekend; vraag de beschikbare gegevens op."
+          }
+        ],
+        "documents": [
+          {
+            "id": "ACT-LEG-RENO-EPC-ONBEKEND",
+            "icon": "doc",
+            "title": "EPC-label opvragen vóór aankoop",
+            "text": "Vraag het geldige EPC en het volledige verslag op.",
+            "next": null
+          },
+          {
+            "id": "ACT-EPC-VERSLAG",
+            "icon": "leaf",
+            "title": "Raadpleeg het volledige EPC-verslag",
+            "text": "Het verslag bevat de isolatiegegevens en de officiële aanbevelingen; vraag het op bij de verkoper.",
+            "next": null
+          },
+          {
+            "id": "ACT-KEURING",
+            "icon": "bolt",
+            "title": "Vraag het elektrische keuringsverslag op",
+            "text": "Een ontbrekend verslag bewijst geen defect, maar geeft duidelijkheid over de installatie.",
+            "next": null
+          }
+        ]
+      }
+    },
+    "v233": {
+      "version": "v233",
+      "coverage": {
+        "level": 4,
+        "label": "Onvoldoende informatie voor een betrouwbare eerste beoordeling",
+        "incompleteDomains": [
+          "B",
+          "E",
+          "T",
+          "S"
+        ],
+        "missingContext": [
+          "Q06",
+          "AS01"
+        ]
+      },
+      "conclusion": "Er is onvoldoende informatie voor een algemene beoordeling. Uw belangrijkste aandachtspunt is vocht tijdens of na regen. U bereidt een mogelijke aankoop voor. Over de toestand van het dak en de toestand van de ramen ontbreken nog gegevens. Een gerichte beoordeling van de gemelde punten ter plaatse is de logische volgende stap; zie het advies verder in dit rapport.",
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "onbekend",
+          "content": null,
+          "note": null,
+          "statusLabel": "Onbekend",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "onbekend",
+          "content": null,
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Onbekend",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "onbekend",
+          "content": null,
+          "note": "Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Onbekend",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-PLANNEN",
+          "label": "Bouwplannen en relevante vergunningen",
+          "status": "onbekend",
+          "content": null,
+          "note": null,
+          "statusLabel": "Onbekend",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-RIOLERING",
+          "label": "Informatie over riolering en afvalwater",
+          "status": "onbekend",
+          "content": null,
+          "note": "Dit is geen conformiteitsbeoordeling.",
+          "statusLabel": "Onbekend",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-OVERSTROMING",
+          "label": "Officieel overstromingsrapport (P- en G-score)",
+          "status": "onbekend",
+          "content": null,
+          "note": "Administratieve informatie; geen bewijs van vochtproblemen.",
+          "statusLabel": "Onbekend",
+          "contentLabel": null
+        }
+      ]
+    },
+    "v234": {
+      "version": "v234",
+      "premiums": {
+        "title": "Mogelijke premies en financiële ondersteuning",
+        "intro": "Raadpleeg de officiële informatie over premies en financiering voor uw woning en plannen. De genoemde categorieën zijn onderzoekspunten, geen bevestiging van persoonlijke premiegeschiktheid.",
+        "relevant": [],
+        "note": "Informeer ook bij het bevoegde Energiehuis en eventueel het gemeentelijke woonloket.",
+        "closing": "Premies en voorwaarden kunnen wijzigen. Controleer steeds de actuele voorwaarden bij de bevoegde instantie voordat u werken bestelt of uitvoert.",
+        "sources": [
+          {
+            "label": "Premiezoeker",
+            "url": "https://www.premiezoeker.be/"
+          },
+          {
+            "label": "Vlaanderen.be — Premies voor renovatie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwPremie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwLening",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/lenen-voor-een-woning/mijn-verbouwlening"
+          }
+        ]
+      }
+    },
+    "v235": {
+      "version": "v235",
+      "acute": [],
+      "instructions": [],
+      "conclusion": null,
+      "sources": [],
+      "verifiedAt": "2026-12-07"
+    },
+    "v236": {
+      "version": "v236",
+      "questionsTitle": "Vragen voor de verkoper, makelaar of syndicus",
+      "checklistTitle": "Aankoopchecklist",
+      "adviceLabel": "Waarom deze dienst?",
+      "safetyTransition": null,
+      "premiumRelevanceLabel": "Mogelijk relevante renovatiecategorieën om bij de officiële instanties na te gaan"
+    },
+    "meta": {
+      "reportNumber": "QS-20261207-TEST0003",
+      "name": "Synthetische visuele controle",
+      "municipality": "Diest",
+      "date": "2026-12-07"
+    }
+  },
+  "TC05": {
+    "ruleVersion": "qs-rules-2.3.4",
+    "reportVersion": "qs-report-2.3.6",
+    "questionVersion": "qs-questions-2.3.5",
+    "answers": {
+      "Q01": "eigenaar",
+      "Q02": "open",
+      "Q03": "1970-1990",
+      "O01": "150-199",
+      "R01": "0-5",
+      "Q04": [
+        "dak",
+        "ramen",
+        "isolatie",
+        "elektriciteit",
+        "verwarming"
+      ],
+      "Q08": "0-5",
+      "Q09": "0-5",
+      "Q13": [
+        "dak",
+        "gevel"
+      ],
+      "Q10": "0-5",
+      "Q05": "facturen",
+      "Q07": "nee",
+      "K01": "geen",
+      "Q14": "geen",
+      "Z01": "bereikbaar",
+      "DI01": "degelijk",
+      "Q18": "geen",
+      "MI01": "geisoleerd",
+      "G01": "hr",
+      "Q20": "geen",
+      "VL01": "recent",
+      "Q24": "geen",
+      "Q30": "geen",
+      "AS01": "attest_geen",
+      "RI01": "riolering",
+      "Q34": "b",
+      "H01": [
+        "gas"
+      ],
+      "H02": "0-5",
+      "Q42": "gas",
+      "H03": [
+        "radiatoren"
+      ],
+      "Q41": "geen",
+      "V01": "mechanisch",
+      "Q39": "normaal",
+      "SL01": "0-15",
+      "Q46": [
+        "geen"
+      ],
+      "Q48": "nee",
+      "Q49": "onbekend"
+    },
+    "answerLabels": {
+      "Q01": {
+        "q": "Wat is uw situatie?",
+        "a": "Eigenaar met renovatieplannen"
+      },
+      "Q02": {
+        "q": "Welk type woning betreft het?",
+        "a": "Open bebouwing"
+      },
+      "Q03": {
+        "q": "Wanneer werd de woning gebouwd?",
+        "a": "1970–1990"
+      },
+      "O01": {
+        "q": "Wat is ongeveer de bewoonbare oppervlakte van de woning?",
+        "a": "150–199 m²"
+      },
+      "R01": {
+        "q": "Wanneer werd de woning voor het laatst grondig gerenoveerd?",
+        "a": "0–5 jaar geleden"
+      },
+      "Q04": {
+        "q": "Welke onderdelen werden volgens u ooit vernieuwd?",
+        "a": "Dak, Ramen, Isolatie, Elektriciteit, Verwarming"
+      },
+      "Q08": {
+        "q": "Wanneer werd het dak vernieuwd?",
+        "a": "0–5 jaar geleden"
+      },
+      "Q09": {
+        "q": "Wanneer werden de ramen vernieuwd?",
+        "a": "0–5 jaar geleden"
+      },
+      "Q13": {
+        "q": "Welke isolatiewerken zijn uitgevoerd?",
+        "a": "Dak, Gevel"
+      },
+      "Q10": {
+        "q": "Wanneer werd de elektrische installatie vernieuwd?",
+        "a": "0–5 jaar geleden"
+      },
+      "Q05": {
+        "q": "Beschikt u over bewijs van de uitgevoerde renovaties?",
+        "a": "Facturen of attesten"
+      },
+      "Q07": {
+        "q": "Is een eerder hersteld probleem opnieuw opgedoken?",
+        "a": "Nee"
+      },
+      "K01": {
+        "q": "Heeft de woning een kelder of kruipruimte?",
+        "a": "Geen"
+      },
+      "Q14": {
+        "q": "Wat is de gekende toestand van het dak?",
+        "a": "Geen gekende problemen"
+      },
+      "Z01": {
+        "q": "Is er een zolderruimte aanwezig?",
+        "a": "Ja, bereikbaar"
+      },
+      "DI01": {
+        "q": "Weet u of het dak geïsoleerd is?",
+        "a": "Ja, recent of aantoonbaar degelijk"
+      },
+      "Q18": {
+        "q": "Hoe is de zichtbare toestand van de gevel?",
+        "a": "Geen gekende problemen"
+      },
+      "MI01": {
+        "q": "Wat weet u over de isolatie van de buitenmuren?",
+        "a": "Geïsoleerd"
+      },
+      "G01": {
+        "q": "Welk type beglazing is voornamelijk aanwezig?",
+        "a": "Hoogrendementsglas"
+      },
+      "Q20": {
+        "q": "Wat is de toestand van de ramen?",
+        "a": "Geen gekende problemen"
+      },
+      "VL01": {
+        "q": "Wat weet u over de opbouw van de vloer op het gelijkvloers?",
+        "a": "Recente vloeropbouw"
+      },
+      "Q24": {
+        "q": "Zijn er vocht-, schimmel- of waterproblemen?",
+        "a": "Geen gekende problemen"
+      },
+      "Q30": {
+        "q": "Zijn er scheuren, verzakkingen of vervormingen?",
+        "a": "Geen gekende problemen"
+      },
+      "AS01": {
+        "q": "Wat weet u over mogelijke asbesthoudende materialen in het pand?",
+        "a": "Asbestattest beschikbaar, geen gekende asbestmaterialen vermeld"
+      },
+      "RI01": {
+        "q": "Wat weet u over de aansluiting en afvoer van afvalwater?",
+        "a": "Aangesloten op de openbare riolering"
+      },
+      "Q34": {
+        "q": "Wat is het EPC-label?",
+        "a": "B"
+      },
+      "H01": {
+        "q": "Welke verwarmingssystemen zijn aanwezig in uw woning?",
+        "a": "Aardgas"
+      },
+      "H02": {
+        "q": "Hoe oud is de huidige verwarmingsinstallatie ongeveer?",
+        "a": "0–5 jaar"
+      },
+      "Q42": {
+        "q": "Hoe functioneert de verwarming momenteel?",
+        "a": "Mogelijk onveilige situatie, zoals gaslucht of een CO-alarm"
+      },
+      "H03": {
+        "q": "Hoe wordt de warmte in uw woning verspreid?",
+        "a": "Radiatoren"
+      },
+      "Q41": {
+        "q": "Zijn er gekende problemen met de elektriciteit?",
+        "a": "Geen gekende problemen"
+      },
+      "V01": {
+        "q": "Hoe wordt de woning geventileerd?",
+        "a": "Mechanisch systeem"
+      },
+      "Q39": {
+        "q": "Zijn er problemen met de ventilatie?",
+        "a": "Geen gekende problemen"
+      },
+      "SL01": {
+        "q": "Hoe oud zijn de sanitaire leidingen en afvoeren ongeveer?",
+        "a": "0–15 jaar"
+      },
+      "Q46": {
+        "q": "Welke werken overweegt u?",
+        "a": "Geen concrete werken"
+      },
+      "Q48": {
+        "q": "Wilt u weten hoeveel uw renovatie ongeveer kan kosten?",
+        "a": "Nee"
+      },
+      "Q49": {
+        "q": "Wanneer wilt u met de renovatiewerken starten?",
+        "a": "Weet ik nog niet"
+      }
+    },
+    "context": {
+      "version": "qs-questions-2.3.5",
+      "propertyType": "open",
+      "buildPeriod": "1970-1990",
+      "livingArea": "150-199",
+      "lastMajorRenovation": "0-5",
+      "renovatedParts": [
+        "dak",
+        "ramen",
+        "isolatie",
+        "elektriciteit",
+        "verwarming"
+      ],
+      "basement": "geen",
+      "attic": "bereikbaar",
+      "outbuildings": null,
+      "documents": null,
+      "urbanPlanning": null,
+      "floorBuild": "recent",
+      "sewer": "riolering",
+      "pipesAge": "0-15",
+      "asbestos": "attest_geen",
+      "kitchenAge": null,
+      "bathroomAge": null,
+      "plannedWorks": [
+        "geen"
+      ]
+    },
+    "scoreInternal": 22,
+    "category": {
+      "id": "prioritair",
+      "label": "Prioritaire beoordeling aanbevolen",
+      "text": "U meldt ernstige of veiligheidsrelevante signalen. Laat deze onderdelen tijdig beoordelen."
+    },
+    "level": 3,
+    "domainScores": {
+      "B": 0,
+      "V": 0,
+      "E": 1,
+      "T": 10,
+      "S": 0
+    },
+    "coverage": {
+      "weighted": 1,
+      "unknownDomains": []
+    },
+    "safety": [
+      {
+        "id": "SAFE-01",
+        "title": "Mogelijk gas- of CO-gevaar",
+        "text": "Ruikt u gas of gaat een CO-alarm af? Verlaat de woning veilig, laat ramen en deuren open als dat zonder risico kan, gebruik geen schakelaars of open vuur, en contacteer onmiddellijk de storingsdienst van uw netbeheerder of de hulpdiensten (112). Wacht hiervoor niet op een inspectie.",
+        "collective": false
+      }
+    ],
+    "points": [
+      {
+        "id": "AP-VERW",
+        "domain": "T",
+        "title": "Verwarming",
+        "text": "U geeft aan dat de verwarmingsinstallatie verouderd is, problemen vertoont of al langer niet onderhouden werd. Ouderdom alleen is geen gebrek. Een gerichte controle kan helpen om onderhoud, herstel of vervanging beter af te wegen.",
+        "next": "Laat de installatie controleren en onderhouden door een erkend technicus.",
+        "severity": 10,
+        "safety": true
+      }
+    ],
+    "energy": [
+      "EPC B: een goede energieprestatie; geen ernstig renovatieprobleem."
+    ],
+    "notices": [
+      {
+        "id": "NOT-ASBEST-OK",
+        "title": "Asbestattest beschikbaar",
+        "text": "Volgens het attest zijn geen asbesthoudende materialen vermeld. De Quickscan kan niet bevestigen dat het pand asbestvrij is; het attest blijft de referentie."
+      }
+    ],
+    "unknown": {
+      "level": "uitgebreid",
+      "label": "Voldoende informatie voor een eerste indicatie",
+      "text": "De beantwoorde hoofdonderdelen zijn voldoende beschreven voor een eerste indicatie. Een ingevulde vraag betekent niet dat het onderdeel onderzocht is.",
+      "items": [],
+      "skipped": [],
+      "sentence": ""
+    },
+    "combinations": [],
+    "nextStep": {
+      "title": "Een vrijblijvende professionele vervolgstap",
+      "text": "Wilt u de aandachtspunten uit dit rapport laten bevestigen of beter begrijpen? Een beoordeling ter plaatse door DIMAC geeft u een onderbouwd beeld van de toestand van de woning. We bespreken graag vrijblijvend welke vervolgstap het best bij uw situatie past."
+    },
+    "apartment": null,
+    "drone": false,
+    "droneText": null,
+    "profile": [
+      {
+        "label": "Situatie",
+        "value": "Eigenaar met renovatieplannen"
+      },
+      {
+        "label": "Woningtype",
+        "value": "Open bebouwing"
+      },
+      {
+        "label": "Bouwperiode",
+        "value": "1970–1990"
+      },
+      {
+        "label": "Geschatte bewoonbare oppervlakte",
+        "value": "150–199 m²"
+      },
+      {
+        "label": "Laatste grondige renovatie",
+        "value": "0–5 jaar geleden"
+      },
+      {
+        "label": "Gekende renovaties",
+        "value": "Dak, Ramen, Isolatie, Elektriciteit, Verwarming"
+      },
+      {
+        "label": "Kelder of kruipruimte",
+        "value": "Geen"
+      },
+      {
+        "label": "Zolder",
+        "value": "Ja, bereikbaar"
+      },
+      {
+        "label": "Geplande werken",
+        "value": "Geen concrete werken"
+      }
+    ],
+    "summary": "Op basis van uw antwoorden valt uw woning in de categorie \"Prioritaire beoordeling aanbevolen\". De belangrijkste aandachtspunten zijn: verwarming. Er zijn veiligheidsrelevante signalen gemeld; volg de veiligheidsadviezen in dit rapport. Informatiezekerheid: voldoende informatie voor een eerste indicatie.",
+    "limits": "De Quickscan is een eerste analyse op basis van uw eigen antwoorden. Er vond geen inspectie ter plaatse plaats. Deze analyse vormt geen diagnose, keuring, attest of garantie en vervangt geen beoordeling door een vakpersoon. Er worden geen uitspraken gedaan over asbest, vergunningen of de stabiliteit. De barometer geeft de door u opgegeven signalen weer, niet een bewezen renovatienoodzaak. De gebruikte wegingen zijn ontwerpwaarden.",
+    "preview": {
+      "category": {
+        "id": "prioritair",
+        "label": "Prioritaire beoordeling aanbevolen",
+        "text": "U meldt ernstige of veiligheidsrelevante signalen. Laat deze onderdelen tijdig beoordelen."
+      },
+      "level": 3,
+      "headline": "De technische installaties verdienen extra aandacht.",
+      "nuance": "Dit is een eerste indicatie op basis van uw eigen antwoorden en geen vaststelling ter plaatse."
+    },
+    "v23": {
+      "illustration": "open",
+      "information": {
+        "topics": [],
+        "sentence": "Over de beantwoorde technische onderwerpen zijn geen bijkomende onzekerheden gemeld. Niet alle onderdelen zijn daarmee onderzocht."
+      },
+      "coOwnership": null,
+      "facts": [
+        {
+          "label": "Woningtype",
+          "value": "Open bebouwing"
+        },
+        {
+          "label": "Bouwperiode",
+          "value": "1970–1990"
+        },
+        {
+          "label": "Geschatte oppervlakte",
+          "value": "150–199 m²"
+        },
+        {
+          "label": "EPC-label",
+          "value": "EPC B"
+        }
+      ],
+      "conclusion": "U meldt een mogelijk acuut veiligheidsrisico rond gas of koolmonoxide (CO). Volg eerst de veiligheidsinstructies bovenaan dit rapport. Een plaatsbezoek of Woningscan is geen oplossing voor een acute situatie. Pas wanneer de situatie veilig is en door de bevoegde dienst of vakpersoon is nagekeken, zijn de overige aandachtspunten in dit rapport zinvol om verder te bekijken.",
+      "highlights": [
+        {
+          "id": "AP-VERW",
+          "domain": "T",
+          "title": "Verwarming: veiligheid eerst",
+          "short": "U meldt mogelijk gas- of CO-gevaar. Volg eerst de veiligheidsinstructies; gewoon verwarmingsonderhoud is geen onmiddellijke oplossing. Laat verdere technische beoordeling pas uitvoeren nadat de situatie veilig is gesteld.",
+          "icon": "flame",
+          "severity": 10,
+          "safety": true,
+          "next": "Bekijk de onderstaande technische aandachtspunten pas nadat de acute situatie veilig is gesteld."
+        }
+      ],
+      "findings": [
+        {
+          "id": "AP-VERW",
+          "domain": "T",
+          "title": "Verwarming: veiligheid eerst",
+          "short": "U meldt mogelijk gas- of CO-gevaar. Volg eerst de veiligheidsinstructies; gewoon verwarmingsonderhoud is geen onmiddellijke oplossing. Laat verdere technische beoordeling pas uitvoeren nadat de situatie veilig is gesteld.",
+          "icon": "flame",
+          "severity": 10,
+          "safety": true,
+          "next": "Bekijk de onderstaande technische aandachtspunten pas nadat de acute situatie veilig is gesteld."
+        }
+      ],
+      "domains": [
+        {
+          "code": "B",
+          "title": "Dak, gevel en buitenschrijnwerk",
+          "icon": "roof",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "V",
+          "title": "Vocht en waterinfiltratie",
+          "icon": "drop",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "E",
+          "title": "Energie en isolatie",
+          "icon": "leaf",
+          "status": "beperkt",
+          "statusLabel": "Beperkte signalen",
+          "analysis": "U vermeldt EPC: B. Het EPC-label (B) wijst op een goede energieprestatie. Een EPC is geen bouwkundige keuring.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "T",
+          "title": "Technische installaties",
+          "icon": "gear",
+          "status": "ernstig",
+          "statusLabel": "Ernstige signalen",
+          "analysis": "U meldt geen gekende problemen aan de elektrische installatie; dit is geen keuring. U meldt mogelijk gas- of CO-gevaar. Volg eerst de veiligheidsinstructies; gewoon verwarmingsonderhoud is geen onmiddellijke oplossing. Laat verdere technische beoordeling pas uitvoeren nadat de situatie veilig is gesteld. Sanitaire leidingen: 0–15 jaar. Ventilatiewerking: Geen gekende problemen.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        },
+        {
+          "code": "S",
+          "title": "Scheuren en vervormingen",
+          "icon": "crack",
+          "status": "geen",
+          "statusLabel": "Geen gekende problemen gemeld",
+          "analysis": "Op basis van uw antwoorden zijn voor dit onderdeel geen concrete problemen gemeld.",
+          "missing": null,
+          "missingItems": [],
+          "scopeNote": null
+        }
+      ],
+      "connections": [],
+      "adviceTitle": "Hoe pakt u uw renovatie verstandig aan?",
+      "actions": [
+        {
+          "id": "ACT-VEILIGHEID",
+          "icon": "shield",
+          "title": "Volg eerst het veiligheidsadvies",
+          "text": "U meldt een veiligheidsrelevant signaal. Volg het advies bovenaan dit rapport voor u andere stappen zet.",
+          "next": null
+        },
+        {
+          "id": "ACT-AP-VERW",
+          "icon": "flame",
+          "title": "Verwarming: eerst veiligheid",
+          "text": "Bekijk de onderstaande technische aandachtspunten pas nadat de acute situatie veilig is gesteld. U meldt mogelijk gas- of CO-gevaar. Volg eerst de veiligheidsinstructies; gewoon verwarmingsonderhoud is geen onmiddellijke oplossing. Laat verdere technische beoordeling pas uitvoeren nadat de situatie veilig is gesteld.",
+          "next": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "Volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat ook de isolatiegegevens.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "onbekend",
+          "note": "Een ontbrekend verslag bewijst geen defect.",
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "beschikbaar",
+          "note": "Voor een gebouw van vóór 2001 is bij verkoop een geldig asbestattest verplicht (OVAM). Het attest zegt welke materialen asbest bevatten, niet de Quickscan.",
+          "statusLabel": "Beschikbaar"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsverslagen verwarming",
+          "status": "onbekend",
+          "note": null,
+          "statusLabel": "Onbekend"
+        },
+        {
+          "id": "DOC-VENTILATIE",
+          "label": "Informatie over het ventilatiesysteem",
+          "status": "onbekend",
+          "note": "Type, inregeling en onderhoud.",
+          "statusLabel": "Onbekend"
+        }
+      ],
+      "recommendation": {
+        "productId": "woningscan",
+        "reasonCode": "WS-TECH-OWNER",
+        "title": "Woningscan ter plaatse",
+        "motivation": "Uw antwoorden bevatten technische aandachtspunten (verwarming: veiligheid eerst) die online niet definitief beoordeeld kunnen worden. Een plaatsbezoek helpt om prioriteiten te bepalen voordat u werken laat uitvoeren.",
+        "gains": "Extra zekerheid: een deskundige bekijkt de gemelde punten ter plaatse en zet de vaststellingen in volgorde van belang.",
+        "benefits": [
+          "Inspectie ter plaatse",
+          "Controle van de belangrijkste bouwtechnische onderdelen",
+          "Prioritering van relevante vaststellingen"
+        ],
+        "price": 299,
+        "vatRate": 0.21,
+        "availability": "available",
+        "ctaLabel": "Vraag mijn Woningscan aan",
+        "ctaPath": "/woningscan?pakket=woningscan#aanvraag",
+        "infoPath": "/woningscan#pakketten",
+        "infoLabel": "Vergelijk de Woningscans",
+        "comparePath": "/woningscan#pakketten",
+        "drone": null,
+        "secondary": null,
+        "safetyFirst": true,
+        "limitation": "Een Woningscan is een visuele, niet-destructieve beoordeling. Ze vervangt geen wettelijke keuring, destructief onderzoek of stabiliteitsstudie.",
+        "priceNote": "Prijs en beschikbaarheid zoals op de rapportdatum; die kunnen later wijzigen."
+      }
+    },
+    "v232": {
+      "version": "v232",
+      "legalVersion": "qs-legal-2026-11-10",
+      "legalVerifiedAt": "2026-11-10",
+      "energy": {
+        "label": "B",
+        "band": "gunstig",
+        "title": "EPC-label B: gunstige energieprestatie",
+        "text": "Een EPC-label B wijst op een gunstige energieprestatie. Het zegt niets over vocht, stabiliteit, elektriciteit of veiligheid; die onderdelen blijven afzonderlijk beoordeeld in dit rapport.",
+        "points": [],
+        "evidence": [
+          "Q34",
+          "DI01",
+          "MI01",
+          "G01",
+          "H01",
+          "H02",
+          "Q42"
+        ]
+      },
+      "legal": [],
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "note": "Het label is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "niet-gevraagd",
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Nog te verifiëren"
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "beschikbaar",
+          "note": "Een attest zonder vermelde toepassingen is geen absolute garantie dat het gebouw asbestvrij is.",
+          "statusLabel": "Beschikbaar"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsdocumenten verwarming",
+          "status": "niet-gevraagd",
+          "note": null,
+          "statusLabel": "Nog te verifiëren"
+        }
+      ],
+      "phases": [],
+      "actions": {
+        "technical": [
+          {
+            "id": "ACT-VEILIGHEID",
+            "icon": "shield",
+            "title": "Volg eerst het veiligheidsadvies",
+            "text": "U meldt een veiligheidsrelevant signaal. Volg het advies bovenaan dit rapport voor u andere stappen zet.",
+            "next": null
+          },
+          {
+            "id": "ACT-AP-VERW",
+            "icon": "flame",
+            "title": "Verwarming: eerst veiligheid",
+            "text": "Bekijk de onderstaande technische aandachtspunten pas nadat de acute situatie veilig is gesteld. U meldt mogelijk gas- of CO-gevaar. Volg eerst de veiligheidsinstructies; gewoon verwarmingsonderhoud is geen onmiddellijke oplossing. Laat verdere technische beoordeling pas uitvoeren nadat de situatie veilig is gesteld.",
+            "next": null
+          }
+        ],
+        "documents": []
+      }
+    },
+    "v233": {
+      "version": "v233",
+      "coverage": {
+        "level": 1,
+        "label": "Voldoende informatie voor een eerste indicatie",
+        "incompleteDomains": [],
+        "missingContext": []
+      },
+      "conclusion": "U meldt een mogelijk acuut veiligheidsrisico rond gas of koolmonoxide (CO). Volg eerst de veiligheidsinstructies bovenaan dit rapport. Een plaatsbezoek of Woningscan is geen oplossing voor een acute situatie. Pas wanneer de situatie veilig is en door de bevoegde dienst of vakpersoon is nagekeken, zijn de overige aandachtspunten in dit rapport zinvol om verder te bekijken.",
+      "documents": [
+        {
+          "id": "DOC-EPC",
+          "label": "EPC en volledig EPC-verslag",
+          "status": "verifieren",
+          "content": "gekend",
+          "note": "Het label (B) is gekend; het volledige verslag bevat de isolatiegegevens en de officiële aanbevelingen.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": "Inhoud gekend"
+        },
+        {
+          "id": "DOC-KEURING",
+          "label": "Keuringsverslag elektrische installatie",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": "Een ontbrekend verslag bewijst geen technisch defect.",
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        },
+        {
+          "id": "DOC-ASBEST",
+          "label": "Asbestattest",
+          "status": "beschikbaar",
+          "content": "gekend",
+          "note": "Een attest zonder vermelde toepassingen is geen absolute garantie dat het gebouw asbestvrij is.",
+          "statusLabel": "Beschikbaar",
+          "contentLabel": "Inhoud gekend"
+        },
+        {
+          "id": "DOC-ONDERHOUD",
+          "label": "Onderhoudsdocumenten verwarming",
+          "status": "niet-gevraagd",
+          "content": null,
+          "note": null,
+          "statusLabel": "Nog te verifiëren",
+          "contentLabel": null
+        }
+      ]
+    },
+    "v234": {
+      "version": "v234",
+      "premiums": {
+        "title": "Mogelijke premies en financiële ondersteuning",
+        "intro": "Raadpleeg de officiële informatie over premies en financiering voor uw woning en plannen. De genoemde categorieën zijn onderzoekspunten, geen bevestiging van persoonlijke premiegeschiktheid.",
+        "relevant": [],
+        "note": "Informeer ook bij het bevoegde Energiehuis en eventueel het gemeentelijke woonloket.",
+        "closing": "Premies en voorwaarden kunnen wijzigen. Controleer steeds de actuele voorwaarden bij de bevoegde instantie voordat u werken bestelt of uitvoert.",
+        "sources": [
+          {
+            "label": "Premiezoeker",
+            "url": "https://www.premiezoeker.be/"
+          },
+          {
+            "label": "Vlaanderen.be — Premies voor renovatie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwPremie",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie"
+          },
+          {
+            "label": "Vlaanderen.be — Mijn VerbouwLening",
+            "url": "https://www.vlaanderen.be/bouwen-wonen-en-energie/lenen-voor-een-woning/mijn-verbouwlening"
+          }
+        ]
+      }
+    },
+    "v235": {
+      "version": "v235",
+      "acute": [
+        "SAFE-01"
+      ],
+      "instructions": [
+        {
+          "id": "SAFE-01",
+          "title": "Mogelijk gas- of CO-gevaar: breng uzelf eerst in veiligheid",
+          "intro": "U meldt gaslucht of een CO-alarm. Wij kunnen niet bepalen welke van beide het is; volg daarom de instructie die bij uw situatie past. Niets in dit rapport mag een veilige evacuatie vertragen.",
+          "steps": [
+            {
+              "label": "Gaslucht",
+              "text": "Maak geen vuur en bedien geen lichtschakelaars, elektrische toestellen of uw gsm in de ruimte. Draai de gasmeterkraan dicht als dat veilig kan, open ramen en deuren, verlaat met uw huisgenoten de woning en bel van buiten en op veilige afstand gratis 0800 65 065 als Fluvius uw netbeheerder is. Bij onmiddellijk gevaar: bel 112."
+            },
+            {
+              "label": "CO-alarm of vermoeden van CO-vergiftiging",
+              "text": "CO is onzichtbaar en geurloos. Ga onmiddellijk naar buiten, naar de frisse lucht, en bel 112. Wacht niet op hoofdpijn, misselijkheid of andere lichamelijke klachten. Ga niet terug naar binnen om iemand te helpen zonder de hulpdiensten."
+            }
+          ]
+        }
+      ],
+      "conclusion": "U meldt een mogelijk acuut veiligheidsrisico rond gas of koolmonoxide (CO). Volg eerst de veiligheidsinstructies bovenaan dit rapport. Een plaatsbezoek of Woningscan is geen oplossing voor een acute situatie. Pas wanneer de situatie veilig is en door de bevoegde dienst of vakpersoon is nagekeken, zijn de overige aandachtspunten in dit rapport zinvol om verder te bekijken.",
+      "sources": [
+        {
+          "label": "Fluvius – veiligheidsvoorschriften bij gasgeur of gaslek",
+          "url": "https://www.fluvius.be/nl/storingen-en-werken/storing-aardgas/veiligheidsvoorschriften-bij-gasgeur"
+        },
+        {
+          "label": "Antigifcentrum – CO-vergiftiging",
+          "url": "https://www.antigifcentrum.be/Toxinfos/co-vergiftiging/"
+        }
+      ],
+      "verifiedAt": "2026-12-07"
+    },
+    "v236": {
+      "version": "v236",
+      "questionsTitle": "Vragen voor uw syndicus",
+      "checklistTitle": "VME-documentenchecklist",
+      "adviceLabel": "Waarom deze dienst?",
+      "safetyTransition": "Bekijk de onderstaande technische aandachtspunten pas nadat de acute situatie veilig is gesteld.",
+      "premiumRelevanceLabel": "Mogelijk relevante renovatiecategorieën om bij de officiële instanties na te gaan"
+    },
+    "meta": {
+      "reportNumber": "QS-20261207-TEST0004",
+      "name": "Synthetische visuele controle",
+      "municipality": "Diest",
+      "date": "2026-12-07"
+    }
+  }
+}
