@@ -1,5 +1,15 @@
 # Werkpakket 3 — gecontroleerde release 2.3.6
 
+## Productie-uitrol afgerond — 2026-12-07
+
+Live dimac.be laadt `quickscan-D07tUXOh.js`, `presentation236-oza6yemG.js` en de daadwerkelijk gedownloade `quickscanPdf-CU3Fo_m2.js`; alle drie ondersteunen 2.3.6. De vijf oorspronkelijke referenties en aanvullende veiligheidsvarianten zijn op de echte livebestanden getest, zonder bronmodulevervanging. Scores 41/8/51/80/22 en het volledige besliscontract zijn gelijk gebleven. Historische live teksten/links en geselecteerde PDF’s zijn gelijk aan de bevroren 2.3.5-build; oude renderers zijn ongewijzigd.
+
+Daarna is alleen `quickscan-submit` omgeschakeld naar `composeReport` en succesvol uitgerold naar het bevestigde productieproject `pttqnrzglsslcdrktmqi`. Geaccepteerde bron-SHA-256: `6b913a6efb1c81f2311401fcdaeba2ac8b87af77335ca6b278a8bffac100391d`. GET 405 en lege POST 400 controleren bereikbaarheid/validatie vóór databasegebruik. De functie geeft geen openbare deploymentversie; geen nieuw opgeslagen productie-rapport of echte mail is gemaakt om de runtimeversie terug te lezen.
+
+Live browserdownload, lokaal onderschepte servermailbijlage (Deno, echte serverassets) en synthetisch live dashboard leveren per TC01–TC05 dezelfde PDF-tekst, linkannotaties en paginatelling (7/8/9/8/6). Dit is compatibiliteitsbewijs, geen bewijs van mailboxaflevering of ingelogde toegang tot een echt dossier. Belgische retryAt-weergave en behoud van antwoorden zijn met uitsluitend een onderschepte 429 bewezen. Onmiddellijke SAFE-01/02-meldingen zijn door echte risicoklikken gecontroleerd. Geen geldige productieaanvragen, leads of mails; indexering en GitHub-workflow blijven intact. De aanvullende afwijkende TC05 is wegens ontbrekende invoer niet getest en blokkeert deze uitrol niet. Manuele productieacceptatie blijft bij David.
+
+Onderstaande releasegate en eerdere verificatiegrenzen beschrijven de situatie vóór deze afgeronde uitrol.
+
 Herstelpunt: `01bd4dc`. Nieuwe rapportcompositie: `qs-report-2.3.6`; vragen `qs-questions-2.3.5`, regels `qs-rules-2.3.4`.
 
 ## Release gate

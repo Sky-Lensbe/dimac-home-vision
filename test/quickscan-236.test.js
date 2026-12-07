@@ -10,6 +10,12 @@ import { renderSnapshotPdf as render236 } from '../supabase/functions/_shared/qu
 const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));
 export const contract = r => ({score:r.scoreInternal,domains:r.domainScores,coverage:r.unknown,displayCoverage:r.v233.coverage,category:r.category,level:r.level,safety:r.safety.map(s=>[s.id,s.collective??false]),product:r.v23.recommendation.productId,reason:r.v23.recommendation.reasonCode,drone:!!r.v23.recommendation.drone,dronePrice:r.v23.recommendation.drone?.price??null,price:r.v23.recommendation.price,alternative:r.v23.recommendation.secondary&&{id:r.v23.recommendation.secondary.productId,price:r.v23.recommendation.secondary.price,path:r.v23.recommendation.secondary.path},availability:r.v23.recommendation.availability,cta:r.v23.recommendation.ctaPath,info:r.v23.recommendation.infoPath,compare:r.v23.recommendation.comparePath});
 const expected={TC01:[41,'verhoogd','woningscan',299],TC02:[8,'beperkt',null,null],TC03:[51,'verhoogd','woningscan-plus',449],TC04:[80,'onvoldoende','woningscan',299],TC05:[22,'prioritair','woningscan',299]};
+test('productierelease: quickscan-submit gebruikt de 2.3.6-composer na liveverificatie',async()=>{
+ const entry=await readFile(new URL('../supabase/functions/quickscan-submit/index.ts',import.meta.url),'utf8');
+ assert.match(entry,/import \{ composeReport \} from "\.\.\/_shared\/quickscan\/report\.ts"/);
+ assert.doesNotMatch(entry,/import \{ composeReport235 as composeReport \}/);
+ assert.equal(composeReport(fixtures.TC01.answers).reportVersion,'qs-report-2.3.6');
+});
 for (const [id,f] of Object.entries(fixtures)) test(`2.3.6: volledig besliscontract onveranderd voor ${id}`,()=>{
  const old=composeReport235(f.answers),r=composeReport(f.answers);
  assert.deepEqual(contract(r),contract(old));

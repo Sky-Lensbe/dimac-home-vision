@@ -5,7 +5,7 @@
 - [x] SVG, diagrammen, CTA-contrast, prijs en mobiele opmaak uitsluitend online herstellen
 - [x] Vijftien varianten op 320/390/768/1280 px; regressies en functionele invariantie controleren
 - [x] Bestaande tests (35/35) en automatische buildcontrole; screenshots en oplevering
-- [ ] Effectieve live versie na automatische synchronisatie controleren — pas mogelijk na synchronisatie
+- [x] Effectieve live versie na automatische synchronisatie controleren — bewezen tijdens 2.3.5/2.3.6-uitrol
 
 ## Supabase-typen na verbindingswijziging
 - [x] Bestaand applicatieschema herstellen voor getypeerde dashboardqueries, zonder verbindings- of databasewijzigingen
@@ -58,6 +58,11 @@
 - [x] Alle contextafhankelijke adviesteksten versiegebonden implementeren; historische inhoud bevriezen
 - [x] Online/PDF/print/servermail/dashboard-dispatch toegevoegd; productie-download/print/dashboard nog te bevestigen
 - [x] Exacte TC01–TC05 en aanvullende varianten: 105 tests geslaagd; browserbronproef 288 weergaven; vijf PDF’s gecontroleerd
-- [ ] Frontend live bevestigen, daarna import naar composeReport omschakelen en quickscan-submit uitrollen — geblokkeerd: GitHub-sync volgt pas na antwoord; live/preview serveert nog 2.3.5
+- [x] Frontend live 2.3.6 bevestigd, import naar composeReport omgeschakeld en quickscan-submit uitgerold
 - [x] Implementatierapport met voorbeelden, versies en verificatiegrenzen opleveren
-- [ ] Afwijkende TC05-productievariant controleren — volledige exacte invoer ontbreekt
+- [ ] Afwijkende TC05-productievariant controleren — exacte invoer ontbreekt; door gebruiker uitgesloten als uitrolblokkade
+
+## Productie-uitrol werkpakket 3 — 7 december 2026
+- [x] Werkelijk geladen livebestanden en TC01–TC05, veiligheidsvarianten, historie, PDF en rate-limit gecontroleerd zonder echte inzending
+- [x] Na succesvolle frontendcontrole release-import omgeschakeld en uitsluitend quickscan-submit uitgerold
+- [x] Productieversies, ketencompatibiliteit en oude/nieuwe adviezen opgeleverd; afwijkende TC05 zonder exacte invoer uitgesloten
