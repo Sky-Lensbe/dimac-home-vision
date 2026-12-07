@@ -9,6 +9,17 @@ import type { QuickscanReport23 } from "../../lib/quickscanReport";
 import { QuickscanElement, customElement, html, repeat } from "../shared";
 import { reportView } from "../quickscan-report";
 import { rateLimitMessage } from "../../lib/rateLimitMessage";
+import { isAcuteSafety, safetyInstruction235 } from "../../../supabase/functions/_shared/quickscan/safety235";
+
+/** Direct in de wizard, zonder serverrespons: dezelfde detector (safetyFlags) en de officiële 2.3.5-instructies. */
+function wizardSafety(ids: ReturnType<typeof safetyFlags>) {
+  if (!ids.length) return "";
+  return html`<div class="report-safety report-safety--acute" role="alert">${ids.map((id) => {
+    if (!isAcuteSafety(id)) return html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`;
+    const i = safetyInstruction235(id);
+    return html`<article><strong>${i.title}</strong><p>${i.intro}</p><ul>${i.steps.map((step) => html`<li><strong>${step.label}:</strong> ${step.text}</li>`)}</ul></article>`;
+  })}</div>`;
+}
 
 @customElement("dimac-quickscan")
 class DimacQuickscan extends QuickscanElement {
@@ -17,7 +28,7 @@ class DimacQuickscan extends QuickscanElement {
   currentId: string | null = null;
   catchUp = false;
   startedAt = 0;
-  report: (QuickscanReport & { meta: ReportMeta } & Partial<Pick<QuickscanReport23, "v23" | "v232" | "v233" | "v234">>) | null = null;
+  report: (QuickscanReport & { meta: ReportMeta } & Partial<Pick<QuickscanReport23, "v23" | "v232" | "v233" | "v234" | "v235">>) | null = null;
   meta: ReportMeta | null = null;
   deliveryStatus = "unconfirmed";
   recommendationObserver?: IntersectionObserver;
@@ -280,12 +291,12 @@ class DimacQuickscan extends QuickscanElement {
           <ol class="step-indicator" aria-label="Voortgang">${STEP_TITLES.map((title, index) => html`<li class=${q.step === index + 1 ? "is-current" : q.step > index + 1 ? "is-done" : ""} aria-current=${q.step === index + 1 ? "step" : "false"}><span></span><small>${title}</small></li>`)}</ol>
           ${this.catchUp ? html`<p class="notice" role="status">Door uw latere antwoorden zijn enkele eerdere vragen nu relevant. Beantwoord ze nog, daarna ziet u uw resultaat.</p>` : ""}
           <p class="quickscan-step__label">Stap ${q.step} van 4 — ${stepTitle(q.step, answers)}</p><h1>${questionText(q, answers)}</h1>${q.help ? html`<p class="quickscan-step__help">${q.help}</p>` : ""}
+          ${wizardSafety(safetyFlags(answers))}
           <div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${questionText(q, answers)}>${repeat(questionOptions(q, answers), (option) => option.id, (option) => {
             const value = answers[q.id];
             const selected = Array.isArray(value) ? value.includes(option.id) : value === option.id;
             return html`<button type="button" role=${q.multi ? "checkbox" : "radio"} class="answer ${selected ? "is-selected" : ""}" aria-checked=${String(selected)} @click=${() => this.select(option.id)}><span>${option.label}</span>${selected ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}</button>`;
           })}</div>
-          ${safetyFlags(answers).length ? html`<div class="report-safety" role="alert">${safetyFlags(answers).map((id) => html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`)}</div>` : ""}
           <div class="quickscan-step__actions"><button class="button quickscan-step__back" @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${answers[q.id] === undefined || answers[q.id] === SKIP} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
           ${q.optional && !q.safety ? html`<p class="quickscan-step__optional">Optionele vraag. Overslaan telt als ontbrekende informatie.</p>` : ""}
           <p class="quickscan-step__note">Het aantal vragen past zich aan uw antwoorden aan.</p>
@@ -293,7 +304,7 @@ class DimacQuickscan extends QuickscanElement {
       ` : ""}
       ${this.stage === "preview" && report ? html`
         <section class="quickscan-preview"><div class="container container--narrow"><span class="eyebrow">Gratis DIMAC Quickscan</span><h1>Uw eerste resultaten zijn klaar.</h1>
-          ${safetyFlags(answers).length ? html`<div class="report-safety" role="alert">${safetyFlags(answers).map((id) => html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`)}</div>` : ""}
+          ${wizardSafety(safetyFlags(answers))}
           <div class="barometer"><div class="report-barometer__scale" role="img" aria-label=${`Renovatiebarometer: ${report.category.label}`}>${CATEGORIES.map((category, index) => html`<div class=${report.level === index ? "is-current" : ""}><span></span><small>${category.label}</small></div>`)}</div><h2>${report.category.label}</h2><p>${report.category.text}</p><p class="barometer__note">De barometer geeft de signalen weer die u zelf opgeeft, niet een bewezen renovatienoodzaak.</p></div>
           <div class="quickscan-preview__summary"><p class="quickscan-preview__headline">${report.preview.headline}</p><p>${report.preview.nuance}</p></div>
           <p class="quickscan-preview__description">Uw volledige woninganalyse bevat een overzicht van de relevante aandachtspunten, ontbrekende informatie en praktische renovatieaanbevelingen.</p>

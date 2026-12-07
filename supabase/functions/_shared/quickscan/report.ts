@@ -15,10 +15,12 @@ import {
 import { DRONE_OPTION, getProduct, VAT_RATE, type ProductId } from "./catalog.ts";
 import { ASBESTOS, LEGAL_SOURCES, LEGAL_VERIFIED_AT, LEGAL_VERSION, RENOVATION_OBLIGATION, type LegalSourceId } from "./legal.ts";
 
-export const REPORT_VERSION_23 = "qs-report-2.3.4";
+import { acuteConclusion235, isAcuteSafety, safetyInstruction235, SAFETY_SOURCES_235, SAFETY_VERIFIED_AT_235, type AcuteSafetyId } from "./safety235.ts";
+export const REPORT_VERSION_23 = "qs-report-2.3.5";
 export const REPORT_EXTENSION_232 = "v232";
 export const REPORT_EXTENSION_233 = "v233";
 export const REPORT_EXTENSION_234 = "v234";
+export const REPORT_EXTENSION_235 = "v235";
 const { has, plans, fullIntent, plannedCount, buyer, label } = answerHelpers;
 
 const scoreOf = (a: Answers, qid: string): number => {
@@ -925,6 +927,21 @@ export function composeReport(answers: Answers) {
       version: REPORT_EXTENSION_234,
       premiums: premiums(a),
     },
+    // 2.3.5: acute veiligheid (SAFE-01/02, privatief of collectief) als bevroren presentatie-extensie.
+    // Scores, productaanbeveling en reasoncode blijven ongewijzigd in v23; alleen de weergave volgt v235.
+    v235: acute235(base.safety),
+  };
+}
+
+function acute235(safety: { id: string; collective?: boolean }[]) {
+  const ids = [...new Set(safety.map((s) => s.id).filter(isAcuteSafety))].sort() as AcuteSafetyId[];
+  return {
+    version: REPORT_EXTENSION_235,
+    acute: ids,
+    instructions: ids.map(safetyInstruction235),
+    conclusion: ids.length ? acuteConclusion235(ids) : null,
+    sources: ids.includes("SAFE-01") ? SAFETY_SOURCES_235 : [],
+    verifiedAt: SAFETY_VERIFIED_AT_235,
   };
 }
 export type QuickscanReport23 = ReturnType<typeof composeReport>;
@@ -932,3 +949,4 @@ export type ReportV23 = QuickscanReport23["v23"];
 export type ReportV232 = QuickscanReport23["v232"];
 export type ReportV233 = QuickscanReport23["v233"];
 export type ReportV234 = QuickscanReport23["v234"];
+export type ReportV235 = QuickscanReport23["v235"];

@@ -6,6 +6,8 @@ import { presentReport234, premiumLink234, recommendationScope234, REPORT_INFORM
 import { track } from "../lib/analytics";
 import { button, html, svg } from "./shared";
 import "./elements/report-diagram";
+import { isAcute235, presentReport235 } from "../../supabase/functions/_shared/quickscan/presentation235";
+import { ACUTE_NEXT_STEP_235, type SafetyInstruction } from "../../supabase/functions/_shared/quickscan/safety235";
 
 function art(shapes: Shape[], viewBox: string, className: string) {
   return html`<svg viewBox=${viewBox} class=${className} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes.map((shape) => shape.k === "c"
@@ -32,6 +34,15 @@ function barometer(report: QuickscanReport, showNote = true) {
   </div>`;
 }
 
+/** 2.3.5: officiële stap-voor-stapinstructies voor acute meldingen; andere SAFE-ID's tonen hun opgeslagen tekst. */
+function safety235(report: QuickscanReport, instructions: SafetyInstruction[]) {
+  const byId = new Map(instructions.map((i) => [i.id, i]));
+  return html`<div class="report-safety report-safety--acute" role="alert"><p class="eyebrow">Veiligheid eerst</p>${report.safety.map((item) => {
+    const i = byId.get(item.id as SafetyInstruction["id"]);
+    return i ? html`<article><strong>${i.title}</strong><p>${i.intro}</p><ul>${i.steps.map((step) => html`<li><strong>${step.label}:</strong> ${step.text}</li>`)}</ul></article>` : html`<article><strong>${item.title}</strong><p>${item.text}</p></article>`;
+  })}</div>`;
+}
+
 function safety(report: QuickscanReport) {
   return report.safety.length ? html`<div class="report-safety" role="alert"><p class="eyebrow">Veiligheid eerst</p>${report.safety.map((item) => html`<article><strong>${item.title}</strong><p>${item.text}</p></article>`)}</div>` : "";
 }
@@ -45,8 +56,10 @@ function page(number: number, reportNumber: string, content: unknown) {
 }
 
 function modernReport(snapshot: QuickscanReport23, reportNumber: string) {
-  const report = presentReport234(snapshot);
-  const modern = report.reportVersion === "qs-report-2.3.4";
+  const v235 = snapshot.reportVersion === "qs-report-2.3.5";
+  const report = v235 ? presentReport235(snapshot) : presentReport234(snapshot);
+  const modern = v235 || report.reportVersion === "qs-report-2.3.4";
+  const acute = isAcute235(report);
   const v = report.v23;
   const x = (report as { v232?: ReportV232 }).v232;
   const x3 = (report as { v233?: ReportV233 }).v233;
@@ -57,7 +70,7 @@ function modernReport(snapshot: QuickscanReport23, reportNumber: string) {
   const payload = { item_id: rec.productId ?? "none", reason_code: rec.reasonCode };
   const cta = rec.ctaPath ? withReportRef(rec.ctaPath, reportNumber) : null;
   return html`<div class=${modern ? "report-modern" : ""}>
-    ${safety(report)}
+    ${acute && report.v235 ? safety235(snapshot, report.v235.instructions) : safety(report)}
     ${page(1, reportNumber, html`
       <div class="report-cover"><div><p class="eyebrow">Persoonlijk woningrapport</p><h2>Uw woning<br />in beeld.</h2>
         ${v.facts.length ? html`<p>${v.facts.map((fact) => fact.value).join(" · ")}</p>` : ""}
@@ -99,7 +112,7 @@ function modernReport(snapshot: QuickscanReport23, reportNumber: string) {
       ${x?.phases.length ? modern ? html`<div class="report-box report-phases"><p class="eyebrow">Voorlopig digitaal advies</p><h3>Uw voorlopig renovatietraject</h3><ol>${x.phases.map((phase) => html`<li><span>${phase.id}</span><div><strong>${phase.title}</strong><p class="report-small">${phase.why}</p><ul>${phase.items.map((item) => html`<li>${item}</li>`)}</ul>${phase.decide ? html`<p class="report-small">Beslissing hangt af van: ${phase.decide}</p>` : ""}</div></li>`)}</ol></div>` : html`<div class="report-box"><p class="eyebrow">Voorlopig digitaal advies</p><h3>Uw voorlopig renovatietraject</h3><ol>${x.phases.map((phase) => html`<li><strong>${phase.id} · ${phase.title}</strong><p class="report-small">${phase.why}</p><ul>${phase.items.map((item) => html`<li>${item}</li>`)}</ul>${phase.decide ? html`<p class="report-small">Beslissing hangt af van: ${phase.decide}</p>` : ""}</li>`)}</ol><p class="report-small">Dit traject is geen uitvoeringsbestek, technische keuring of kostenraming.</p></div>` : ""}
       ${x?.actions.documents.length ? html`<h3>Documenten en verplichtingen nagaan</h3><ul class="report-items report-document-actions">${x.actions.documents.map((item) => html`<li>${icon(item.icon)}<div class="report-item-content"><strong>${item.title}</strong><p>${item.text}</p></div></li>`)}</ul>` : ""}
       ${documents.length ? html`<div class="report-box report-box--warm"><p class="eyebrow">Handige documenten</p><h3>Documenten om op te vragen.</h3><ul class="report-documents">${documents.map((doc) => modern ? html`<li>${icon("doc")}<div><div class="report-document-heading"><span>${doc.label}</span><span class="report-document-status">${doc.statusLabel}</span>${"contentLabel" in doc && doc.contentLabel ? html`<span class="report-document-content">${doc.contentLabel}</span>` : ""}</div>${doc.note ? html`<p class="report-small">${doc.note}</p>` : ""}</div></li>` : html`<li>${icon("doc")}<div><strong>${doc.label}</strong> · ${doc.statusLabel}${"contentLabel" in doc && doc.contentLabel ? html` · ${doc.contentLabel}` : ""}${doc.note ? html`<p class="report-small">${doc.note}</p>` : ""}</div></li>`)}</ul><p class="report-small">Een onbekend document is niet automatisch afwezig.</p></div>` : ""}
-      <div class="report-box report-recommendation"><p class="eyebrow">Uw aanbevolen volgende stap</p>
+      ${acute && report.v235 ? html`<div class="report-box report-recommendation report-recommendation--safety"><p class="eyebrow">Uw volgende stap</p><h3>${ACUTE_NEXT_STEP_235.title}</h3><h4 class="report-advice-label">Waarom dit advies?</h4><p>${ACUTE_NEXT_STEP_235.text}</p>${report.v235.sources.length ? html`<p class="report-small">Officiële bronnen: ${report.v235.sources.map((source) => html`<a href=${source.url} target="_blank" rel="noopener noreferrer">${source.label}</a> `)}</p>` : ""}</div>` : html`<div class="report-box report-recommendation"><p class="eyebrow">Uw aanbevolen volgende stap</p>
         ${rec.safetyFirst ? html`<p class="report-danger">Volg eerst het veiligheidsadvies bovenaan dit rapport. Een Woningscan vervangt geen onmiddellijke veiligheidsmaatregel.</p>` : ""}
         <h3>${rec.title}</h3><h4 class="report-advice-label">Waarom deze dienst?</h4><p>${rec.motivation}</p>${rec.gains || rec.benefits.length ? html`<h4 class="report-advice-label">Concrete meerwaarde</h4>` : ""}${rec.gains ? html`<p>${rec.gains}</p>` : ""}
         <ul class="report-benefits">${rec.benefits.map((benefit) => html`<li>${modern ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}${benefit}</li>`)}</ul>
@@ -108,7 +121,7 @@ function modernReport(snapshot: QuickscanReport23, reportNumber: string) {
         <div class="button-row no-print">${cta ? html`<a class="button" href=${cta} @click=${() => track("quickscan_recommendation_cta_click", payload)}>${rec.ctaLabel}${modern ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg>` : " →"}</a>` : rec.productId ? html`<button class="button" disabled>${rec.ctaLabel}</button>` : ""}<a class="button button--outline" href=${rec.infoPath} @click=${() => track("quickscan_recommendation_compare_click", payload)}>${rec.infoLabel}</a></div>
         ${rec.secondary ? html`<p>${rec.secondary.text} <a href=${withReportRef(rec.secondary.path, reportNumber)} @click=${() => track("quickscan_recommendation_secondary_click", { item_id: rec.secondary?.productId, reason_code: rec.reasonCode })}>${rec.secondary.name} (${formatEuro(rec.secondary.price)})</a></p>` : ""}
         ${rec.limitation || rec.price !== null ? html`<h4 class="report-advice-label">Afbakening</h4>` : ""}${rec.limitation ? html`<p class="report-small">${modern ? recommendationScope234(rec.limitation) : rec.limitation}</p>` : ""}${rec.price !== null ? html`<p class="report-small">${rec.priceNote}</p>` : ""}
-      </div>
+      </div>`}
       <p class="eyebrow">${modern ? REPORT_INFORMATION_TITLE : "Grenzen van de Quickscan"}</p><p class="report-small">${report.limits}</p>
     `)}
   </div>`;

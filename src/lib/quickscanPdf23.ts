@@ -8,6 +8,7 @@ import type { ReportMeta } from "./quickscanPdf";
 
 import { renderSnapshotPdf, reportPdfModel as snapshotModel, type PdfDependencies } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 import { renderSnapshotPdf as render234, type PdfDependencies as PdfDependencies234 } from "../../supabase/functions/_shared/quickscan/pdf/render234";
+import { renderSnapshotPdf as render235 } from "../../supabase/functions/_shared/quickscan/pdf/render235";
 import { renderSnapshotPdf as historicalPdf } from "../../supabase/functions/_shared/quickscan/pdf/historical-frozen";
 export type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 import type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
@@ -41,6 +42,7 @@ async function loadPdfAsset(url: string): Promise<ArrayBuffer> {
 /** Dispatch solely by stored version. No engine call, no new report composition. */
 export function buildReportPdf23(r: QuickscanReport23, meta: ReportMeta, opts: PdfLoadOptions = {}): Promise<Blob> {
   opts = { ...opts, load: opts.load ?? loadPdfAsset };
+  if (r.reportVersion === "qs-report-2.3.5") return render235(r, meta, pdfDependencies as PdfDependencies234, opts);
   if (r.reportVersion === "qs-report-2.3.4") return render234(r, meta, pdfDependencies as PdfDependencies234, opts);
   if (r.reportVersion === "qs-report-2.3.3") return renderSnapshotPdf(r, meta, pdfDependencies, opts);
   if (["qs-report-2.3", "qs-report-2.3.1", "qs-report-2.3.2"].includes(r.reportVersion)) return historicalPdf(r, meta, pdfDependencies, opts);

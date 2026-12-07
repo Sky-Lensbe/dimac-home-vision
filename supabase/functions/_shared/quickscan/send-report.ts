@@ -2,6 +2,7 @@
 import { jsPDF } from "npm:jspdf@4.2.1";
 import { renderSnapshotPdf as render233 } from "./pdf/render233.ts";
 import { renderSnapshotPdf as render234 } from "./pdf/render234.ts";
+import { renderSnapshotPdf as render235 } from "./pdf/render235.ts";
 import { mayReceiveReportMail, reportMailEnvelope } from "./mail-policy.ts";
 import { sendMail } from "../mail.ts";
 import { renderSnapshotPdf as historical } from "./pdf/historical-frozen.ts";
@@ -33,7 +34,7 @@ export async function sendReportMail(snapshot: any, meta: { reportNumber: string
     vatLabel: "incl. 21% btw",
   };
   // 2.3.4-rapporten krijgen de nieuwe premium renderer; 2.3.3 behoudt haar eigen renderpad.
-  const render = snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
+  const render = snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
   const pdf = await render(snapshot, meta, deps as never, { strictAssets: true, load: async (name: string) => {
     const id = ids[name];
     if (!id) throw new Error(`ASSET_UNKNOWN ${name}`);
