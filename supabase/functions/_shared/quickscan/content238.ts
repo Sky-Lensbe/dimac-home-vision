@@ -373,7 +373,7 @@ export function refineContent238(input: QuickscanReport23): QuickscanReport23 & 
   rec.motivation = rec.motivation.replace('bespreek de gemeenschappelijke punten met de syndicus.', `bespreek de gemeenschappelijke punten met ${target}.`);
   // Categorietekst: geen "U meldt …" voor een samenvattend oordeel.
   const fixCat = (t: string) => CATEGORY_OLD.reduce((x, o) => x.replace(o, CATEGORY_NEW), t);
-  r.category = { ...r.category, text: fixCat(r.category.text) };
+  r.category = { ...r.category, text: fixCat(r.category.text) } as unknown as typeof r.category;
   const deep = (o: unknown): void => { if (o && typeof o === 'object') for (const [k, x] of Object.entries(o as Record<string, unknown>)) { if (typeof x === 'string' && CATEGORY_OLD.some((c) => x.includes(c))) (o as Record<string, unknown>)[k] = fixCat(x); else deep(x); } };
   deep(r.v23); deep(r.v232); deep(r.v233);
   // VME + privatieve ventilatiesignalen: niet suggereren dat er geen technische aandachtspunten in het appartement zijn.
