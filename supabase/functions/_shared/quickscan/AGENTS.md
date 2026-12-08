@@ -8,3 +8,6 @@
 
 - 2.3.7 changes presentation only: `composeReport236` freezes 2.3.6 prose and `composeReport` changes only the version; online 2.3.7, paragraph helpers and `render237` are isolated so historical dependencies are not edited.
 - `quickscan-submit` uses `composeReport` after verified live 2.3.7 frontend/PDF support; keep `composeReport236` frozen for historical compatibility, preventing silent changes to older reports.
+
+- 2.3.8 runs frozen `composeReport237` and then prose-only `content238.ts` (central FRAG answer fragments); `presentation238`, `render238` and `quickscan-report238` are forks so 2.3.7 and older output never changes.
+- `quickscan-submit` validates with `isSubmittable` (only a missing V01 from pre-2.3.6 sessions is tolerated, never filled in) and keeps importing `composeReport237` until the live 2.3.8 frontend is verified, so no visitor gets a report version the browser cannot render.

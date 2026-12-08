@@ -1,5 +1,14 @@
 # Roadmap
 
+## Correctierelease 2.3.8 — 8 december 2026
+- [x] Herstelpunt `7530ac0`
+- [x] Vragen 2.3.6: ventilatie standaard, vraagvolgorde volgens hoofdstructuur, overgangsregel voor oude sessies
+- [x] Rapport 2.3.8: redactionele compositie, kortere aandachtspunten, verstoppingsactie, exacte isolatie en inbreuken, VME-afbakening
+- [x] PDF 2.3.8: verbandkaarten omvatten hun tekst, coverlabel "Gemeente of postcode", premielinks gegroepeerd
+- [x] Lokale tests, PDF's en browsercontroles
+- [ ] Live 2.3.8-frontend op dimac.be verifiëren (na publicatie via GitHub)
+- [ ] Daarna `quickscan-submit` omschakelen naar `composeReport` en uitrollen
+
 ## Gerichte printcorrectie 2.3.7 — 8 december 2026
 - [x] Herstelpunt vastleggen vóór wijzigingen
 - [x] Printactie vervangen door dezelfde versiegebonden snapshot-PDF, met downloadfallback en dubbelklikblokkering

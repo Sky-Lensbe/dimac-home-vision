@@ -4,14 +4,15 @@ import { readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { composeReport235 as composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
-import { isComplete } from '../supabase/functions/_shared/quickscan/engine.ts';
+import { isComplete, isSubmittable } from '../supabase/functions/_shared/quickscan/engine.ts';
 
 const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));
 
 for (const id of ['TC01', 'TC02', 'TC03', 'TC04', 'TC05', 'budget', 'neutraal', 'safe02', 'ws_alternatief_plus', 'ws_alternatief_budget', 'safe_beide']) {
   test(`online presentatie bewaart het functionele contract van ${id}`, () => {
     const stored = fixtures[id];
-    assert.equal(isComplete(stored.answers), true);
+    // 2.3.6 (vragen): oudere inzendingen zonder de nu standaard ventilatievraag blijven geldig via de overgangsregel.
+    assert.equal(isSubmittable(stored.answers), true);
     const fresh = composeReport(stored.answers);
     for (const key of ['scoreInternal', 'domainScores', 'level', 'category', 'safety']) assert.deepEqual(fresh[key], stored[key]);
     assert.deepEqual(fresh.v23.recommendation, stored.v23.recommendation);

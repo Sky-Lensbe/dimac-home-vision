@@ -246,6 +246,7 @@ export function refineContent238(input: QuickscanReport23): QuickscanReport23 & 
   for (const f of [...v.findings, ...v.highlights]) {
     const s = shortFor(f, p, acute);
     subjects.set(f.id, s.subject);
+    if ((f.id.startsWith('AP-VOCHT') || f.id === 'AP-KELDER' || f.id === 'AP-SCHIMMEL') && !(f.safety && acute)) f.next = m.advice;
     if (f.safety && acute) continue;
     if (s.title) f.title = s.title;
     if (s.short) f.short = s.short;

@@ -35,7 +35,7 @@ for (const [id, [score, category, product]] of Object.entries(REFERENCE)) {
   test(`2.3.5 behoudt de interne uitkomst van ${id}`, () => {
     const fresh = composeReport(fixtures[id].answers);
     assert.equal(fresh.reportVersion, 'qs-report-2.3.5');
-    assert.equal(fresh.questionVersion, 'qs-questions-2.3.5');
+    assert.equal(fresh.questionVersion, 'qs-questions-2.3.6');
     assert.equal(fresh.ruleVersion, 'qs-rules-2.3.4');
     assert.equal(fresh.scoreInternal, score);
     assert.equal(fresh.category.id, category);

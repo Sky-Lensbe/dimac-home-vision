@@ -368,3 +368,38 @@
   .report-237 .report-highlights > *, .report-237 .report-documents > *, .report-237 .report-safety-step { break-inside: avoid; }
   .report-237 p { orphans: 3; widows: 3; }
 }
+
+/* 2.3.8: own scope; 2.3.7 rules above stay unchanged. */
+.report-238 .report-highlights { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+.report-238 .report-highlights > * { min-width: 0; }
+.report-238 .report-prose { min-width: 0; }
+.report-view .report-238 .report-prose p + p { margin-top: 12px; }
+.report-238 .report-item-content > .report-prose { margin-top: 6px; }
+.report-238 .report-next { margin-top: 12px; border-left: 2px solid var(--accent); padding-left: 12px; }
+.report-238 .report-next > strong { display: block; margin-bottom: 4px; }
+.report-238 .report-highlights article .report-prose { margin-top: 8px; }
+.report-238 .report-safety-step { padding-block: 14px; border-top: 1px solid var(--line); }
+.report-238 .report-safety-step > strong { display: block; margin-bottom: 8px; }
+.report-238 .report-safety ul { margin: 16px 0 0; padding: 0; list-style: none; }
+.report-238 .report-phone { color: var(--report-danger); white-space: nowrap; }
+.report-238 .report-recommendation--safety a { display: block; margin-top: 10px; }
+.report-238 .report-domains .report-status { padding-top: 0; }
+.report-238 .report-page { break-inside: auto; }
+@media (min-width: 640px) {
+  .report-238 .report-highlights:not(.report-highlights--1) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-238 .report-highlights--3 > :last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .report-238 .report-highlights.report-highlights--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .report-238 .report-highlights--3 > :last-child { grid-column: auto; }
+}
+@media print {
+  .report-238 h2, .report-238 h3, .report-238 h4 { break-after: avoid; }
+  .report-238 .report-highlights > *, .report-238 .report-documents > *, .report-238 .report-safety-step { break-inside: avoid; }
+  .report-238 p { orphans: 3; widows: 3; }
+}
+
+/* 2.3.8: diagram cards grow with their full text; bottom inner space and no hidden overflow. */
+.report-238 .report-connection { height: auto; min-height: 0; overflow: visible; padding-bottom: 24px; box-sizing: border-box; }
+.report-238 .report-connection .report-prose { padding-bottom: 4px; }
+.report-238 .report-diagram, .report-238 .report-diagram__node { height: auto; overflow: visible; }

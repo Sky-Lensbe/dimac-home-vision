@@ -10,18 +10,19 @@ import { renderSnapshotPdf as render236 } from '../supabase/functions/_shared/qu
 const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));
 export const contract = r => ({score:r.scoreInternal,domains:r.domainScores,coverage:r.unknown,displayCoverage:r.v233.coverage,category:r.category,level:r.level,safety:r.safety.map(s=>[s.id,s.collective??false]),product:r.v23.recommendation.productId,reason:r.v23.recommendation.reasonCode,drone:!!r.v23.recommendation.drone,dronePrice:r.v23.recommendation.drone?.price??null,price:r.v23.recommendation.price,alternative:r.v23.recommendation.secondary&&{id:r.v23.recommendation.secondary.productId,price:r.v23.recommendation.secondary.price,path:r.v23.recommendation.secondary.path},availability:r.v23.recommendation.availability,cta:r.v23.recommendation.ctaPath,info:r.v23.recommendation.infoPath,compare:r.v23.recommendation.comparePath});
 const expected={TC01:[41,'verhoogd','woningscan',299],TC02:[8,'beperkt',null,null],TC03:[51,'verhoogd','woningscan-plus',449],TC04:[80,'onvoldoende','woningscan',299],TC05:[22,'prioritair','woningscan',299]};
-test('releasegate: quickscan-submit gebruikt de vrijgegeven 2.3.7-composer; 2.3.6 blijft bevroren',async()=>{
+test('releasegate 2.3.8: quickscan-submit blijft 2.3.7 componeren tot de live 2.3.8-frontend bevestigd is',async()=>{
  const entry=await readFile(new URL('../supabase/functions/quickscan-submit/index.ts',import.meta.url),'utf8');
- assert.match(entry,/import \{ composeReport \} from "\.\.\/_shared\/quickscan\/report\.ts"/);
- assert.doesNotMatch(entry,/import \{ composeReport23[56] as composeReport \}/);
- const {composeReport:released}=await import('../supabase/functions/_shared/quickscan/report.ts');
- assert.equal(released(fixtures.TC01.answers).reportVersion,'qs-report-2.3.7');
+ assert.match(entry,/import \{ composeReport237 as composeReport \} from "\.\.\/_shared\/quickscan\/report\.ts"/);
+ assert.match(entry,/isSubmittable\(answers\)/);
+ const m=await import('../supabase/functions/_shared/quickscan/report.ts');
+ assert.equal(m.composeReport237(fixtures.TC01.answers).reportVersion,'qs-report-2.3.7');
+ assert.equal(m.composeReport(fixtures.TC01.answers).reportVersion,'qs-report-2.3.8');
  assert.equal(composeReport(fixtures.TC01.answers).reportVersion,'qs-report-2.3.6');
 });
 for (const [id,f] of Object.entries(fixtures)) test(`2.3.6: volledig besliscontract onveranderd voor ${id}`,()=>{
  const old=composeReport235(f.answers),r=composeReport(f.answers);
  assert.deepEqual(contract(r),contract(old));
- assert.equal(r.reportVersion,'qs-report-2.3.6');assert.equal(r.questionVersion,'qs-questions-2.3.5');assert.equal(r.ruleVersion,'qs-rules-2.3.4');
+ assert.equal(r.reportVersion,'qs-report-2.3.6');assert.equal(r.questionVersion,'qs-questions-2.3.6');assert.equal(r.ruleVersion,'qs-rules-2.3.4');
  if(expected[id])assert.deepEqual([r.scoreInternal,r.category.id,r.v23.recommendation.productId,r.v23.recommendation.price],expected[id]);
 });
 const variants={
@@ -106,5 +107,7 @@ for(const id of ['SAFE01','SAFE02','beide','collectief','acuut_onvoldoende'])tes
 
 test('bewaarde onafhankelijke synthetische 2.3.5-snapshots blijven inhoudelijk exact gelijk', async()=>{
  const previous=JSON.parse(await readFile(new URL('./fixtures/quickscan-235-historical.json',import.meta.url),'utf8'));
- for(const snapshot of Object.values(previous)){const {meta,...stored}=snapshot;assert.deepEqual(composeReport235(snapshot.answers),stored);assert.equal(presentReport236(snapshot),snapshot);}
+ // 2.3.8 release: only the question-version stamp of a fresh composition differs (qs-questions-2.3.6); stored snapshots stay byte-identical.
+ const stamp=(x)=>({...x,questionVersion:'*',context:{...x.context,version:'*'}});
+ for(const snapshot of Object.values(previous)){const {meta,...stored}=snapshot;assert.deepEqual(stamp(composeReport235(snapshot.answers)),stamp(stored));assert.equal(presentReport236(snapshot),snapshot);}
 });

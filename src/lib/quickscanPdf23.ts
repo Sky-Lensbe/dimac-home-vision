@@ -1,5 +1,6 @@
 import { renderSnapshotPdf as render236 } from "../../supabase/functions/_shared/quickscan/pdf/render236";
 import { renderSnapshotPdf as render237 } from "../../supabase/functions/_shared/quickscan/pdf/render237";
+import { renderSnapshotPdf as render238 } from "../../supabase/functions/_shared/quickscan/pdf/render238";
 import { jsPDF } from "jspdf";
 import { CATEGORIES } from "./quickscan";
 import { withReportRef, type QuickscanReport23, type DomainStatus, type IconId, type ReportV232, type ReportV233 } from "./quickscanReport";
@@ -44,6 +45,7 @@ async function loadPdfAsset(url: string): Promise<ArrayBuffer> {
 /** Dispatch solely by stored version. No engine call, no new report composition. */
 export function buildReportPdf23(r: QuickscanReport23, meta: ReportMeta, opts: PdfLoadOptions = {}): Promise<Blob> {
   opts = { ...opts, load: opts.load ?? loadPdfAsset };
+  if (r.reportVersion === "qs-report-2.3.8") return render238(r, meta, pdfDependencies as PdfDependencies234, opts);
   if (r.reportVersion === "qs-report-2.3.7") return render237(r, meta, pdfDependencies as PdfDependencies234, opts);
   if (r.reportVersion === "qs-report-2.3.6") return render236(r, meta, pdfDependencies as PdfDependencies234, opts);
   if (r.reportVersion === "qs-report-2.3.5") return render235(r, meta, pdfDependencies as PdfDependencies234, opts);

@@ -10,6 +10,7 @@ import { isAcute236, presentReport236 } from "../../supabase/functions/_shared/q
 import { isAcute235, presentReport235 } from "../../supabase/functions/_shared/quickscan/presentation235";
 import { ACUTE_NEXT_STEP_235, type SafetyInstruction } from "../../supabase/functions/_shared/quickscan/safety235";
 import { reportView237 } from "./quickscan-report237";
+import { reportView238 } from "./quickscan-report238";
 
 function art(shapes: Shape[], viewBox: string, className: string) {
   return html`<svg viewBox=${viewBox} class=${className} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes.map((shape) => shape.k === "c"
@@ -148,6 +149,7 @@ function legacyReport(report: QuickscanReport) {
 }
 
 export function reportView(report: QuickscanReport, reportNumber: string) {
+  if (report.reportVersion === "qs-report-2.3.8") return reportView238(report, reportNumber);
   if (report.reportVersion === "qs-report-2.3.7") return reportView237(report, reportNumber);
   return "v23" in report && report.v23 ? modernReport(report as QuickscanReport23, reportNumber) : legacyReport(report);
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { composeReport, composeReport236 } from '../supabase/functions/_shared/quickscan/report.ts';
+import { composeReport237 as composeReport, composeReport236 } from '../supabase/functions/_shared/quickscan/report.ts';
 import { presentReport236 } from '../supabase/functions/_shared/quickscan/presentation236.ts';
 import { presentReport237, paragraphs237, isAcute237 } from '../supabase/functions/_shared/quickscan/presentation237.ts';
 const fixtures=JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json',import.meta.url),'utf8'));
@@ -12,7 +12,7 @@ for(const [id,f] of Object.entries(fixtures))test(`2.3.7 preserves all 2.3.6 dec
  assert.deepEqual({...after,reportVersion:'qs-report-2.3.6'},before);
  assert.deepEqual({...presentReport237(after),reportVersion:'qs-report-2.3.6'},presentReport236(before));
  assert.equal(after.reportVersion,'qs-report-2.3.7');
- assert.equal(after.ruleVersion,'qs-rules-2.3.4');assert.equal(after.questionVersion,'qs-questions-2.3.5');
+ assert.equal(after.ruleVersion,'qs-rules-2.3.4');assert.equal(after.questionVersion,'qs-questions-2.3.6');
  if(id in expected)assert.equal(after.scoreInternal,expected[id]);
 });
 test('paragraph boundaries preserve all content including decimal values and URLs',()=>{
@@ -40,7 +40,8 @@ test('historical snapshot presentation does not enter 2.3.7',()=>{
 });
 test('independently stored 2.3.6 snapshots and frozen renderer dependencies remain exact',async()=>{
  const history=JSON.parse(await readFile(new URL('./fixtures/quickscan-236-historical.json',import.meta.url),'utf8'));
- for(const r of Object.values(history)){const {meta,...stored}=r;assert.deepEqual(composeReport236(r.answers),stored);assert.equal(presentReport237(r),r);}
+ const stamp=(x)=>({...x,questionVersion:'*',context:{...x.context,version:'*'}});
+ for(const r of Object.values(history)){const {meta,...stored}=r;assert.deepEqual(stamp(composeReport236(r.answers)),stamp(stored));assert.equal(presentReport237(r),r);}
  const hashes=JSON.parse(await readFile(new URL('./fixtures/quickscan-historical-hashes.json',import.meta.url),'utf8'));
  for(const [path,hash]of Object.entries(hashes)){const bytes=await readFile(new URL('../'+path,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,path);}
 });

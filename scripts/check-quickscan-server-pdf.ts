@@ -11,6 +11,7 @@ import { renderSnapshotPdf } from "../supabase/functions/_shared/quickscan/pdf/r
 import { renderSnapshotPdf as render234 } from "../supabase/functions/_shared/quickscan/pdf/render234.ts";
 import { renderSnapshotPdf as render236 } from "../supabase/functions/_shared/quickscan/pdf/render236.ts";
 import { renderSnapshotPdf as render237 } from "../supabase/functions/_shared/quickscan/pdf/render237.ts";
+import { renderSnapshotPdf as render238 } from "../supabase/functions/_shared/quickscan/pdf/render238.ts";
 import { renderSnapshotPdf as render235 } from "../supabase/functions/_shared/quickscan/pdf/render235.ts";
 import { renderSnapshotPdf as historical } from "../supabase/functions/_shared/quickscan/pdf/historical-frozen.ts";
 const [snapshotPath, assetsPath, output] = process.argv.slice(2);
@@ -31,7 +32,7 @@ const dependencies = {
   formatEuro: (n: number) => `€${n.toLocaleString("nl-BE", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`,
   vatLabel: "incl. 21% btw",
 };
-const render = snapshot.reportVersion === "qs-report-2.3.7" ? render237 : snapshot.reportVersion === "qs-report-2.3.6" ? render236 : snapshot.reportVersion === "qs-report-2.3.5" ? render235 : snapshot.reportVersion === "qs-report-2.3.4" ? render234 : snapshot.reportVersion === "qs-report-2.3.3" ? renderSnapshotPdf : historical;
+const render = snapshot.reportVersion === "qs-report-2.3.8" ? render238 : snapshot.reportVersion === "qs-report-2.3.7" ? render237 : snapshot.reportVersion === "qs-report-2.3.6" ? render236 : snapshot.reportVersion === "qs-report-2.3.5" ? render235 : snapshot.reportVersion === "qs-report-2.3.4" ? render234 : snapshot.reportVersion === "qs-report-2.3.3" ? renderSnapshotPdf : historical;
 const meta = snapshot.meta ?? { reportNumber: "QS-20261109-ABC12345", name: "Synthetisch", municipality: "Diest", date: "2026-11-09" };
 const pdf = await render(snapshot, meta, dependencies, { strictAssets: true, load: async (name: string) => {
   const bytes = await readFile(path.join(assetsPath, name));
