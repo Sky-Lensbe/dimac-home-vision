@@ -1,5 +1,13 @@
 # Roadmap
 
+## Gerichte printcorrectie 2.3.7 — 8 december 2026
+- [x] Herstelpunt vastleggen vóór wijzigingen
+- [x] Printactie vervangen door dezelfde versiegebonden snapshot-PDF, met downloadfallback en dubbelklikblokkering
+- [x] Regressies: 134 geslaagd, één bestaande opt-in test overgeslagen; automatische build OK
+- [x] 96 bronproefcontroles met bestaande PDF-renderers: vijf referentiecases, veiligheidsvarianten en historie; drie browsers desktop/mobiel
+- [ ] Werkelijk geladen productiecode controleren — bestaande workflow start pas na synchronisatie aan het einde van deze beurt; dimac.be serveert nog de oude printactie
+- [x] Oplevering met native-print-, bronproef- en publicatiebeperkingen
+
 ## Online Quickscan — visueel herstel 7 december 2026
 - [x] Herstelpunt vóór wijzigingen vastleggen; toestemming voor mogelijke automatische main-publicatie ontvangen
 - [x] SVG, diagrammen, CTA-contrast, prijs en mobiele opmaak uitsluitend online herstellen

@@ -22,6 +22,7 @@ test("de PDF-downloadknop gebruikt het component en toont fouten", async (t) => 
   assert.ok(Component);
   const component = Object.assign(Object.create(Component.prototype), {
     answers: {}, currentId: null, stage: "report",
+    requestRender() {},
     report: buildReport({}), meta: { reportNumber: "QS-20261129-TEST1234", name: "Test", municipality: "Test", date: "2026-11-29" },
   });
   const downloadPdf = component.downloadPdf;
