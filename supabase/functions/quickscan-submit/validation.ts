@@ -20,6 +20,7 @@ export function validateQuickscan(value: unknown) {
   if (value.website !== undefined && value.website !== "") return invalid("website");
   if (typeof value.marketingConsent !== "boolean") return invalid("marketingConsent");
   if (!isPositiveInteger(value.startedAt)) return invalid("startedAt");
+  if (value.questionVersion !== undefined && (typeof value.questionVersion !== "string" || value.questionVersion.length > 40)) return invalid("questionVersion");
   if (!isRecord(value.answers)) return invalid("answers");
   const entries: [string, string | string[]][] = [];
   for (const [key, answer] of Object.entries(value.answers)) {
@@ -37,6 +38,7 @@ export function validateQuickscan(value: unknown) {
     data: {
       firstName, lastName, email, municipality, phone, answers,
       marketingConsent: value.marketingConsent, website: value.website, startedAt: value.startedAt,
+      questionVersion: value.questionVersion as string | undefined,
     },
   } as const;
 }

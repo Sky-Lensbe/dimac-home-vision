@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { isSubmittable, visibleQuestions } from '../supabase/functions/_shared/quickscan/engine.ts';
 import { composeReport, composeReport237 } from '../supabase/functions/_shared/quickscan/report.ts';
-import { questionVersionFor, responsesFor } from '../supabase/functions/quickscan-submit/responses.ts';
+import { classifySubmission, responsesFor, QUESTIONS_236_CUTOVER } from '../supabase/functions/quickscan-submit/responses.ts';
+const BEFORE = QUESTIONS_236_CUTOVER - 60_000, AFTER = QUESTIONS_236_CUTOVER + 60_000;
+const questionVersionFor = (a, startedAt = BEFORE, v) => classifySubmission(a, startedAt, v).questionVersion;
 const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));
 
 // TC02 werd onder vragen 2.3.5 zonder V01 ingevuld: precies een openstaande oude sessie.
@@ -24,12 +26,13 @@ test('overgang: oude 2.3.5-sessie zonder V01 is inzendbaar, wordt als 2.3.5 gere
 });
 test('overgang: nieuwe 2.3.6-sessie — ventilatie-antwoorden worden verwerkt in score en opgeslagen, met 2.3.7- én 2.3.8-compositie', () => {
   assert.equal(isSubmittable(newSession), true);
-  assert.equal(questionVersionFor(newSession), 'qs-questions-2.3.6');
+  assert.equal(questionVersionFor(newSession, AFTER, 'qs-questions-2.3.6'), 'qs-questions-2.3.6');
+  assert.equal(questionVersionFor(newSession, AFTER), 'qs-questions-2.3.6');
   for (const compose of [composeReport237, composeReport]) {
     const r = compose(newSession);
     assert.equal(r.answers.V01, 'natuurlijk'); assert.equal(r.answers.Q39, 'beperkt');
     assert.equal(r.domainScores.T, 3); assert.equal(r.scoreInternal, 12);
-    const rows = responsesFor(r.answers, questionVersionFor(newSession));
+    const rows = responsesFor(r.answers, questionVersionFor(newSession, AFTER, 'qs-questions-2.3.6'));
     assert.deepEqual(rows.find((x) => x.question_id === 'V01'), { question_id: 'V01', answer_value: 'natuurlijk', question_version: 'qs-questions-2.3.6' });
     assert.ok(rows.some((x) => x.question_id === 'Q39'));
   }
@@ -42,4 +45,21 @@ test('overgang: huis waarvoor V01 onder 2.3.5 niet gevraagd werd, verliest V01 n
 test('overgang: een onvolledige sessie blijft geweigerd; alleen V01 mag ontbreken', () => {
   const { Q01, ...rest } = oldSession;
   assert.equal(isSubmittable(rest), false);
+});
+
+test('overgang: een nieuwe sessie zonder V01 wordt nooit als oude sessie aanvaard', () => {
+  assert.deepEqual(classifySubmission(oldSession, AFTER, 'qs-questions-2.3.6'), { ok: false, questionVersion: 'qs-questions-2.3.6' });
+  assert.equal(classifySubmission(oldSession, AFTER).ok, false);
+  assert.equal(classifySubmission(oldSession, BEFORE, 'qs-questions-2.3.6').ok, false);
+  assert.deepEqual(classifySubmission(oldSession, BEFORE), { ok: true, questionVersion: 'qs-questions-2.3.5' });
+});
+test('overgang: een werkelijk onvolledige nieuwe sessie wordt geweigerd', () => {
+  const { Q46A, ...rest } = newSession;
+  assert.equal(classifySubmission(rest, AFTER, 'qs-questions-2.3.6').ok, false);
+  const { Q39, ...noQ39 } = newSession;
+  assert.equal(classifySubmission(noQ39, AFTER, 'qs-questions-2.3.6').ok, false);
+});
+test('overgang: de frontend stuurt zijn vragenversie mee bij inzending', async () => {
+  const src = await readFile(new URL('../src/frontend/elements/quickscan.ts', import.meta.url), 'utf8');
+  assert.match(src, /questionVersion: QUESTION_VERSION/);
 });

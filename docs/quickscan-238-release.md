@@ -67,3 +67,21 @@ Geplande werken als "renovatiewerken aan het dak, de isolatie, …"; exact EPC-l
 
 ## Verificatie
 225 tests, 224 geslaagd, 1 bestaande opt-in overgeslagen; typecheck OK. Browser: 96 rapportweergaven, 132 verbandkaarten (min. 29 px), drie browsers. PDF's 7/8/9/8/6, SAFE-02 8, beide 9, TC02-ventilatie 9; acute PDF's zonder DIMAC-links.
+
+---
+# Laatste verificatie en vrijgave 2.3.8 (8 december 2026)
+
+## Besliscontract "NEE" — oorzaak
+De tekstvergelijking vergeleek het volledige `contract()`-object, waarin het categorie-object inclusief tekst zit. Bij TC01 en TC03 (categorie `verhoogd`) verschilt uitsluitend `category.text`: "U meldt meerdere of duidelijke signalen. …" → "Uw antwoorden wijzen op meerdere of duidelijke renovatiesignalen. …". Score, domeinscores, informatiedekking, categorie-id/-label, safety, product, reasoncode, drone, prijzen en alternatief zijn identiek. De rapportage meldt nu functionele velden en redactionele categorietekst apart; een nieuwe test vergelijkt het volledige 2.3.6-contract en staat alleen deze exacte tekstvervanging toe. Objectdiff: `besliscontract-objectdiff.md`.
+
+## PDF: verweesde sectietitel
+Oorzaak: `startSection` reserveerde een geschatte kaarthoogte (andere breedte, zonder alinea-opsplitsing, begrensd op 65 mm), terwijl `flowCard` tot 68 mm vraagt. render238 meet nu met `cardNeed()` exact wat de eerste domeinkaart vereist (`keepExact`). Gecontroleerd voor alle 12 2.3.8-fixtures + TC02-ventilatie: geen sectietitel meer onderaan een pagina zonder inhoud. Historische renderers ongewijzigd. Paginatelling ongewijzigd (TC03 blijft 9).
+
+## Sessieclassificatie
+`classifySubmission`: een volledige sessie is altijd geldig; een ontbrekende V01 wordt alleen aanvaard als de client geen vragenversie meestuurt én de sessie vóór 2026-12-08T10:20:56Z (commit van de eerste 2.3.6-frontend) gestart is. Nieuwe sessies zonder V01 en andere onvolledige sessies worden geweigerd. De frontend stuurt voortaan `questionVersion` mee (live na de volgende publicatie; tot dan geldt de tijdsregel).
+
+## Risicovenster (read-only)
+Laatste Quickscan-lead: 2026-12-06 10:08 UTC; vandaag 0 leads en 0 events. Rate-limitregistraties vandaag: 08:00 (1) en 09:00 (3), beide vóór de 2.3.6-frontend; geen registratie erna. Er ging geen klantinvoer verloren.
+
+## Vrijgave
+Live frontend: `quickscan-ChYBn15-.js`, `quickscanPdf-Cpyyox5P.js`, `presentation238-DnWeewwR.js` (11:03:31 UTC) met 2.3.8-weergave, -PDF en printfunctie. Live proeven: 96 rapportweergaven, 102 PDF-acties (open = download, één actie per klik, fallbacks, historisch en acuut). Daarna `quickscan-submit` uitgerold met `composeReport` (qs-report-2.3.8); GET 405, lege POST 400, onvolledige nieuwe sessie 400.

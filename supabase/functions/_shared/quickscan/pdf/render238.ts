@@ -182,6 +182,16 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     }
   };
   /** Framed tool/item can split naturally; short items remain together. Header is repeated only on continuation. */
+  /** Exact start height flowCard demands before drawing (same measurement), so a heading reserves the real first card. */
+  const cardNeed = (title: string, runs: Run[], number?: number, status?: {label:string}, titleSize = 9) => {
+    const inset = number === undefined ? 22 : 36, tw = CW-inset-8;
+    const prepared = runs.flatMap(run=>paragraphs238(run.text).map(text=>({...run,text}))).map(run=>{font("sans",!!run.bold,run.size??9);return {...run,n:lines(run.text,tw).length};});
+    const statusH = status ? measure(status.label,38,"sans",true,8.2,1.25)+4 : 0;
+    const headH = Math.max(measure(title,tw-(status?45:0),"sans",true,titleSize,1.25)+9,statusH+7,14);
+    const total = headH + prepared.reduce((n,run)=>n+run.n*lh(run.size??9)+2,0)+4;
+    return total<=65 ? total+3 : headH+3*lh(9)+4;
+  };
+  const keepExact = (headingH: number, needH: number) => { if (y + headingH + needH > BOTTOM && y > TOP) newPage(); };
   const flowCard = (title: string, runs: Run[], id: IconId, number?: number, danger = false, status?: {label:string; style:{fill:RGB|null;stroke:RGB;dash?:boolean}}, titleSize = 9) => {
     const inset = number === undefined ? 22 : 36, tw = CW-inset-8;
     const expanded = runs.flatMap(run=>paragraphs238(run.text).map(text=>({...run,text})));
@@ -345,7 +355,8 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   const analysisHeight = 25 + v.domains.reduce((n, d) => n + domainHeight(d) + 3, 0);
   // Never reserve the whole domain section; short and long cards flow independently.
   void analysisHeight;
-  startSection(25, firstDomainH);
+  const domainRuns = (d: typeof firstDomain): Run[] => [{text:d.analysis},{text:d.missing??"",size:8.5,color:MUTED},{text:d.scopeNote??"",size:8.5,color:MUTED}].filter(x=>x.text);
+  y += 9; keepExact(25, firstDomain ? cardNeed(firstDomain.title, domainRuns(firstDomain), undefined, {label:firstDomain.statusLabel}) : firstDomainH); sections.push(doc.getNumberOfPages());
   eyebrow("Analyse per bouwdeel", M, y + 4);
   font("serif", false, 22, INK); doc.text("De resultaten in detail.", M, y + 15);
   y += 25;
@@ -354,7 +365,7 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     duidelijk: { fill: ORANGE, stroke: ORANGE }, ernstig: { fill: RED, stroke: RED }, onvoldoende: { fill: null, stroke: [150, 150, 156], dash: true },
   };
   for (const d of v.domains) {
-    flowCard(d.title,[{text:d.analysis},{text:d.missing??"",size:8.5,color:MUTED},{text:d.scopeNote??"",size:8.5,color:MUTED}].filter(x=>x.text),d.icon,undefined,false,{label:d.statusLabel,style:STATUS[d.status]});
+    flowCard(d.title,domainRuns(d),d.icon,undefined,false,{label:d.statusLabel,style:STATUS[d.status]});
   }
 
   if (v.connections.length) {

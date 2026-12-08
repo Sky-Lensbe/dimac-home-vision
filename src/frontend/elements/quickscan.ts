@@ -1,7 +1,7 @@
 import { ALLOW_INDEXING, COMPANY } from "../../lib/constants";
 import { supabase } from "../../integrations/supabase/client";
 import { track } from "../../lib/analytics";
-import { CATEGORIES, SAFETY_TEXT, SKIP, STEP_TITLES, activeAnswers, buildReport, questionOptions, questionText, safetyFlags, stepTitle, visibleQuestions, type Answers, type QuickscanReport, type Question } from "../../lib/quickscan";
+import { CATEGORIES, QUESTION_VERSION, SAFETY_TEXT, SKIP, STEP_TITLES, activeAnswers, buildReport, questionOptions, questionText, safetyFlags, stepTitle, visibleQuestions, type Answers, type QuickscanReport, type Question } from "../../lib/quickscan";
 import { readSaved, SESSION_KEY } from "../../lib/quickscanSession";
 import { downloadBlob } from "../../lib/downloadBlob";
 import { openReportPdf } from "../../lib/openReportPdf";
@@ -203,6 +203,7 @@ class DimacQuickscan extends QuickscanElement {
           answers: activeAnswers(this.answers),
           marketingConsent: form.querySelector<HTMLInputElement>('[name="marketingConsent"]')?.checked ?? false,
           startedAt: this.startedAt,
+          questionVersion: QUESTION_VERSION,
         },
       });
       if (error) {

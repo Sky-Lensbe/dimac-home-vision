@@ -116,3 +116,11 @@ test('2.3.8 TC02 met privatief ventilatiesignaal: motivatie benoemt het signaal 
   assert.match(r.v23.recommendation.motivation, /privatieve of collectieve verantwoordelijkheid/);
   assert.doesNotMatch(r.v23.recommendation.motivation + r.v233.conclusion, /geen duidelijke bouwtechnische problemen/);
 });
+
+test('2.3.8: het volledige 2.3.6-besliscontract verschilt hoogstens in de redactionele categorietekst', () => {
+  for (const [id, f] of Object.entries(fixtures)) {
+    const a = contract236(composeReport237(f.answers)), b = contract236(composeReport(f.answers));
+    if (a.category.text !== b.category.text) assert.equal(b.category.text, a.category.text.replace('U meldt meerdere of duidelijke signalen.', 'Uw antwoorden wijzen op meerdere of duidelijke renovatiesignalen.'), id);
+    assert.deepEqual({ ...b, category: { ...b.category, text: a.category.text } }, a, id);
+  }
+});
