@@ -1,9 +1,9 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isComplete, QUESTION_VERSION } from "../_shared/quickscan/engine.ts";
+import { isSubmittable, QUESTION_VERSION } from "../_shared/quickscan/engine.ts";
 import { validateQuickscan } from "./validation.ts";
-// Release gate cleared: effective 2.3.7 frontend/PDF support verified on dimac.be.
-import { composeReport } from "../_shared/quickscan/report.ts";
+// Release gate: keep composing 2.3.7 until live 2.3.8 frontend/PDF support is verified on dimac.be.
+import { composeReport237 as composeReport } from "../_shared/quickscan/report.ts";
 import { MAIL_MODE, mayReceiveReportMail, resolveRecipients } from "../_shared/quickscan/mail-policy.ts";
 import { sendReportMail } from "../_shared/quickscan/send-report.ts";
 import { sendMail, MAIL_SENDER } from "../_shared/mail.ts";
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   if (Date.now() - d.startedAt < 20_000) return json({ error: "De vragenlijst werd te snel ingevuld. Probeer opnieuw." }, 400);
 
   const answers = d.answers;
-  if (!isComplete(answers)) return json({ error: "Niet alle vragen zijn beantwoord." }, 400);
+  if (!isSubmittable(answers)) return json({ error: "Niet alle vragen zijn beantwoord." }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const store: QuickscanStore = {

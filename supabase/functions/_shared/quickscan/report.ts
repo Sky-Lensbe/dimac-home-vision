@@ -17,7 +17,8 @@ import { ASBESTOS, LEGAL_SOURCES, LEGAL_VERIFIED_AT, LEGAL_VERSION, RENOVATION_O
 
 import { acuteConclusion235, isAcuteSafety, safetyInstruction235, SAFETY_SOURCES_235, SAFETY_VERIFIED_AT_235, type AcuteSafetyId } from "./safety235.ts";
 import { refineContent236, type Content236 } from "./content236.ts";
-export const REPORT_VERSION_23 = "qs-report-2.3.7";
+import { refineContent238, type Content238 } from "./content238.ts";
+export const REPORT_VERSION_23 = "qs-report-2.3.8";
 export const REPORT_EXTENSION_232 = "v232";
 export const REPORT_EXTENSION_233 = "v233";
 export const REPORT_EXTENSION_234 = "v234";
@@ -948,11 +949,15 @@ function acute235(safety: { id: string; collective?: boolean }[]) {
 export function composeReport236(answers: Answers) {
   return refineContent236(composeReport235(answers));
 }
-/** Presentation release only: no new advice, answers, decisions or extension content. */
-export function composeReport(answers: Answers) {
-  return { ...composeReport236(answers), reportVersion: REPORT_VERSION_23 };
+/** Frozen 2.3.7: presentation release only; prose and decisions of 2.3.6. */
+export function composeReport237(answers: Answers) {
+  return { ...composeReport236(answers), reportVersion: "qs-report-2.3.7" };
 }
-export type QuickscanReport23 = ReturnType<typeof composeReport235> & { v236?: Content236 };
+/** 2.3.8: unchanged 2.3.7 decisions followed by prose-only editorial composition (content238.ts). */
+export function composeReport(answers: Answers) {
+  return { ...refineContent238(composeReport237(answers)), reportVersion: REPORT_VERSION_23 };
+}
+export type QuickscanReport23 = ReturnType<typeof composeReport235> & { v236?: Content236; v238?: Content238 };
 export type ReportV23 = QuickscanReport23["v23"];
 export type ReportV232 = QuickscanReport23["v232"];
 export type ReportV233 = QuickscanReport23["v233"];

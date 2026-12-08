@@ -10,7 +10,8 @@
 
 // 2.3.5: onafhankelijke gas/CO-veiligheidsvraag en expliciete onbekend-opties; scores ongewijzigd.
 export const RULE_VERSION = "qs-rules-2.3.4";
-export const QUESTION_VERSION = "qs-questions-2.3.5";
+// 2.3.6 (vragen): ventilatie (V01) wordt standaard bevraagd en de bestaande vragen volgen de inhoudelijke hoofdstructuur; scores ongewijzigd.
+export const QUESTION_VERSION = "qs-questions-2.3.6";
 export const REPORT_VERSION = "qs-report-2.2.2";
 
 export type Domain = "B" | "V" | "E" | "T" | "S";
@@ -178,6 +179,12 @@ export const QUESTIONS: Question[] = [
   },
   { id: "O01", step: 1, optional: true, showIf: house, text: "Wat is ongeveer de bewoonbare oppervlakte van de woning?", help: "Een schatting volstaat; dit is geen officieel vastgestelde oppervlakte. Heeft geen invloed op de barometer.", options: [o("lt100", "Minder dan 100 m²"), o("100-149", "100–149 m²"), o("150-199", "150–199 m²"), o("200-299", "200–299 m²"), o("gte300", "300 m² of meer"), unkCtx] },
   { id: "O02", step: 1, optional: true, showIf: isApartment, text: "Wat is ongeveer de bewoonbare oppervlakte van het appartement?", help: "Een schatting volstaat; dit is geen officieel vastgestelde oppervlakte. Heeft geen invloed op de barometer.", options: [o("lt75", "Minder dan 75 m²"), o("75-99", "75–99 m²"), o("100-149", "100–149 m²"), o("gte150", "150 m² of meer"), unkCtx] },
+  // 2.3.6 (vragen): relevante woningkenmerken vóór de renovatiehistoriek.
+  { id: "K01", step: 1, showIf: house, text: "Heeft de woning een kelder of kruipruimte?", options: [o("kelder", "Kelder"), o("kruip", "Kruipruimte of kruipkelder"), o("beide", "Beide"), o("geen", "Geen"), unkCtx] },
+  { id: "B01", step: 1, optional: true, showIf: (a) => buyer(a) && has(a, "Q02", "open", "halfopen", "ander"), text: "Zijn er bijgebouwen aanwezig?", help: "Bijvoorbeeld een garage, tuinhuis of berging. Enkel voor het woningprofiel.", options: [o("ja", "Ja"), o("nee", "Nee"), unkCtx] },
+  { id: "ST01", step: 1, optional: true, showIf: buyer, text: "Bent u op de hoogte van mogelijke stedenbouwkundige onregelmatigheden aan het pand?", help: "Optioneel. Dit antwoord wijzigt de bouwtechnische barometer niet.", options: [o("nee", "Nee, geen gekende onregelmatigheden"), o("ja", "Ja, er zijn aandachtspunten bekend"), o("onduidelijk", "Er zijn onduidelijkheden over vergunningen"), unkCtx] },
+  { id: "FL01", step: 1, optional: true, showIf: buyer, text: "Kent u de P-score (overstromingskans van het perceel)?", help: "Optioneel. U vindt de score in de vastgoedadvertentie of het officiële overstromingsrapport (Waterinfo). Ze wijzigt de technische barometer niet.", options: [o("a", "A"), o("b", "B"), o("c", "C"), o("d", "D"), unkCtx] },
+  { id: "FL02", step: 1, optional: true, showIf: buyer, text: "Kent u de G-score (overstromingskans van het gebouw)?", help: "Optioneel. Ook terug te vinden in de advertentie of het overstromingsrapport. Ze wijzigt de technische barometer niet.", options: [o("a", "A"), o("b", "B"), o("c", "C"), o("d", "D"), o("nvt", "Niet van toepassing"), unkCtx] },
   {
     id: "R01", step: 1, main: true, text: "Wanneer werd de woning voor het laatst grondig gerenoveerd?",
     textFor: (a) => (isApartment(a) ? "Wanneer werd het appartement zelf voor het laatst grondig gerenoveerd?" : undefined),
@@ -212,11 +219,6 @@ export const QUESTIONS: Question[] = [
   // Appartement: privatief en gemeenschappelijk gescheiden; een gemeenschappelijk probleem scoort niet privatief (dezelfde scores als Q07).
   { id: "Q07A", step: 1, text: "Is een eerder hersteld probleem opnieuw opgedoken?", showIf: (a) => isApartment(a) && has(a, "Q04A", ...RENOVATED), options: [o("nee", "Nee"), o("vocht", "Ja, vocht binnen het appartement", "V", 7), o("technieken", "Ja, technieken binnen het appartement", "T", 7), o("gemeenschappelijk", "Ja, aan gemeenschappelijke delen, zoals dak of gevel"), o("anders", "Ja, iets anders"), unkCtx] },
   { id: "Q12", step: 1, text: "Heeft de eerdere vochtbehandeling geholpen?", showIf: (a) => hasR(a, "Q07", "vocht"), options: [o("ja", "Ja", "V", 0), o("gedeeltelijk", "Gedeeltelijk", "V", 5), o("nee", "Nee", "V", 8), unk("V")] },
-  { id: "K01", step: 1, showIf: house, text: "Heeft de woning een kelder of kruipruimte?", options: [o("kelder", "Kelder"), o("kruip", "Kruipruimte of kruipkelder"), o("beide", "Beide"), o("geen", "Geen"), unkCtx] },
-  { id: "B01", step: 1, optional: true, showIf: (a) => buyer(a) && has(a, "Q02", "open", "halfopen", "ander"), text: "Zijn er bijgebouwen aanwezig?", help: "Bijvoorbeeld een garage, tuinhuis of berging. Enkel voor het woningprofiel.", options: [o("ja", "Ja"), o("nee", "Nee"), unkCtx] },
-  { id: "ST01", step: 1, optional: true, showIf: buyer, text: "Bent u op de hoogte van mogelijke stedenbouwkundige onregelmatigheden aan het pand?", help: "Optioneel. Dit antwoord wijzigt de bouwtechnische barometer niet.", options: [o("nee", "Nee, geen gekende onregelmatigheden"), o("ja", "Ja, er zijn aandachtspunten bekend"), o("onduidelijk", "Er zijn onduidelijkheden over vergunningen"), unkCtx] },
-  { id: "FL01", step: 1, optional: true, showIf: buyer, text: "Kent u de P-score (overstromingskans van het perceel)?", help: "Optioneel. U vindt de score in de vastgoedadvertentie of het officiële overstromingsrapport (Waterinfo). Ze wijzigt de technische barometer niet.", options: [o("a", "A"), o("b", "B"), o("c", "C"), o("d", "D"), unkCtx] },
-  { id: "FL02", step: 1, optional: true, showIf: buyer, text: "Kent u de G-score (overstromingskans van het gebouw)?", help: "Optioneel. Ook terug te vinden in de advertentie of het overstromingsrapport. Ze wijzigt de technische barometer niet.", options: [o("a", "A"), o("b", "B"), o("c", "C"), o("d", "D"), o("nvt", "Niet van toepassing"), unkCtx] },
 
   // STAP 2 — Bouwkundige toestand
   {
@@ -266,7 +268,6 @@ export const QUESTIONS: Question[] = [
   { id: "Q33", step: 2, group: "scheur", text: "Klemmen ramen of deuren zonder duidelijke oorzaak?", showIf: (a) => has(a, "Q30", "groot", "verzakking"), options: [o("nee", "Nee", "S", 0), o("ja", "Ja", "S", 4), unk("S")] },
   { id: "AS01", step: 2, optional: true, showIf: (a) => buyer(a) || oldBuild(a), text: "Wat weet u over mogelijke asbesthoudende materialen in het pand?", help: "Een ontbrekend attest betekent niet dat er asbest aanwezig of afwezig is.", options: [o("attest_geen", "Asbestattest beschikbaar, geen gekende asbestmaterialen vermeld"), o("attest_toepassingen", "Asbestattest beschikbaar, toepassingen vermeld"), o("gekend", "Asbesthoudende materialen zijn gekend"), o("geen_attest", "Geen attest beschikbaar"), unkCtx] },
   { id: "AS02", step: 2, showIf: (a) => has(a, "AS01", "attest_toepassingen", "gekend"), text: "Zijn deze materialen beschadigd of zijn er werken aan gepland?", options: [o("nee", "Nee, niet beschadigd en geen werken gepland"), o("beschadigd", "Ja, mogelijk beschadigd"), o("werken", "Ja, er zijn werken aan gepland"), o("beide", "Beschadigd én werken gepland"), unkCtx] },
-  { id: "RI01", step: 2, optional: true, showIf: (a) => house(a) && (buyer(a) || has(a, "Q03", "voor1945", "1945-1969", "1970-1990", "onbekend") || plansOrFull(a, "sanitair")), text: "Wat weet u over de aansluiting en afvoer van afvalwater?", help: "Een septische put is op zich geen technisch probleem. Dit is geen conformiteitsbeoordeling.", options: [o("riolering", "Aangesloten op de openbare riolering"), o("riolering_septisch", "Openbare riolering met septische put"), o("septisch", "Septische put of eigen behandeling, aansluiting onbekend"), o("niet", "Niet aangesloten op openbare riolering"), unkCtx] },
 
   // STAP 3 — Energie en installaties (appartement: ook mede-eigendom)
   { id: "Q34", step: 3, main: true, text: "Wat is het EPC-label?", help: "Het EPC-label is context voor de energieprestatie, geen volledige bouwtechnische beoordeling.", options: [o("aplus", "A+ of A", "E", 0), o("b", "B", "E", 1), o("c", "C", "E", 2), o("d", "D", "E", 4), o("e", "E", "E", 7), o("f", "F", "E", 9), unk("E")] },
@@ -305,7 +306,8 @@ export const QUESTIONS: Question[] = [
   },
   { id: "Q41", step: 3, main: true, safety: true, text: "Zijn er gekende problemen met de elektriciteit?", options: [o("geen", "Geen gekende problemen", "T", 0), o("gedateerd", "Verouderd, zonder gekende problemen", "T", 3), o("zekeringen", "Regelmatig uitvallende zekeringen", "T", 6), o("beschadigd", "Beschadigde onderdelen", "T", 9), o("rook", "Rook, vonken of brandlucht", "T", 10), unk("T")] },
   { id: "Q40", step: 3, text: "Is er een recent keuringsverslag van de elektrische installatie?", help: "Een ontbrekend verslag betekent niet dat de installatie onveilig is.", showIf: (a) => buyer(a) || has(a, "Q41", "gedateerd", "zekeringen", "beschadigd", "rook", "onbekend"), options: [o("conform", "Ja, gunstig zonder opmerkingen", "T", 0), o("beperkt", "Ja, met beperkte opmerkingen", "T", 4), o("inbreuken", "Ja, met belangrijke inbreuken", "T", 8), o("geen", "Geen recent verslag", "T", null), unk("T")] },
-  { id: "V01", step: 3, text: "Hoe wordt de woning geventileerd?", showIf: (a) => moistureReported(a) || hasR(a, "Q04", "isolatie", "ramen") || plansOrFull(a, "isolatie"), options: [o("natuurlijk", "Natuurlijk of via roosters"), o("mechanisch", "Mechanisch systeem"), o("geen", "Geen duidelijk systeem"), o("onbekend", "Weet ik niet")] },
+  // 2.3.6 (vragen): ventilatie hoort bij de huidige technische toestand en wordt altijd bevraagd (vroeger enkel bij vocht, eerdere of geplande isolatie- en raamwerken).
+  { id: "V01", step: 3, text: "Hoe wordt de woning geventileerd?", textFor: (a) => (isApartment(a) ? "Hoe wordt het appartement geventileerd?" : undefined), help: "Kies wat u kent. Bij een appartement met een gemeenschappelijk systeem duidt u het type aan; de werking van een collectief systeem volgt u op via de syndicus.", options: [o("natuurlijk", "Natuurlijk of via roosters"), o("mechanisch", "Mechanisch systeem"), o("geen", "Geen duidelijk systeem"), o("onbekend", "Weet ik niet")] },
   { id: "Q39", step: 3, text: "Zijn er problemen met de ventilatie?", showIf: (a) => has(a, "V01", "natuurlijk", "mechanisch", "geen"), options: [o("normaal", "Geen gekende problemen", "T", 0), o("beperkt", "Beperkt of onduidelijk", "T", 3), o("defect", "Defect of duidelijk onvoldoende", "T", 7), unk("T")] },
   {
     id: "SL01", step: 3, optional: true, showIf: (a) => (isApartment(a) ? oldRenovation(a) : oldBuild(a)) || plansOrFull(a, "sanitair"),
@@ -314,7 +316,12 @@ export const QUESTIONS: Question[] = [
     help: "Ouderdom is context. Gekende lekkages en afvoerproblemen wegen zwaarder.",
     options: [o("0-15", "0–15 jaar", "T", 0), o("16-25", "16–25 jaar", "T", 1), o("gt25", "Meer dan 25 jaar", "T", 3), o("gedeeltelijk", "Gedeeltelijk vernieuwd", "T", 1), o("origineel", "Vermoedelijk origineel", "T", 3), unk("T")],
   },
+  { id: "RI01", step: 3, optional: true, showIf: (a) => house(a) && (buyer(a) || has(a, "Q03", "voor1945", "1945-1969", "1970-1990", "onbekend") || plansOrFull(a, "sanitair")), text: "Wat weet u over de aansluiting en afvoer van afvalwater?", help: "Een septische put is op zich geen technisch probleem. Dit is geen conformiteitsbeoordeling.", options: [o("riolering", "Aangesloten op de openbare riolering"), o("riolering_septisch", "Openbare riolering met septische put"), o("septisch", "Septische put of eigen behandeling, aansluiting onbekend"), o("niet", "Niet aangesloten op openbare riolering"), unkCtx] },
   { id: "Q45", step: 3, safety: true, text: "Zijn er problemen met sanitair of afvoer?", showIf: (a) => hasR(a, "Q25", "badkamer") || hasR(a, "Q04", "sanitair") || has(a, "Q03", ...OLD_BUILDING) || has(a, "SL01", "gt25", "origineel", "onbekend") || has(a, "RI01", "septisch", "niet", "onbekend"), options: [o("geen", "Geen gekende problemen", "T", 0), o("verstopping", "Terugkerende verstoppingen", "T", 3), o("terugkerend", "Afvoerproblemen of rioolgeur", "T", 7), o("actief", "Actieve lekkage", "T", 9), unk("T")] },
+  // 2.3.6 (vragen): huidige toestand van keuken en badkamer bij de installaties, vóór de renovatieplannen.
+  { id: "AK01", step: 3, optional: true, showIf: (a) => isApartment(a) && (oldRenovation(a) || plansOrFull(a, "interieur")), text: "Wanneer werd de keuken voor het laatst grondig vernieuwd?", help: "Een oudere keuken is op zich geen technisch gebrek.", options: ROOM_AGE },
+  { id: "AB01", step: 3, optional: true, showIf: (a) => isApartment(a) && (oldRenovation(a) || plansOrFull(a, "interieur") || plansOrFull(a, "sanitair")), text: "Wanneer werd de badkamer voor het laatst grondig vernieuwd?", options: ROOM_AGE },
+  { id: "AB02", step: 3, safety: true, showIf: (a) => isApartment(a) && (has(a, "AB01", "gt20", "nooit", "onbekend") || has(a, "Q25A", "badkamer")), text: "Zijn er gekende problemen met vocht of waterdichting in de badkamer?", options: [o("geen", "Geen gekende problemen", "V", 0), o("beperkt", "Beperkte vochtsporen of losse voegen", "V", 4), o("duidelijk", "Duidelijke vochtschade of lekkage", "V", 7), unk("V")] },
   // Appartement — mede-eigendom (geen invloed op de privatieve barometer)
   { id: "A01", step: 3, main: true, showIf: isApartment, text: "Wat weet u over de toestand van de overige gemeenschappelijke delen?", help: "Bijvoorbeeld balkons, lift, traphal en collectieve installaties.", options: [o("geen", "Geen gekende problemen"), o("enkele", "Enkele aandachtspunten"), o("duidelijk", "Duidelijke problemen"), o("onbekend", "Weet ik niet")] },
   { id: "CD01", step: 3, main: true, showIf: isApartment, text: "Wat weet u over de renovatie van het gemeenschappelijke dak en de gevel?", help: "Welke delen gemeenschappelijk of privatief zijn, hangt af van de basisakte.", options: [o("beide", "Beide recent aangepakt"), o("dak", "Alleen dak aangepakt"), o("gevel", "Alleen gevel aangepakt"), o("verouderd", "Beide vermoedelijk verouderd"), o("problemen", "Er zijn gekende problemen"), unkCtx] },
@@ -342,9 +349,6 @@ export const QUESTIONS: Question[] = [
     options: [o("ja", "Ja"), o("nee", "Nee"), o("twijfel", "Ik twijfel"), o("aanwezig", "Er is al vloerverwarming aanwezig")],
   },
   { id: "Q47", step: 4, optional: true, text: "Wilt u de verschillende werken in een logische volgorde plannen?", showIf: (a) => plannedCount(a) >= 2 || hasR(a, "Q46", "volledig"), options: [o("ja", "Ja"), o("nee", "Nee"), o("twijfel", "Ik twijfel")] },
-  { id: "AK01", step: 4, optional: true, showIf: (a) => isApartment(a) && (oldRenovation(a) || plansOrFull(a, "interieur")), text: "Wanneer werd de keuken voor het laatst grondig vernieuwd?", help: "Een oudere keuken is op zich geen technisch gebrek.", options: ROOM_AGE },
-  { id: "AB01", step: 4, optional: true, showIf: (a) => isApartment(a) && (oldRenovation(a) || plansOrFull(a, "interieur") || plansOrFull(a, "sanitair")), text: "Wanneer werd de badkamer voor het laatst grondig vernieuwd?", options: ROOM_AGE },
-  { id: "AB02", step: 4, safety: true, showIf: (a) => isApartment(a) && (has(a, "AB01", "gt20", "nooit", "onbekend") || has(a, "Q25A", "badkamer")), text: "Zijn er gekende problemen met vocht of waterdichting in de badkamer?", options: [o("geen", "Geen gekende problemen", "V", 0), o("beperkt", "Beperkte vochtsporen of losse voegen", "V", 4), o("duidelijk", "Duidelijke vochtschade of lekkage", "V", 7), unk("V")] },
   { id: "Q48", step: 4, main: true, text: "Wilt u weten hoeveel uw renovatie ongeveer kan kosten?", options: [o("ja", "Ja"), o("nee", "Nee"), o("twijfel", "Ik twijfel")] },
   {
     id: "Q49", step: 4, main: true, text: "Wanneer verwacht u verdere stappen te zetten?",
@@ -445,6 +449,18 @@ export function isComplete(answers: Answers): boolean {
   try { r = walk(answers); } catch { return false; }
   const { visible, active } = r;
   return visible.every((q) => active[q.id] !== undefined);
+}
+
+/**
+ * 2.3.6 (vragen): overgangsregel voor sessies die nog met de vorige vragenlijst werden ingevuld.
+ * Alleen wanneer uitsluitend de nu standaard gestelde ventilatievraag V01 ontbreekt, blijft de inzending geldig;
+ * de ontbrekende ventilatie wordt nooit ingevuld of verondersteld. Elke andere ontbrekende vraag faalt gesloten.
+ */
+export function isSubmittable(answers: Answers): boolean {
+  let r: ReturnType<typeof walk>;
+  try { r = walk(answers); } catch { return false; }
+  const missing = r.visible.filter((q) => r.active[q.id] === undefined).map((q) => q.id);
+  return missing.length === 0 || (missing.length === 1 && missing[0] === "V01");
 }
 
 // ---------- Migratie van opgeslagen voortgang ----------
