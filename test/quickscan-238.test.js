@@ -5,7 +5,9 @@ import { jsPDF } from 'jspdf';
 import { composeReport, composeReport237 } from '../supabase/functions/_shared/quickscan/report.ts';
 import { presentReport238, isAcute238, paragraphs238 } from '../supabase/functions/_shared/quickscan/presentation238.ts';
 import { renderSnapshotPdf as render238 } from '../supabase/functions/_shared/quickscan/pdf/render238.ts';
-import { contract } from './quickscan-236.test.js';
+import { contract as contract236 } from './quickscan-236.test.js';
+// 2.3.8 herschrijft alleen de categorietekst (proza); id, label en alle beslissingen blijven gelijk.
+const contract = (r) => { const c = contract236(r); return { ...c, category: { ...c.category, text: undefined } }; };
 const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));
 const expected = { TC01: [41, 'verhoogd', 'woningscan'], TC02: [8, 'beperkt', null], TC03: [51, 'verhoogd', 'woningscan-plus'], TC04: [80, 'onvoldoende', 'woningscan'], TC05: [22, 'prioritair', 'woningscan'] };
 const prose = (r) => JSON.stringify([r.v23.highlights, r.v23.domains, r.v232.actions, r.v233.conclusion, r.v233.documents, r.v232.energy, r.v23.recommendation.motivation]);
@@ -71,4 +73,46 @@ for (const id of ['TC05', 'safe02', 'safe_beide']) test(`2.3.8 acute ${id}: geen
 test('paragraphs238 verliest geen tekst', () => {
   const t = 'U vermeldt X. Voor de verwarming vermeldt u Y. Het laatste onderhoud is 1.2 jaar. Voor de ventilatie vermeldt u Z.';
   assert.equal(paragraphs238(t).join(' '), t);
+});
+
+test('2.3.8: categorietekst verhoogd zegt "Uw antwoorden wijzen op", categorie-id en label ongewijzigd', () => {
+  const old = composeReport237(fixtures.TC03.answers), r = composeReport(fixtures.TC03.answers);
+  assert.equal(r.category.id, old.category.id); assert.equal(r.category.label, old.category.label);
+  assert.match(r.category.text, /^Uw antwoorden wijzen op meerdere of duidelijke renovatiesignalen\./);
+  assert.doesNotMatch(JSON.stringify([r.category, r.v23, r.v232, r.v233]), /U meldt meerdere of duidelijke signalen/);
+});
+test('2.3.8: geplande werken grammaticaal, exact EPC-label, EPC B in één zin', () => {
+  const t3 = composeReport(fixtures.TC03.answers);
+  assert.match(t3.v233.conclusion, /U overweegt renovatiewerken aan het dak, de isolatie, de ramen, de elektriciteit en de verwarming\./);
+  assert.match(t3.v233.conclusion, /de energieprestatie van uw woning \(EPC F\)/);
+  assert.doesNotMatch(JSON.stringify(t3.v23) + t3.v233.conclusion, /EPC E of F/);
+  const t1 = composeReport(fixtures.TC01.answers);
+  assert.match(t1.v23.domains.find((d) => d.code === 'E').analysis, /^U vermeldt een EPC-label B, wat wijst op een goede energieprestatie\./);
+});
+test('2.3.8: geen schimmeltautologie en onbekende technische gegevens in één zin', () => {
+  const t1 = composeReport(fixtures.TC01.answers);
+  assert.doesNotMatch(JSON.stringify(t1), /geen vastgesteld schimmelprobleem/);
+  const t4 = composeReport(fixtures.TC04.answers).v23.domains.find((d) => d.code === 'T').analysis;
+  assert.equal((t4.match(/niet gekend/g) || []).length, 1);
+  assert.match(t4, /^Nog niet gekend zijn /);
+});
+test('2.3.8 TC03: verwarmingsactie behoudt vervangingsbehoefte, onderhoud volgens voorschriften en documenten', () => {
+  const a = composeReport(fixtures.TC03.answers).v232.actions.technical.find((x) => x.id === 'ACT-AP-VERW').text;
+  assert.match(a, /toekomstige vervangingsbehoefte/); assert.match(a, /onderhoud nodig of achterstallig is, rekening houdend met installatietype, vermogen en toepasselijke voorschriften/);
+  assert.match(a, /technische en onderhoudsdocumenten/); assert.doesNotMatch(a, /erkend/);
+});
+test('2.3.8 acuut: eerste vervolgactie zegt dat gewone controle of onderhoud het acute gevaar niet oplost', () => {
+  for (const k of ['TC05', 'safe02', 'safe_beide']) {
+    const r = composeReport(fixtures[k].answers);
+    const first = r.v232.actions.technical.find((x) => x.text.startsWith('Bekijk de onderstaande'));
+    assert.ok(first, k); assert.match(first.text, /Gewone controle of onderhoud is geen oplossing voor het acute gevaar\./);
+    assert.deepEqual(r.v235, composeReport237(fixtures[k].answers).v235);
+  }
+});
+test('2.3.8 TC02 met privatief ventilatiesignaal: motivatie benoemt het signaal en de afbakening, NONE-VME blijft', () => {
+  const r = composeReport({ ...fixtures.TC02.answers, V01: 'natuurlijk', Q39: 'beperkt' });
+  assert.equal(r.v23.recommendation.reasonCode, 'NONE-VME'); assert.equal(r.scoreInternal, 12);
+  assert.match(r.v23.recommendation.motivation, /natuurlijk ventilatiesysteem met een beperkte of onduidelijke werking/);
+  assert.match(r.v23.recommendation.motivation, /privatieve of collectieve verantwoordelijkheid/);
+  assert.doesNotMatch(r.v23.recommendation.motivation + r.v233.conclusion, /geen duidelijke bouwtechnische problemen/);
 });

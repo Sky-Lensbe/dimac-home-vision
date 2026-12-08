@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isSubmittable, QUESTION_VERSION } from "../_shared/quickscan/engine.ts";
+import { isSubmittable } from "../_shared/quickscan/engine.ts";
+import { questionVersionFor, responsesFor } from "./responses.ts";
 import { validateQuickscan } from "./validation.ts";
 // Release gate: keep composing 2.3.7 until live 2.3.8 frontend/PDF support is verified on dimac.be.
 import { composeReport237 as composeReport } from "../_shared/quickscan/report.ts";
@@ -45,7 +46,8 @@ Deno.serve(async (req) => {
   };
 
   // Server-side herberekening; niets uit de browser wordt vertrouwd.
-  const report = composeReport(answers);
+  const questionVersion = questionVersionFor(answers);
+  const report = { ...composeReport(answers), questionVersion };
   const a = report.answers;
   const reportNumber = await reportNumberFor(d.email, d.startedAt, a);
   const deliveryStatus = mayReceiveReportMail(d.email) ? "pending" : "niet_geconfigureerd";
@@ -83,7 +85,7 @@ Deno.serve(async (req) => {
       construction_period: (a.Q03 as string) ?? null, decision_timing: (a.Q49 as string) ?? null,
       marketing_consent: d.marketingConsent, consent_version: CONSENT_VERSION, consent_timestamp: d.marketingConsent ? now : null,
     },
-    responses: Object.entries(a).map(([question_id, v]) => ({ question_id, answer_value: v, question_version: QUESTION_VERSION })),
+    responses: responsesFor(a, questionVersion),
     report: {
       report_number: reportNumber, rule_version: report.ruleVersion, report_version: report.reportVersion,
       barometer_score_internal: report.scoreInternal, barometer_category: report.category.id, information_coverage: report.unknown.level,

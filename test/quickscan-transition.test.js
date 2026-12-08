@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { isSubmittable, visibleQuestions } from '../supabase/functions/_shared/quickscan/engine.ts';
+import { composeReport, composeReport237 } from '../supabase/functions/_shared/quickscan/report.ts';
+import { questionVersionFor, responsesFor } from '../supabase/functions/quickscan-submit/responses.ts';
+const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));
+
+// TC02 werd onder vragen 2.3.5 zonder V01 ingevuld: precies een openstaande oude sessie.
+const oldSession = fixtures.TC02.answers;
+const newSession = { ...fixtures.TC02.answers, V01: 'natuurlijk', Q39: 'beperkt' };
+
+test('overgang: oude 2.3.5-sessie zonder V01 is inzendbaar, wordt als 2.3.5 geregistreerd en krijgt geen fictief antwoord', () => {
+  assert.equal(oldSession.V01, undefined);
+  assert.ok(visibleQuestions(oldSession).some((q) => q.id === 'V01'));
+  assert.equal(isSubmittable(oldSession), true);
+  assert.equal(questionVersionFor(oldSession), 'qs-questions-2.3.5');
+  for (const compose of [composeReport237, composeReport]) {
+    const r = compose(oldSession);
+    assert.equal(r.answers.V01, undefined);
+    assert.ok(!responsesFor(r.answers, 'x').some((x) => x.question_id === 'V01' || x.question_id === 'Q39'));
+    assert.equal(r.scoreInternal, 8);
+  }
+});
+test('overgang: nieuwe 2.3.6-sessie — ventilatie-antwoorden worden verwerkt in score en opgeslagen, met 2.3.7- én 2.3.8-compositie', () => {
+  assert.equal(isSubmittable(newSession), true);
+  assert.equal(questionVersionFor(newSession), 'qs-questions-2.3.6');
+  for (const compose of [composeReport237, composeReport]) {
+    const r = compose(newSession);
+    assert.equal(r.answers.V01, 'natuurlijk'); assert.equal(r.answers.Q39, 'beperkt');
+    assert.equal(r.domainScores.T, 3); assert.equal(r.scoreInternal, 12);
+    const rows = responsesFor(r.answers, questionVersionFor(newSession));
+    assert.deepEqual(rows.find((x) => x.question_id === 'V01'), { question_id: 'V01', answer_value: 'natuurlijk', question_version: 'qs-questions-2.3.6' });
+    assert.ok(rows.some((x) => x.question_id === 'Q39'));
+  }
+});
+test('overgang: huis waarvoor V01 onder 2.3.5 niet gevraagd werd, verliest V01 niet meer', () => {
+  const a = { ...fixtures.TC01.answers, V01: 'mechanisch', Q39: 'normaal' };
+  const r = composeReport237(a);
+  assert.equal(r.answers.V01, 'mechanisch');
+});
+test('overgang: een onvolledige sessie blijft geweigerd; alleen V01 mag ontbreken', () => {
+  const { Q01, ...rest } = oldSession;
+  assert.equal(isSubmittable(rest), false);
+});

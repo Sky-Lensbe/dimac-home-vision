@@ -95,7 +95,7 @@ export function moisture238(a: Answers): { state: string; short: string; advice:
   else if (has(a, 'M01', 'vermoeden')) parts.push('U vermoedt dat er bij regen water binnenkomt; dat is nog geen bevestigde oorzaak.');
   else if (has(a, 'M01', 'nee')) parts.push('Er komt volgens u geen water binnen; het gaat om vochtige plekken.');
   if (has(a, 'Q28', 'soms', 'regelmatig') && !locs.includes(LOC.kelder)) parts.push(`U vermeldt ook ${FRAG.Q28[one(a, 'Q28')!]}.`);
-  parts.push(has(a, 'Q24', 'terugkerend') && mold === 'geen' ? 'Condens zonder zichtbare schimmel is geen vastgesteld schimmelprobleem; de oorzaak is nog niet gekend.' : 'De oorzaak is nog niet gekend.');
+  parts.push(has(a, 'Q24', 'terugkerend') && mold === 'geen' ? 'De oorzaak van de condens is nog niet gekend.' : 'De oorzaak is nog niet gekend.');
   // Advice belongs to the practical actions; same technical content as 2.3.6, without the reported-state sentences.
   const adv: string[] = [];
   if (val(a, locQ).includes('kelder') || has(a, 'Q28', 'soms', 'regelmatig', 'actief')) adv.push('Laat de kelderwanden, waterdichting, aansluitingen en doorvoeren onderzoeken, samen met de afwatering rond de woning en mogelijke grondwaterinvloed. Mogelijke waterinfiltratie is te onderzoeken, niet vastgesteld.');
@@ -116,12 +116,12 @@ export function moisture238(a: Answers): { state: string; short: string; advice:
 // ---------- Technische installaties ----------
 const AGE: Record<string, string> = { '0-5': 'van 0 tot 5 jaar oud', '6-10': 'van 6 tot 10 jaar oud', '11-20': 'van 11 tot 20 jaar oud', gt20: 'van meer dan 20 jaar oud' };
 const MAINT: Record<string, string> = { gt3j: 'Het laatste onderhoud dateert volgens uw antwoorden van meer dan drie jaar geleden.', '1-3j': 'Het laatste onderhoud dateert volgens uw antwoorden van één tot drie jaar geleden.', '12m': 'Het laatste onderhoud werd volgens uw antwoorden in de afgelopen 12 maanden uitgevoerd.', onbekend: 'De onderhoudshistoriek is niet gekend.' };
-interface Item { topic: string; np: string | null; extra: string[] }
+interface Item { topic: string; np: string | null; extra: string[]; unknown?: string[] }
 export function heatingItem(a: Answers): Item | null {
   const h = val(a, 'H01');
   if (!h.length) return null;
   if (h.includes('geen')) return { topic: 'de verwarming', np: 'geen vaste verwarmingsinstallatie', extra: [] };
-  if (h.includes('onbekend')) return { topic: 'de verwarming', np: null, extra: ['Het type verwarming is niet gekend.'] };
+  if (h.includes('onbekend')) return { topic: 'de verwarming', np: null, extra: [], unknown: ['het type verwarming'] };
   const collectiveOnly = h.every((x) => x === 'collectief');
   const age = AGE[one(a, 'H02') ?? ''];
   const q42 = one(a, 'Q42');
@@ -130,58 +130,67 @@ export function heatingItem(a: Answers): Item | null {
   const np = [subject, age, func].filter(Boolean).join(' ');
   const extra: string[] = [];
   if ((one(a, 'H02') === 'gt20' || q42 === 'ouder') && q42 !== 'storingen') extra.push('Leeftijd alleen bewijst geen technisch defect.');
-  const m = one(a, 'Q44'); if (m && MAINT[m]) extra.push(MAINT[m]);
+  const unknown: string[] = [];
+  const m = one(a, 'Q44'); if (m === 'onbekend') unknown.push('de onderhoudshistoriek van de verwarming'); else if (m && MAINT[m]) extra.push(MAINT[m]);
   if (h.includes('collectief')) extra.push('De werking en het onderhoud van de collectieve installatie volgt u op via de syndicus.');
-  return { topic: 'de verwarming', np, extra };
+  return { topic: 'de verwarming', np, extra, unknown };
 }
 export function electricItem(a: Answers): Item | null {
   const q41 = one(a, 'Q41'), q40 = one(a, 'Q40');
   if (!q41 && !q40) return null;
-  const nps: string[] = []; const extra: string[] = [];
+  const nps: string[] = []; const extra: string[] = []; const unknown: string[] = [];
   const reportIssue = q40 === 'beperkt' || q40 === 'inbreuken';
   if (q41 === 'gedateerd') nps.push(reportIssue ? 'een verouderde elektrische installatie' : 'een verouderde elektrische installatie zonder gekende problemen');
   else if (q41 === 'zekeringen') nps.push('regelmatig uitvallende zekeringen');
   else if (q41 === 'beschadigd') nps.push('beschadigde onderdelen van de elektrische installatie');
   else if (q41 === 'geen') nps.push('geen gekende problemen aan de elektrische installatie');
-  else if (q41 === 'onbekend') extra.push('De technische toestand van de elektrische installatie is niet gekend.');
+  else if (q41 === 'onbekend') unknown.push('de technische toestand van de elektrische installatie');
   if (q40 === 'conform') nps.push('een gunstig keuringsverslag zonder opmerkingen');
   else if (q40 === 'beperkt') nps.push('een keuringsverslag met beperkte opmerkingen');
   else if (q40 === 'inbreuken') nps.push('een keuringsverslag met belangrijke inbreuken');
   else if (q40 === 'geen') extra.push('Er is geen recent keuringsverslag gekend; een ontbrekend verslag bewijst geen defect.');
-  else if (q40 === 'onbekend') extra.push('Of er een recent keuringsverslag is, is niet gekend.');
+  else if (q40 === 'onbekend') unknown.push('de beschikbaarheid van een recent elektrisch keuringsverslag');
   if (q41 === 'gedateerd' && !reportIssue) extra.unshift('Ouderdom alleen bewijst geen defect.');
   if (q41 === 'geen' && !q40) extra.push('Dit is geen keuring.');
   if (q41 === 'beschadigd') extra.push('Voer zelf geen herstellingen uit.');
-  return { topic: 'de elektriciteit', np: nps.length ? joinNl(nps) : null, extra };
+  return { topic: 'de elektriciteit', np: nps.length ? joinNl(nps) : null, extra, unknown };
 }
 export function sanitaryItem(a: Answers): Item | null {
   const sl = one(a, 'SL01'), q45 = one(a, 'Q45');
   const nps = [sl && sl !== 'onbekend' ? FRAG.SL01[sl] : null, q45 && q45 !== 'onbekend' ? FRAG.Q45[q45] : null].filter(Boolean) as string[];
-  const extra: string[] = [];
-  if (sl === 'onbekend' || q45 === 'onbekend') extra.push(sl === 'onbekend' && q45 === 'onbekend' ? 'De toestand van sanitair en afvoer is niet gekend.' : sl === 'onbekend' ? 'De ouderdom van de sanitaire leidingen is niet gekend.' : 'Of er problemen zijn met sanitair of afvoer, is niet gekend.');
+  const extra: string[] = []; const unknown: string[] = [];
+  if (sl === 'onbekend') unknown.push('de ouderdom van de sanitaire leidingen');
+  if (q45 === 'onbekend') unknown.push('eventuele problemen met sanitair of afvoer');
   if ((sl === 'gt25' || sl === 'origineel') && q45 !== 'verstopping' && q45 !== 'terugkerend' && q45 !== 'actief') extra.push('Ouderdom alleen is geen gebrek.');
-  if (!nps.length && !extra.length) return null;
-  return { topic: 'sanitair en afvoer', np: nps.length ? joinNl(nps) : null, extra };
+  if (!nps.length && !extra.length && !unknown.length) return null;
+  return { topic: 'sanitair en afvoer', np: nps.length ? joinNl(nps) : null, extra, unknown };
 }
 export function ventilationItem(a: Answers): Item | null {
   const v = one(a, 'V01'), q = one(a, 'Q39');
   if (!v) return null;
-  if (v === 'onbekend') return { topic: 'de ventilatie', np: null, extra: ['Het ventilatiesysteem is niet gekend.'] };
+  if (v === 'onbekend') return { topic: 'de ventilatie', np: null, extra: [], unknown: ['het ventilatiesysteem'] };
   const sys = v === 'natuurlijk' ? 'een natuurlijk ventilatiesysteem' : v === 'mechanisch' ? 'een mechanisch ventilatiesysteem' : 'geen duidelijk ventilatiesysteem';
   const tail = v === 'geen'
     ? ({ normaal: ' en geen gekende ventilatieproblemen', beperkt: ' en een beperkte of onduidelijke ventilatie', defect: ' en een duidelijk onvoldoende ventilatie', onbekend: '; of de ventilatie volstaat, is niet gekend' } as Record<string, string>)[q ?? ''] ?? ''
     : ({ normaal: ' zonder gekende problemen', beperkt: ' met een beperkte of onduidelijke werking', defect: ' dat defect of duidelijk onvoldoende is', onbekend: ' waarvan de werking niet gekend is' } as Record<string, string>)[q ?? ''] ?? '';
   return { topic: 'de ventilatie', np: sys + tail, extra: [] };
 }
+/** All actually missing technical facts in one natural sentence instead of repeated "is niet gekend". */
+export function unknownSentence(xs: string[]): string {
+  if (!xs.length) return '';
+  return xs.length === 1 ? `${cap(xs[0])} is nog niet gekend.` : `Nog niet gekend zijn ${joinNl(xs)}.`;
+}
 /** First item opens with "U vermeldt"; following items name their topic, so the phrase is never repeated mechanically. */
 export function composeItems(items: (Item | null)[]): string {
-  const out: string[] = []; let opened = false;
+  const out: string[] = []; const unknown: string[] = []; let opened = false;
   for (const it of items) {
     if (!it) continue;
     if (it.np) { out.push(opened ? `Voor ${it.topic} vermeldt u ${it.np}.` : `U vermeldt ${it.np}.`); opened = true; }
     out.push(...it.extra);
+    unknown.push(...(it.unknown ?? []));
   }
-  return out.join(' ');
+  out.push(unknownSentence(unknown));
+  return out.filter(Boolean).join(' ');
 }
 
 // ---------- Kortere aandachtspunten en conclusieonderwerpen ----------
@@ -204,7 +213,8 @@ function shortFor(f: Finding, p: Answers, acute: boolean): { title?: string; sho
     case 'AP-VLOERISOL': return { short: 'U vermeldt een niet-geïsoleerde vloer op het gelijkvloers en plant vloerwerken.', subject: 'de niet-geïsoleerde vloer' };
     case 'AP-TOCHT': return { subject: 'de tocht langs ramen of deuren' };
     case 'FND-RAMEN': return { subject: 'de tocht en sluitproblemen aan het schrijnwerk' };
-    case 'AP-EPC': return { subject: 'de energieprestatie (EPC E of F)' };
+    case 'AP-EPC': { const l = one(p, 'Q34'); const lbl = l === 'e' || l === 'f' ? l.toUpperCase() : null;
+      return lbl ? { title: `Energieprestatie (EPC ${lbl})`, subject: `de energieprestatie van uw ${isApartment(p) ? 'appartement' : 'woning'} (EPC ${lbl})` } : { subject: 'de energieprestatie' }; }
     case 'AP-DAK-SLIJTAGE': return { subject: 'de slijtage aan het dak' };
     case 'AP-DAK-LOS': return { subject: 'de mogelijk losse dakonderdelen' };
     case 'AP-VOCHT-REGEN': return { subject: 'het vocht tijdens of na regen' };
@@ -230,6 +240,9 @@ const ACTION_TITLE: Record<string, string> = {
   'AP-VERZAKKING': 'Laat de verzakking prioritair beoordelen', 'AP-DAK-TERUG': 'Laat het terugkerende dakprobleem onderzoeken', 'AP-TECH-TERUG': 'Laat het terugkerende technische probleem onderzoeken',
   'AP-HERHAALD-ANDERS': 'Bespreek het terugkerende probleem', 'AP-VOCHT-REGEN': 'Laat de mogelijke infiltratieroute onderzoeken',
 };
+const WORK_NP: Record<string, string> = { dak: 'het dak', ramen: 'de ramen', gevel: 'de gevel', isolatie: 'de isolatie', elektriciteit: 'de elektriciteit', verwarming: 'de verwarming', sanitair: 'het sanitair', vloeren: 'de vloeren', interieur: 'het interieur' };
+const CATEGORY_OLD = ['U meldt meerdere of duidelijke signalen.', 'Uw antwoorden bevatten meerdere of duidelijke signalen.'];
+const CATEGORY_NEW = 'Uw antwoorden wijzen op meerdere of duidelijke renovatiesignalen.';
 const POINT_NEXT = Object.fromEntries(POINTS.map((x) => [x.id, x.next]));
 
 /** Only prose fields of a fresh 2.3.7 composition change; never called for stored history. */
@@ -269,8 +282,9 @@ export function refineContent238(input: QuickscanReport23): QuickscanReport23 & 
     } else if (d.code === 'S' && has(p, 'Q30', 'haar') && frs.length <= 1) text = 'U vermeldt kleine, volgens u stabiele scheuren. Dat is op zich geen ernstig structureel signaal. Volg op of ze groter worden.';
     else if (text.startsWith('U vermeldt ') || (d.code === 'E' && has(a, 'Q34', 'aplus', 'b'))) {
       const topic = d.code === 'E' && frs.some((x) => x.q === 'Q34' || x.q === 'Q37') ? 'de energieprestatie en isolatie' : TOPIC[d.code];
-      const rep = reported(frs.map((x) => x.text), topic);
-      text = d.code === 'E' && has(a, 'Q34', 'aplus', 'b') ? `${rep ? rep + ' ' : ''}Het EPC-label (${label('Q34', a.Q34)}) wijst op een goede energieprestatie. Een EPC is geen bouwkundige keuring.` : rep || text;
+      const good = d.code === 'E' && has(a, 'Q34', 'aplus', 'b');
+      const rep = reported(frs.filter((x) => !(good && x.q === 'Q34')).map((x) => x.text), good ? TOPIC.E : topic);
+      text = good ? `U vermeldt een EPC-label ${has(a, 'Q34', 'b') ? 'B' : 'A+ of A'}, wat wijst op een goede energieprestatie.${rep ? ' ' + rep.replace(/^U vermeldt /, 'Daarnaast vermeldt u ') : ''} Een EPC is geen bouwkundige keuring.` : rep || text;
     }
     if (d.code === 'T' && has(p, 'V01', 'onbekend') && !d.missingItems.includes('het ventilatiesysteem')) {
       d.missingItems = [...d.missingItems, 'het ventilatiesysteem'];
@@ -280,7 +294,9 @@ export function refineContent238(input: QuickscanReport23): QuickscanReport23 & 
   }
 
   // Praktische acties: uitvoerbare vervolgstap, geen herhaling van de domeinanalyse.
-  const prefix = (s: string) => (acute ? `${SAFETY_TRANSITION_236} ${s}` : s);
+  // Acuut: de eerste vervolgactie zegt expliciet dat gewone controle of onderhoud het acute gevaar niet oplost.
+  let firstAcute = true;
+  const prefix = (s: string) => { if (!acute) return s; const lead = firstAcute ? `${SAFETY_TRANSITION_236} Gewone controle of onderhoud is geen oplossing voor het acute gevaar.` : SAFETY_TRANSITION_236; firstAcute = false; return `${lead} ${s}`; };
   const hasClog = has(p, 'Q45', 'verstopping');
   const oldPipes = has(p, 'SL01', 'gt25', 'origineel');
   const rewrite = (list: ActionCard[], limit = Infinity) => {
@@ -295,12 +311,18 @@ export function refineContent238(input: QuickscanReport23): QuickscanReport23 & 
         action.next = null;
       } else if (action.id === 'ACT-AP-VERW' && !(acute && (has(p, 'Q42', 'gas') || has(p, 'Q43', 'ja')))) {
         action.title = 'Laat de verwarming nakijken';
-        action.text = prefix(`${has(p, 'Q42', 'storingen') ? 'Laat de storingen en de werking van de verwarming beoordelen door een erkend technicus.' : 'Laat de installatie controleren en, waar nodig, onderhouden door een erkend technicus.'}${has(p, 'Q44', 'onbekend') ? ' Vraag ook de beschikbare onderhoudsdocumenten op.' : ''}`);
+        const old = has(p, 'H02', 'gt20') || has(p, 'Q42', 'ouder');
+        action.text = prefix([
+          has(p, 'Q42', 'storingen') ? 'Laat de storingen en de werking van de verwarming beoordelen door een vakbekwaam technicus.' : old ? 'Laat de toestand en de toekomstige vervangingsbehoefte van de verwarming beoordelen door een vakbekwaam technicus.' : 'Laat de verwarming controleren door een vakbekwaam technicus.',
+          has(p, 'Q44', 'gt3j', 'onbekend') ? 'Laat nagaan of onderhoud nodig of achterstallig is, rekening houdend met installatietype, vermogen en toepasselijke voorschriften.' : '',
+          'Vraag de relevante technische en onderhoudsdocumenten op.',
+        ].filter(Boolean).join(' '));
         action.next = null;
       } else if (action.id.startsWith('ACT-AP-') && POINT_NEXT[id] && !['AP-COMFORT'].includes(id)) {
         if (ACTION_TITLE[id]) action.title = ACTION_TITLE[id];
         action.text = prefix(POINT_NEXT[id]); action.next = null;
-      } else if (action.id === 'ACT-SYNDICUS') action.text = `Bespreek de vragen uit het onderdeel over de mede-eigendom met ${target}.`;
+      } else if (action.id === 'ACT-VENT' && apt) action.text = action.text.replace('hoe de woning geventileerd wordt', 'hoe het appartement geventileerd wordt');
+      else if (action.id === 'ACT-SYNDICUS') action.text = `Bespreek de vragen uit het onderdeel over de mede-eigendom met ${target}.`;
     }
     if (hasClog) {
       const i = list.findIndex((x) => x.id === 'ACT-AP-LEIDINGEN');
@@ -331,6 +353,8 @@ export function refineContent238(input: QuickscanReport23): QuickscanReport23 & 
   if (!acute) {
     const main = v.findings[0];
     let c = r.v233.conclusion;
+    const works = val(a, apt ? 'Q46A' : 'Q46').filter((w) => WORK_NP[w]);
+    if (works.length) c = c.replace(/U overweegt (?!een volledige|een oudere)[^.]+\./, `U overweegt renovatiewerken aan ${joinNl(works.map((w) => (w === 'isolatie' && apt ? 'de isolatie binnen het appartement' : WORK_NP[w])))}.`);
     if (main) c = c.replace(/Uw belangrijkste aandachtspunt is [^.]+\./, `Uw belangrijkste aandachtspunt is ${subjects.get(main.id) ?? main.title.toLowerCase()}.`);
     const common = apt && ((r.apartment?.signals.length ?? 0) > 0 || has(a, 'CD01', 'verouderd', 'problemen') || has(a, 'A01', 'enkele', 'duidelijk'));
     c = c.replace('U meldt geen duidelijke bouwtechnische problemen.', common ? 'U vermeldt geen duidelijke bouwtechnische problemen binnen uw appartement. Er zijn wel aandachtspunten aan de gemeenschappelijke delen.' : apt ? 'U vermeldt geen duidelijke bouwtechnische problemen binnen uw appartement.' : 'U vermeldt geen duidelijke bouwtechnische problemen.');
@@ -347,8 +371,20 @@ export function refineContent238(input: QuickscanReport23): QuickscanReport23 & 
     }
   }
   rec.motivation = rec.motivation.replace('bespreek de gemeenschappelijke punten met de syndicus.', `bespreek de gemeenschappelijke punten met ${target}.`);
+  // Categorietekst: geen "U meldt …" voor een samenvattend oordeel.
+  const fixCat = (t: string) => CATEGORY_OLD.reduce((x, o) => x.replace(o, CATEGORY_NEW), t);
+  r.category = { ...r.category, text: fixCat(r.category.text) };
+  const deep = (o: unknown): void => { if (o && typeof o === 'object') for (const [k, x] of Object.entries(o as Record<string, unknown>)) { if (typeof x === 'string' && CATEGORY_OLD.some((c) => x.includes(c))) (o as Record<string, unknown>)[k] = fixCat(x); else deep(x); } };
+  deep(r.v23); deep(r.v232); deep(r.v233);
+  // VME + privatieve ventilatiesignalen: niet suggereren dat er geen technische aandachtspunten in het appartement zijn.
+  const ventSignal = apt && !acute && (has(p, 'Q39', 'beperkt', 'defect') || has(p, 'V01', 'geen'));
+  if (ventSignal) {
+    const vt = ventilationItem(p)?.np;
+    const sentence = `Binnen uw appartement vermeldt u ${vt ?? 'een ventilatieprobleem'}. Of dit een privatieve of collectieve verantwoordelijkheid is, hangt af van het ventilatiesysteem en de basisakte; vraag na welke delen van de ventilatie privatief zijn en wie het onderhoud opvolgt.`;
+    r.v233.conclusion = r.v233.conclusion.replace(/U vermeldt geen duidelijke bouwtechnische problemen binnen uw appartement\.( Er zijn wel aandachtspunten aan de gemeenschappelijke delen\.)?/, (_m, g) => `${sentence}${g ?? ''}`);
+    if (rec.reasonCode === 'NONE-VME') rec.motivation = `${sentence} Een Woningscan is voorlopig niet de eerste stap: vraag eerst de relevante VME-documenten op en bespreek de gemeenschappelijke punten met ${target}.`;
+  }
   // Verbanden: exacte isolatiecaption blijft; geen bewezen oorzaken (tekst van 2.3.7 behouden).
   if (r.v23.coOwnership) for (const card of r.v23.coOwnership.cards) if (card.id === 'VME-HEATING' && !acute) { const h = composeItems([heatingItem(a)]); if (h) card.text = h; }
-  void cap;
   return { ...r, v238: { version: 'v238', coverPlaceLabel: 'Gemeente of postcode' } };
 }

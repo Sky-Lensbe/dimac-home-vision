@@ -478,7 +478,7 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   if (x && x.phases.length) {
     const ph0 = x.phases[0];
     chapter("Voorlopig digitaal advies", "Uw voorlopig renovatietraject", 12 + ph0.items.reduce((n, t) => n + measure(t, CW, "sans", false, 9) + 1, 0));
-    for (const ph of x.phases) textBlock(`Fase ${ph.id} — ${ph.title}`, [ph.why, ...ph.items.map((t) => `– ${t}`), ...(ph.decide ? [`Beslissing hangt af van: ${ph.decide}`] : [])]);
+    for (const ph of x.phases) textBlock(`Fase ${ph.id} — ${ph.title}`, [ph.why, ...ph.items.map((t) => `– ${t}`), ...(ph.decide ? [(/hangt af van/i.test(ph.decide) ? ph.decide : `Beslissing hangt af van: ${ph.decide}`)] : [])]);
 
   }
   if (x && x.actions.documents.length) {
