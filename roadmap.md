@@ -6,6 +6,7 @@
 - [x] Rapport 2.3.8: redactionele compositie, kortere aandachtspunten, verstoppingsactie, exacte isolatie en inbreuken, VME-afbakening
 - [x] PDF 2.3.8: verbandkaarten omvatten hun tekst, coverlabel "Gemeente of postcode", premielinks gegroepeerd
 - [x] Lokale tests, PDF's en browsercontroles
+- [x] Backend compatibel met oude en nieuwe sessies (rapport 2.3.7)
 - [ ] Live 2.3.8-frontend op dimac.be verifiëren (na publicatie via GitHub)
 - [ ] Daarna `quickscan-submit` omschakelen naar `composeReport` en uitrollen
 

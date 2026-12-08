@@ -45,3 +45,25 @@ Nog niet uitgevoerd in deze stap: de frontend wordt via de bestaande GitHub-main
 F01 afgerond · F02 afgerond · F03 afgerond (resterende plan-afhankelijke activering SL01/RI01/AK01/AB01 gemeld) · F04 afgerond (PDF-oorzaak hersteld; online geometrisch bevestigd) · F05 afgerond · F06 grotendeels afgerond (zie C, niet-geoptimaliseerde teksten) · F07 afgerond · F08 afgerond (analyse = toestand, acties = handeling) · F09 afgerond · F10 afgerond · F11 afgerond · F12 afgerond · F13 afgerond · F14 afgerond · F15 beperkt (geen paginabesparing in de referentiecases) · F16 afgerond · F17 behouden (printcode ongewijzigd; unit-tests geslaagd; live te verifiëren).
 Resterende verificatie: live frontend, serveruitrol, native afdrukdialoog, manuele acceptatie door David.
 - Bestaande presentatiesuite met 2.3.8-snapshots en historische versies: 96 rapportweergaven, 15 pictogramcontracten, gemockte inzending en lange bijschriften geslaagd.
+
+---
+# Laatste correcties en overgang (8 december 2026)
+
+## Vaststelling bij start
+De platformpush had de 2.3.8-code (vragen 2.3.6 + renderer 2.3.8) al op dimac.be gezet (`presentation238-DnWeewwR.js`, `quickscan-Bg57LkyF.js`) terwijl `quickscan-submit` nog de oude engine draaide; die zou V01 negeren wanneer de oude voorwaarde niet gold. Databankcontrole (read-only): sinds 09:00 UTC geen enkele Quickscan-inzending, dus geen verloren invoer.
+
+## Overgangsvolgorde
+1. 10:5x UTC — `quickscan-submit` uitgerold met de nieuwe engine, `isSubmittable`, rapportcompositie 2.3.7 (release gate) en `responses.ts`: elke genormaliseerde antwoordwaarde wordt opgeslagen, V01 inbegrepen; vragenversie per inzending 2.3.5 (zichtbare V01 ontbreekt) of 2.3.6.
+2. Na de volgende publicatie: verifiëren dat de live bundle de gecorrigeerde 2.3.8-renderer bevat.
+3. Pas daarna: gate naar `composeReport` (2.3.8) en opnieuw uitrollen.
+
+Compatibiliteitsmatrix (bewezen in `test/quickscan-transition.test.js`): oude sessie 2.3.5 zonder V01 → inzendbaar, geen fictief antwoord, score ongewijzigd; nieuwe sessie 2.3.6 → V01/Q39 in score en opgeslagen rijen, zowel met 2.3.7- als 2.3.8-compositie; onvolledige sessies blijven geweigerd. De live frontend rendert 2.3.7- en 2.3.8-snapshots.
+
+## Vraagafhankelijkheden SL01, RI01, AK01, AB01
+Alle vier vragen betreffen de huidige toestand (ouderdom leidingen, afvoer van afvalwater, ouderdom keuken, ouderdom badkamer). Ze blijven ook door geplande werken (Q46/Q46A) activeerbaar omdat ze dan voor de planning relevant zijn bij nieuwere woningen. Ongewijzigd gelaten: SL01 en RI01 bepalen de zichtbaarheid van Q45 (scorend), AB01 die van AB02 (scorend); wijzigen zou scores verschuiven.
+
+## Redactionele correcties (alleen `content238.ts` en de 2.3.8-renderers)
+Geplande werken als "renovatiewerken aan het dak, de isolatie, …"; exact EPC-label in conclusie, titel en motivatie; EPC A/B als één zin; geen schimmeltautologie; "Beslissing hangt af van:" niet vóór een volledige zin; categorietekst "Uw antwoorden wijzen op meerdere of duidelijke renovatiesignalen."; ontbrekende technische gegevens in één zin; TC03-verwarmingsactie met vervangingsbehoefte, onderhoud volgens installatietype/vermogen/voorschriften en documenten; "vakbekwaam" in plaats van "erkend" buiten de officiële veiligheidstekst; acute eerste vervolgactie: "Gewone controle of onderhoud is geen oplossing voor het acute gevaar."; VME met privatief ventilatiesignaal benoemt het signaal en de afbakening (NONE-VME blijft).
+
+## Verificatie
+225 tests, 224 geslaagd, 1 bestaande opt-in overgeslagen; typecheck OK. Browser: 96 rapportweergaven, 132 verbandkaarten (min. 29 px), drie browsers. PDF's 7/8/9/8/6, SAFE-02 8, beide 9, TC02-ventilatie 9; acute PDF's zonder DIMAC-links.
