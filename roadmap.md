@@ -5,8 +5,8 @@
 - [x] Printactie vervangen door dezelfde versiegebonden snapshot-PDF, met downloadfallback en dubbelklikblokkering
 - [x] Regressies: 134 geslaagd, één bestaande opt-in test overgeslagen; automatische build OK
 - [x] 96 bronproefcontroles met bestaande PDF-renderers: vijf referentiecases, veiligheidsvarianten en historie; drie browsers desktop/mobiel
-- [ ] Werkelijk geladen productiecode controleren — bestaande workflow start pas na synchronisatie aan het einde van deze beurt; dimac.be serveert nog de oude printactie
-- [x] Oplevering met native-print-, bronproef- en publicatiebeperkingen
+- [x] Werkelijk geladen productiecode op dimac.be bevestigd: commit `0eeb882`, `quickscan-MMpREu_o.js` en ongewijzigde gedeelde PDF-dispatch; 96 live controles in drie browsers geslaagd
+- [x] Oplevering met productiebewijs en resterende beperking van de manueel te testen native afdrukdialoog
 
 ## Online Quickscan — visueel herstel 7 december 2026
 - [x] Herstelpunt vóór wijzigingen vastleggen; toestemming voor mogelijke automatische main-publicatie ontvangen
