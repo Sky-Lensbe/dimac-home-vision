@@ -427,3 +427,11 @@
 .report-view .button--outline { color: var(--ink); background: var(--secondary-gradient); border-color: var(--surface-border); }
 .report-view .button--outline:hover { background: var(--secondary-gradient); }
 @media print { .report-page, .answer { border-radius: 0; box-shadow: none; } }
+
+/* 2.4.0: chapter structure; compact, visually subordinate "Over dit rapport". */
+.report-240 .report-chapter { margin-top: 2.5rem; }
+.report-240 .report-chapter .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .12em; }
+.report-240 .report-parts .report-next { margin-top: .5rem; }
+.report-240 .report-phases-240 { padding-left: 1.2rem; display: grid; gap: .8rem; }
+.report-240 .report-about { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line, #e2e2e6); max-width: 70ch; }
+.report-240 .report-about .report-small { font-size: .78rem; line-height: 1.5; color: var(--muted, #76787e); }

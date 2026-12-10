@@ -34,7 +34,9 @@ test('TC06: unknown answers become research points instead of "geen bijkomende o
 test('VME: discussed works are never called announced or approved', () => {
   const r = composeReport240(tc06.answers);
   const vme = r.v23.connections.find((c) => c.id === 'LINK-VME-KOSTEN');
-  assert.match(vme.text, /besproken, maar nog niet goedgekeurd/);
+  const works = r.v23.coOwnership.cards.find((c) => c.id === 'VME-WORKS');
+  assert.match(works.text, /besproken, maar nog niet goedgekeurd/);
+  assert.match(vme.text, /basisakte/);
   assert.equal(/aangekondigd/i.test(vme.text + vme.nodes.map((n) => n.caption).join(' ')), false);
 });
 
@@ -111,8 +113,9 @@ test('VME: explicit A07 status wins over A02, conflicts become an information po
   assert.deepEqual(vmeStatus('besproken', undefined), { status: 'besproken', conflict: false });
   assert.deepEqual(vmeStatus('middel', 'uitgevoerd'), { status: 'uitgevoerd', conflict: false });
   const r = composeReport240({ ...tc06.answers, A07: 'goedgekeurd' });
-  const t = r.v23.connections.find((c) => c.id === 'LINK-VME-KOSTEN')?.text ?? '';
-  if (t) { assert.match(t, /keurde werken/); assert.equal(/nog niet goedgekeurd/.test(t), false); }
+  const t = r.v23.coOwnership.cards.find((c) => c.id === 'VME-WORKS').text;
+  assert.match(t, /keurde werken/); assert.equal(/nog niet goedgekeurd/.test(t), false);
+  assert.ok(r.apartment.signals.some((s) => /lopen niet helemaal gelijk/.test(s)));
   assert.equal(/door alle mede-eigenaars gedragen/.test(prose(r)), false);
 });
 test('positive answers transfer knowledge without guarantees', () => {
@@ -152,4 +155,57 @@ test('coverage audit: every answer option is documented', () => {
     if (!ok) missing.push(`${q.id}=${o.id}`);
   }
   assert.deepEqual(missing, []);
+});
+
+// ---------- Finale verfijning (WP1) ----------
+import { isPluralSubject, stripDisclaimers, windows240, insulation240, electric240 } from '../supabase/functions/_shared/quickscan/content240.ts';
+test('plural is decided by the grammatical subject', () => {
+  assert.equal(isPluralSubject('de vochtplekken aan het plafond'), true);
+  assert.equal(isPluralSubject('de gemelde scheuren en vervormingen'), true);
+  assert.equal(isPluralSubject('de tocht langs het buitenschrijnwerk'), false);
+  assert.equal(isPluralSubject('de onduidelijke werking van de ventilatie'), false);
+});
+test('natural composition: main and refining draught answers are one observation', () => {
+  const t = windows240({ G01: 'dubbel', Q20: 'tocht', Q22: 'beperkt' }, new Writer());
+  assert.match(t, /^Uw ramen zijn voorzien van ouder dubbel glas\. In combinatie met de beperkte tocht kan dit het thermisch comfort verminderen\./);
+  assert.equal(/tocht of sluitproblemen en beperkte tocht/.test(t), false);
+  const i = insulation240({ DI01: 'niet', MI01: 'niet', VL02: 'nee' }, new Writer());
+  assert.match(i, /^Het dak, de buitenmuren en de vloer zijn niet geïsoleerd\./);
+});
+test('exact reference texts are used', () => {
+  const r = composeReport240({ ...base, Q24: 'terugkerend', Q30: 'haar' });
+  assert.match(prose(r), /onder het dauwpunt ligt/);
+  assert.match(dom(r, 'S'), /oppervlakkig afwerkingsprobleem of een dieperliggend aandachtspunt/);
+});
+test('rising damp is only mentioned for houses from older construction periods', () => {
+  const house = dom(composeReport240({ ...base, Q02: 'open', Q03: 'voor1945', Q24: 'vochtplekken', Q25: ['buitenmuur'] }), 'V');
+  const recent = dom(composeReport240({ ...base, Q02: 'open', Q03: 'vanaf2011', Q24: 'vochtplekken', Q25: ['buitenmuur'] }), 'V');
+  assert.match(house, /uit de grond/); assert.equal(/uit de grond/.test(recent), false);
+});
+test('electricity texts make no general legal claims', () => {
+  for (const a of [{ Q40: 'geen' }, { Q40: 'beperkt' }, { Q40: 'inbreuken' }]) assert.equal(/is (een keuring )?verplicht\b|moeten binnen/.test(electric240(a)), false);
+});
+test('multiple heating systems without main never get age-linked advice', () => {
+  assert.equal(/levensduur|leeftijd/.test(heating240({ H01: ['gas', 'hout'], H02: 'gt20', Q42: 'normaal' })), false);
+});
+test('research points are visible in a block, including history and asbestos (domain H)', () => {
+  const r = composeReport240({ ...base, Q03: 'voor1945', R01: 'onbekend', AS01: 'onbekend', G01: 'onbekend', Q41: 'onbekend' });
+  const hist = r.v240.parts.find((p) => p.id === 'historiek');
+  assert.ok(hist); assert.match(hist.text, /asbesthoudende/); assert.match(hist.text, /grondig gerenoveerd/);
+  for (const id of ['ramen', 'elektriciteit']) assert.match(r.v240.parts.find((p) => p.id === id).text, /Nog te verduidelijken/);
+});
+test('a standalone disclaimer block disappears, essential sentences stay', () => {
+  assert.equal(stripDisclaimers('Dit is een indicatie en geen technische diagnose.'), '');
+  assert.equal(stripDisclaimers('Laat het dak nakijken. Dit is geen keuring.'), 'Laat het dak nakijken.');
+  assert.equal(stripDisclaimers('Bel bij acuut gevaar 112.'), 'Bel bij acuut gevaar 112.');
+});
+test('building-part blocks are kept separately in the model and domains are never glued with one space', () => {
+  const r = composeReport240(tc06.answers);
+  assert.ok(r.v240.parts.length >= 5); assert.equal(r.v240.chapters.length, 9);
+  const t = r.v23.domains.find((d) => d.code === 'T').analysis; assert.match(t, /\n\n/);
+  assert.deepEqual(r.v240.plan.order, ['priorities', 'documents', 'future']);
+});
+test('general concepts appear at most once across all report sections', () => {
+  for (const a of Object.values(cases)) { const r0 = composeReport240(a); const s = JSON.stringify({ ...r0, answers: undefined, answerLabels: undefined, limits: undefined, v23: { ...r0.v23, domains: undefined } });
+    for (const re of [/onder het dauwpunt ligt/g, /Waar warmte ongecontroleerd weglekt/g, /Luchtdichtheid en ventilatie horen samen/g]) assert.ok((s.match(re) ?? []).length <= 1, String(re)); }
 });

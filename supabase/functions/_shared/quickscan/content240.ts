@@ -5,12 +5,14 @@
  * answers are integrated per building part, general knowledge is explained once, personal findings are never dropped.
  * Stored snapshots are never recomposed.
  */
-import { answerHelpers, privateSignals, isApartment, mainHeating, SKIP, type Answers } from './engine.ts';
+import { answerHelpers, privateSignals, isApartment, mainHeating, OLD_BUILDING, SKIP, type Answers } from './engine.ts';
 import type { QuickscanReport23 } from './report.ts';
-import { LIB, CONCEPTS, PARTS, MOIST, HEAT, ELEC, SANI, LINKS, LINKS_BRIEF, VME, RENOV, PRODUCT, SUBJECTS, RESEARCH, RESEARCH_DOMAIN, RESEARCH_ALL_ANSWERS, RESEARCH_TEXT, ENERGY_REFER, ECHO_REWRITE, ventilationInsight, vmeStatus, aboutReport, CENTRALIZED_SENTENCES, DISCLAIMER_PATTERNS, type Insight } from './knowledge/library240.ts';
+import { LIB, CONCEPTS, PARTS, MOIST, HEAT, ELEC, SANI, LINKS, LINKS_BRIEF, VME, RENOV, PRODUCT, SUBJECTS, RESEARCH, RESEARCH_DOMAIN, RESEARCH_ALL_ANSWERS, RESEARCH_TEXT, INSUL, PART_META, CHAPTERS, PLAN_ORDER, WIN, PLURAL_HEADS, ENERGY_REFER, ECHO_REWRITE, ventilationInsight, vmeStatus, aboutReport, CENTRALIZED_SENTENCES, DISCLAIMER_PATTERNS, type Insight } from './knowledge/library240.ts';
 const { has, buyer } = answerHelpers;
 
-export interface Content240 { version: 'v240'; research: string[]; skipped: string[]; commonSignals: string[]; focus: string[] }
+export interface Part240 { id: string; title: string; icon: string; domain: 'B' | 'V' | 'E' | 'T' | 'S' | 'H'; status: string | null; statusLabel: string | null; text: string; next: string | null }
+export interface Plan240 { order: ('priorities' | 'documents' | 'future')[]; priorities: { title: string; text: string; icon: string }[]; documents: { title: string; text: string; icon: string }[]; future: { title: string; why: string; items: string[] }[] }
+export interface Content240 { version: 'v240'; research: string[]; skipped: string[]; commonSignals: string[]; focus: string[]; parts: Part240[]; plan: Plan240; chapters: typeof CHAPTERS }
 export const joinNl = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} en ${xs[xs.length - 1]}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -30,23 +32,52 @@ export class Writer {
   once(s?: string): string { if (!s) return ''; return sentences(s).filter((x) => (this.seen.has(x) ? false : (this.seen.add(x), true))).join(' '); }
   /** One integrated paragraph: findings, then each concept once, then unique consequences, then unique next steps. */
   compose(findings: string[], items: Insight[]): string {
-    return [...findings, ...items.map((i) => (i.k ? this.concept(i.k) : '')), ...items.map((i) => this.once(i.e)), ...items.map((i) => this.once(i.a))].filter(Boolean).join(' ');
+    const next = items.map((i) => this.once(i.a)).find(Boolean) ?? '';
+    return [...findings, ...items.map((i) => (i.k ? this.concept(i.k) : '')), ...items.map((i) => this.once(i.e)), next].filter(Boolean).join(' ');
   }
   part(items: Insight[]): string { return this.compose(items.map((i) => i.f), items); }
 }
 
 const insightsOf = (p: Answers, qs: string[]) => qs.flatMap((q) => many(p, q).map((id) => LIB[q]?.[id]).filter((x): x is Insight => !!x));
 
-/** Windows and glazing: glass type and frame problems integrated into one analysis. */
+/** Windows and glazing: a main answer and its refining follow-up are composed as one observation, not as two problems. */
 export function windows240(p: Answers, w: Writer): string {
-  const g = one(p, 'G01'); const glass = g ? LIB.G01[g] : undefined;
-  const probs = insightsOf(p, ['Q20', 'Q22', 'Q21']).filter((i) => !/^(geen|zonder gekende)/.test(i.f));
-  const fine = has(p, 'Q20', 'geen');
-  if (!glass && !probs.length) return '';
-  let lead: string;
-  if (glass) lead = `De ramen hebben ${glass.f}${probs.length ? `, met ${joinNl(probs.map((i) => i.f))}` : fine ? ', zonder gekende problemen aan het schrijnwerk' : ''}.`;
-  else lead = `Bij de ramen gaat het om ${joinNl(probs.map((i) => i.f))}.`;
-  return w.compose([lead], [...(glass ? [glass] : []), ...probs]);
+  const g = one(p, 'G01'); const glass = g && g !== 'onbekend' ? LIB.G01[g] : undefined;
+  const q20 = one(p, 'Q20'), q22 = one(p, 'Q22'), q21 = one(p, 'Q21');
+  const out: string[] = [];
+  if (glass) out.push(WIN.glass(glass.f));
+  const draughtFromFrame = q20 === 'tocht', draughtFelt = q22 === 'beperkt' || q22 === 'duidelijk';
+  const items: Insight[] = [];
+  if (draughtFromFrame && q22 === 'beperkt') { if (glass) out.push(WIN.combo('beperkte tocht')); else out.push(WIN.refined); }
+  else if (draughtFromFrame || draughtFelt) { const x = draughtFromFrame && q22 === 'duidelijk' ? 'duidelijke tocht' : draughtFromFrame ? 'tocht of sluitproblemen' : WIN.draught[q22!]; out.push(glass ? WIN.combo(x) : WIN.comboNoGlass(x)); }
+  if (q20 === 'verouderd' || q20 === 'beschadigd') items.push(LIB.Q20[q20]);
+  if (q21 === 'ja') items.push(LIB.Q21.ja);
+  if (!out.length && !items.length) return '';
+  const problems = draughtFromFrame || draughtFelt || items.length > 0;
+  if (glass && !problems) { const e = w.once(glass.e); if (e) out.push(e); if (q20 === 'geen') out.push('Aan het schrijnwerk zijn geen problemen gekend.'); }
+  for (const i of items) { out.push(WIN.state[i === LIB.Q21.ja ? 'condens' : q20!]); const e = w.once(i.e); if (e) out.push(e); }
+  if (glass?.k) { const c = w.concept(glass.k); if (c) out.push(c); }
+  if (draughtFromFrame || draughtFelt) out.push(w.once(WIN.check));
+  else for (const i of items) { const x = w.once(i.a); if (x) { out.push(x); break; } }
+  return out.filter(Boolean).join(' ');
+}
+
+/** Insulation and comfort: same states grouped in one sentence; comfort refines the insulation finding. */
+export function insulation240(p: Answers, w: Writer): string {
+  const byState = new Map<string, string[]>(); const items: Insight[] = [];
+  for (const q of ['DI01', 'MI01', 'VL02']) { const v = one(p, q); if (!v || !INSUL.state[v]) continue; const key = INSUL.state[v]; byState.set(key, [...(byState.get(key) ?? []), INSUL.part[q]]); const i = LIB[q]?.[v]; if (i) items.push({ ...i, point: key }); }
+  const out: string[] = [];
+  for (const [st, ps] of byState) out.push(`${cap(joinNl(ps))} ${ps.length > 1 ? 'zijn' : 'is'} ${st}.`);
+  const q37 = one(p, 'Q37');
+  if (q37 && INSUL.comfort[q37]) out.push(byState.size ? INSUL.comfort[q37] : INSUL.comfortOnly[q37]);
+  if (!out.length) return '';
+  for (const i of items) if (i.k) { const c = w.concept(i.k); if (c) out.push(c); }
+  // One consequence per distinct state keeps the paragraph dense.
+  const seenState = new Set<string>();
+  for (const i of items) { if (seenState.has(i.point!)) continue; seenState.add(i.point!); const e = w.once(i.e); if (e) out.push(e); }
+  const next = items.map((i) => w.once(i.a)).find(Boolean) ?? (q37 && INSUL.comfort[q37] ? w.once(INSUL.comfortNext) : '');
+  if (next) out.push(next);
+  return out.filter(Boolean).join(' ');
 }
 
 // ---------- Vocht ----------
@@ -70,7 +101,8 @@ export function moisture240(a: Answers, p: Answers, w: Writer): { analysis: stri
   }
   // Every selected location is interpreted; locations sharing a mechanism are explained together.
   const byMech = new Map<string, string[]>();
-  for (const l of locIds) for (const m of MOIST.mech[l] ?? []) byMech.set(m, [...(byMech.get(m) ?? []), l]);
+  const rising = !isApartment(a) && OLD_BUILDING.includes(one(a, 'Q03') ?? '');
+  for (const l of locIds) for (const m of MOIST.mech[l] ?? []) if (m !== 'opstijgend' || rising) byMech.set(m, [...(byMech.get(m) ?? []), l]);
   // Group mechanisms by identical location sets so each location set gets one sentence.
   const byLocs = new Map<string, string[]>();
   for (const [m, ls] of byMech) byLocs.set(ls.join('|'), [...(byLocs.get(ls.join('|')) ?? []), m]);
@@ -100,7 +132,7 @@ export function heating240(a: Answers, w = new Writer()): string {
   const h = many(a, 'H01').filter((x) => x !== 'onbekend'); if (!h.length) return '';
   if (h.includes('geen')) return HEAT.none;
   const main = mainHeating(a);
-  const age = one(a, 'H02'), ageTxt = age ? HEAT.age[age] : undefined, q42 = one(a, 'Q42'), m = one(a, 'Q44');
+  const age = h.length === 1 || main ? one(a, 'H02') : undefined, ageTxt = age ? HEAT.age[age] : undefined, q42 = one(a, 'Q42'), m = one(a, 'Q44');
   const state = q42 ? HEAT.state[q42] : undefined;
   const s: string[] = [];
   if (h.length === 1) {
@@ -141,12 +173,19 @@ export function sanitary240(a: Answers): string {
   return s.join(' ');
 }
 
+/** Plural when the head of the noun phrase (before its first preposition) is a plural noun. */
+export function isPluralSubject(s: string): boolean {
+  const head = s.toLowerCase().split(/\s(?:met|van|aan|langs|in|op|bij|rond|onder)\s/)[0];
+  return head.split(/\s+/).some((x) => PLURAL_HEADS.includes(x));
+}
+
 // ---------- Disclaimers ----------
 const isDisclaimer = (s: string) => CENTRALIZED_SENTENCES.includes(s) || DISCLAIMER_PATTERNS.some((re) => re.test(s));
 /** Removes generic limitation sentences (semantic patterns, not only exact matches); never empties a text. */
 export function stripDisclaimers(s: string): string {
   const parts = sentences(s); const kept = parts.filter((x) => !isDisclaimer(x));
-  return kept.length && kept.length !== parts.length ? kept.join(' ') : kept.length ? s : s;
+  if (kept.length === parts.length) return s;
+  return kept.join(' ');
 }
 const PROTECTED_KEYS = new Set(['answers', 'answerLabels', 'safety', 'v235', 'limits', 'legal', 'premiums', 'sources']);
 
@@ -185,28 +224,54 @@ export function refineContent240(input: QuickscanReport23): QuickscanReport23 & 
     return '';
   })();
 
-  // Domain analyses: one integrated paragraph per building part, research points at the end.
+  // Building-part blocks (chapter 03). The five scoring domains stay the technical structure underneath.
+  const resOf = (qs: string[]) => {
+    const r1 = qs.filter((q) => RESEARCH[q] && many(RESEARCH_ALL_ANSWERS.includes(q) ? a : p, q).includes('onbekend')).map((q) => RESEARCH[q]);
+    const r2 = qs.filter((q) => RESEARCH[q] && (RESEARCH_ALL_ANSWERS.includes(q) ? a : p)[q] === SKIP).map((q) => RESEARCH[q]);
+    return researchSentence(r1, r2) || null;
+  };
+  const vent = ventilationInsight(one(p, 'V01'), one(p, 'Q39'), !!moist);
+  const ventC = vent ? w.compose([vent.f], [vent]) : '';
+  const raw: { id: string; text: string; next?: string | null }[] = [];
+  for (const meta of PART_META) {
+    let text = '', next: string | null = null;
+    if (meta.id === 'vocht') text = [moist?.analysis ?? '', ...PARTS.filter((x) => x.id === 'vocht-regen' || x.id === 'badkamer').map((x) => { const it = insightsOf(p, x.questions); return it.length ? w.part(it) : ''; })].filter(Boolean).join(' ');
+    else if (meta.id === 'ramen') text = windows240(p, w);
+    else if (meta.id === 'isolatie') text = insulation240(p, w);
+    else if (meta.id === 'verwarming') text = heating240(p, w);
+    else if (meta.id === 'elektriciteit') text = electric240(p);
+    else if (meta.id === 'ventilatie') text = ventC;
+    else if (meta.id === 'sanitair') text = sanitary240(p);
+    else if (meta.id === 'historiek') text = renov;
+    else if (meta.id === 'constructie') {
+      const it = insightsOf(p, PARTS.find((x) => x.id === 'constructie')!.questions);
+      text = !many(p, 'Q30').length && many(a, 'Q30').some((x) => x !== 'geen' && x !== 'onbekend') ? VME.privateNoCracks : it.some((i) => i.e || i.a) ? w.part(it) : it.map((i) => i.f).join(' ');
+    } else {
+      const it = insightsOf(p, PARTS.filter((x) => x.id === meta.id || (meta.id === 'isolatie' && x.id === 'comfort')).flatMap((x) => x.questions));
+      text = it.length ? w.part(it) : '';
+    }
+    if (meta.id === 'isolatie' && !text) { const epc = one(a, 'Q34'); void epc; }
+    // The last sentence that is a next step is shown separately (concrete next step), never repeated in the paragraph.
+    const ss = sentences(text); const last = ss[ss.length - 1];
+    if (ss.length > 2 && last && /^(Laat|Ga na|Een (gerichte |periodieke )?(controle|beoordeling|visuele)|Een deskundige|Leg |Noteer|Bescherm|Breng|Volg op|Hoe sneller)/.test(last)) { next = last; text = ss.slice(0, -1).join(' '); }
+    const open = resOf(meta.research);
+    if (text || open) raw.push({ id: meta.id, text: [text, open].filter(Boolean).join('\n\n'), next });
+  }
+  const parts: Part240[] = raw.map((x) => {
+    const meta = PART_META.find((m) => m.id === x.id)!;
+    const d = meta.domain === 'H' ? undefined : v.domains.find((dd) => dd.code === meta.domain);
+    const siblings = raw.filter((y) => PART_META.find((m) => m.id === y.id)!.domain === meta.domain).length;
+    // Existing domain status only when this block is the sole block of its domain, so no new status is invented.
+    const show = d && siblings === 1 && d.status !== 'onvoldoende';
+    return { id: x.id, title: meta.title, icon: meta.icon, domain: meta.domain, status: show ? d!.status : null, statusLabel: show ? d!.statusLabel : null, text: x.text, next: x.next ?? null };
+  });
   for (const d of v.domains) {
-    const paras: string[] = [];
-    if (d.code === 'V' && moist) paras.push(moist.analysis);
-    if (d.code === 'T') {
-      const vent = ventilationInsight(one(p, 'V01'), one(p, 'Q39'), !!moist);
-      paras.push(electric240(p), heating240(p, w), sanitary240(p), vent ? w.part([vent]) : '', renov);
-    }
-    if (d.code === 'S' && !many(p, 'Q30').length && many(a, 'Q30').some((x) => x !== 'geen' && x !== 'onbekend')) paras.push(VME.privateNoCracks);
-    for (const part of PARTS.filter((x) => x.domain === d.code)) {
-      if (part.id === 'ramen') { paras.push(windows240(p, w)); continue; }
-      const items = insightsOf(p, part.questions);
-      if (part.id === 'constructie' && !items.some((i) => i.e || i.a)) { paras.push(items.map((i) => i.f).join(' ')); continue; }
-      if (items.length) paras.push(w.part(items));
-    }
-    const rs = researchSentence(researchBy[d.code] ?? [], skippedBy[d.code] ?? []);
-    if (rs) paras.push(rs);
-    if (d.code === 'E' && !paras.some(Boolean)) { const epc = one(a, 'Q34'); paras.push(ENERGY_REFER(epc && epc !== 'onbekend' ? (epc === 'aplus' ? 'A+ of A' : epc.toUpperCase()) : null, !!one(p, 'G01') && one(p, 'G01') !== 'onbekend')); }
-    const text = paras.filter(Boolean).join(' ');
-    if (text) d.analysis = text;
+    const ps = parts.filter((x) => x.domain === d.code);
+    // Domain analysis = its blocks as separate paragraphs (never glued with a single space).
+    if (ps.length) d.analysis = ps.map((x) => [x.text, x.next].filter(Boolean).join(' ')).join('\n\n');
+    else if (d.code === 'E') { const epc = one(a, 'Q34'); d.analysis = ENERGY_REFER(epc && epc !== 'onbekend' ? (epc === 'aplus' ? 'A+ of A' : epc.toUpperCase()) : null, !!one(p, 'G01') && one(p, 'G01') !== 'onbekend') || d.analysis; }
     else if (d.analysis) d.analysis = d.analysis.replace(/U vermeldt het volgende over ([^:]+): ([^.]+)\./g, (_m: string, t: string, l: string) => ECHO_REWRITE(t, l));
-    if (rs) { d.missing = null; d.missingItems = []; }
+    if ((researchBy[d.code] ?? []).length) d.missing = null;
   }
 
   // Attention points: why it matters, not what was answered.
@@ -238,7 +303,8 @@ export function refineContent240(input: QuickscanReport23): QuickscanReport23 & 
   for (const c of v.connections) {
     if (LINKS[c.id]) c.text = w.concepts.has('condens') && LINKS_BRIEF[c.id] ? LINKS_BRIEF[c.id] : LINKS[c.id];
     else if (c.id === 'LINK-VME-KOSTEN' && status) {
-      c.text = `${VME.works[status](works)} ${VME.costs}`;
+      // The VME card already states the works status; the connection explains only the cost relation.
+      c.text = v.coOwnership?.cards.some((k: any) => k.id === 'VME-WORKS') ? VME.costs : `${VME.works[status](works)} ${VME.costs}`;
       for (const n of c.nodes) if (/Aangekondigde|Besproken|Goedgekeurde|Gekende/.test(n.caption)) n.caption = VME.caption[status];
     }
   }
@@ -273,8 +339,9 @@ export function refineContent240(input: QuickscanReport23): QuickscanReport23 & 
   // Energy: full sentences; EPC never as proof of technical state.
   const epc = one(a, 'Q34');
   if (epc && LIB.Q34[epc]) r.v232.energy.text = LIB.Q34[epc].f;
-  r.v232.energy.points = r.v232.energy.points.map((pt: string) => {
-    if (pt.startsWith('Beglazing: ')) { const g = one(p, 'G01'); const i = g ? LIB.G01[g] : undefined; return i ? firstSentence(i.e) ?? pt : pt; }
+  // Answer echoes already integrated in the building-part blocks are not repeated in the energy chapter.
+  r.v232.energy.points = r.v232.energy.points.filter((pt: string) => !/^Volgens uw antwoorden /.test(pt)).map((pt: string) => {
+    if (pt.startsWith('Beglazing: ')) { const g = one(p, 'G01'); const i = g ? LIB.G01[g] : undefined; const e = i ? firstSentence(i.e) : undefined; return e && !w.seen.has(e) ? e : pt; }
     return pt;
   });
 
@@ -298,9 +365,9 @@ export function refineContent240(input: QuickscanReport23): QuickscanReport23 & 
   if (has(p, 'Q30', 'groot', 'verzakking') || has(p, 'Q31', 'groter')) focus.push(F.cracks);
   if (apt) focus.push(F.aptPrivate, F.aptCommon);
   if (rec.productId && !r.v235.acute.length && /^(WS|PLUS)-/.test(rec.reasonCode ?? '')) {
-    const ts = [...new Set(v.findings.filter((f) => !f.safety).slice(0, 3).map((f) => subjects.get(f.id) ?? f.title.toLowerCase()))];
+    const ts = [...new Set(v.findings.filter((f) => !f.safety).slice(0, 3).map((f) => subjects.get(f.id) ?? low(f.title)))];
     const when = buyer(a) ? PRODUCT.whenBuyer : PRODUCT.whenOwner;
-    if (ts.length) rec.motivation = [PRODUCT.motivation(cap(joinNl(ts)), ts.length, when), focus.length ? PRODUCT.focus(joinNl(focus.slice(0, 5).map(low))) : '', PRODUCT.close, has(a, 'Q49', '2w') ? PRODUCT.soon : ''].filter(Boolean).join(' ');
+    if (ts.length) rec.motivation = [PRODUCT.motivation(cap(joinNl(ts)), ts.length > 1 || isPluralSubject(ts[0]), when), focus.length ? PRODUCT.focus(joinNl(focus.slice(0, 5).map(low))) : '', PRODUCT.close, has(a, 'Q49', '2w') ? PRODUCT.soon : ''].filter(Boolean).join(' ');
   }
 
   // Disclaimers: one central closing section; generic limitations removed by meaning (safety and legal texts untouched).
@@ -311,8 +378,21 @@ export function refineContent240(input: QuickscanReport23): QuickscanReport23 & 
     for (const [k, x] of Object.entries(o)) {
       if (PROTECTED_KEYS.has(k)) continue;
       if (typeof x === 'string') { const y = REWRITE[x] ?? stripDisclaimers(x); if (y !== x) o[k] = y; } else deep(x);
+      // A standalone block that only held a generic disclaimer disappears (aboutReport covers it).
+      if (Array.isArray(o[k])) o[k] = o[k].filter((e: unknown) => e !== '');
     }
   };
   deep(r);
-  return { ...r, v240: { version: 'v240', research, skipped, commonSignals, focus } };
+  // Practical action plan (chapter 07): technical priorities, useful documents and future investments, ordered by profile.
+  const x = r.v232;
+  const plan: Plan240 = {
+    order: PLAN_ORDER[buyer(a) ? 'koper' : has(a, 'Q01', 'eigenaar') ? 'eigenaar' : 'interesse'],
+    priorities: (x?.actions.technical ?? v.actions).map((t: any) => ({ title: t.title, text: [t.text, t.next].filter(Boolean).join(' '), icon: t.icon })),
+    documents: (x?.actions.documents ?? []).map((t: any) => ({ title: t.title, text: t.text, icon: t.icon })),
+    future: (x?.phases ?? []).map((ph: any) => ({ title: ph.title, why: ph.why, items: ph.items })),
+  };
+  // Part next steps that the plan already contains verbatim are not repeated in chapter 03.
+  const planText = JSON.stringify(plan);
+  for (const pt of parts) if (pt.next && planText.includes(pt.next)) pt.next = null;
+  return { ...r, v240: { version: 'v240', research, skipped, commonSignals, focus, parts, plan, chapters: CHAPTERS } };
 }

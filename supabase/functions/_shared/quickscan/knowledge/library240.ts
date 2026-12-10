@@ -11,7 +11,7 @@ type Lib = Record<string, Record<string, Insight>>;
 
 /** General technical knowledge, explained once at the first place it is relevant. */
 export const CONCEPTS: Record<string, string> = {
-  condens: 'Waterdamp in de binnenlucht kan neerslaan op de koudste oppervlakken, zoals glas, kaders, plafondhoeken en koudebruggen.',
+  condens: 'Condensatie ontstaat wanneer vochtige binnenlucht in contact komt met een oppervlak waarvan de temperatuur onder het dauwpunt ligt. Voldoende ventilatie en een goede thermische isolatie helpen het risico hierop te beperken.',
   warmteverlies: 'Waar warmte ongecontroleerd weglekt, stijgt het energieverbruik en worden binnenoppervlakken kouder, wat het comfort vermindert.',
   luchtdicht: 'Luchtdichtheid en ventilatie horen samen: hoe beter een woning afgedicht wordt, hoe belangrijker een goed werkende, gecontroleerde ventilatie.',
   infiltratie: 'Water dat via dak, gevel of aansluitingen binnendringt, kan zich eerst onzichtbaar in de constructie verspreiden; de plek van een vlek is daardoor niet altijd de plek van de oorzaak.',
@@ -46,7 +46,7 @@ export const LIB: Lib = {
     bedekking: { f: 'De schade zit aan de dakbedekking zelf, de meest rechtstreekse weg voor regenwater naar binnen.' },
     los: { f: 'Er liggen losse onderdelen in de dakbedekking, die bij wind verder kunnen verschuiven.' },
     randen: { f: 'De problemen zitten aan dakranden of aansluitingen rond schouwen, dakramen en opstanden, waar verschillende materialen en bewegingen samenkomen.' },
-    meerdere: { f: 'Er zijn signalen op meerdere plaatsen; dat kan op algemene veroudering wijzen eerder dan op een plaatselijk incident.' },
+    meerdere: { f: 'Er is schade op verschillende plaatsen van het dak.', e: 'Schade op verschillende plaatsen kan wijzen op algemene veroudering, uitvoeringsproblemen of weersinvloeden.', a: 'Een beoordeling van het volledige dak helpt bepalen of plaatselijk herstel volstaat of een ruimere aanpak aangewezen is.' },
   },
   Q16: {
     nee: { f: 'Onder het dak zijn geen vochtsporen gekend.' },
@@ -58,12 +58,12 @@ export const LIB: Lib = {
     geen: { f: 'Goten en regenwaterafvoer hebben geen gekende problemen.' },
     verstopt: { f: 'De goten zijn regelmatig verstopt.', e: 'Overlopend regenwater kan langs gevel of dakrand terechtkomen waar het niet hoort.', a: 'Regelmatige reiniging en eventueel bladvangers beperken dat.' },
     lekkend: { f: 'De goten lekken of zijn beschadigd.', e: 'Lekkende goten kunnen water geconcentreerd op dezelfde plek van gevel of dakrand brengen en daar vochtschade veroorzaken.', a: 'Laat de goten en hun bevestiging nakijken.' },
-    overstromend: { f: 'De regenwaterafvoer stroomt over.', e: 'Mogelijke oorzaken zijn een verstopping verder in de afvoer of een te kleine capaciteit. Het water kan dan gevel, funderingszone of kelder belasten.', a: 'Laat nagaan waar de afvoer stokt voordat u onderdelen vervangt.' },
+    overstromend: { f: 'De regenwaterafvoer loopt over.', e: 'Een overlopende regenwaterafvoer kan ontstaan door verstoppingen, onvoldoende afvoercapaciteit, een verkeerde uitvoering of uitzonderlijk hevige neerslag. Regelmatig overlopen kan de vochtbelasting van gevels en de funderingszone verhogen.' },
   },
   // ---------- Isolatie ----------
   DI01: {
     degelijk: { f: 'Het dak is recent of aantoonbaar degelijk geïsoleerd.', e: 'Dat beperkt het warmteverlies via het dak, vaak een van de grootste verliesposten.', a: 'Bewaar de attesten of facturen; ze tonen materiaal en dikte bij een latere verkoop of renovatie.' },
-    beperkt: { f: 'Het dak is beperkt of met oudere isolatie geïsoleerd.', k: 'warmteverlies', e: 'Oudere of dunne isolatie houdt merkbaar minder warmte binnen dan hedendaagse oplossingen.', a: A.opbouw },
+    beperkt: { f: 'Het dak is beperkt of met oudere isolatie geïsoleerd.', e: 'De isolerende werking van een dak hangt af van het gebruikte materiaal, de dikte, de aansluiting en de uitvoering.', a: 'Bij oudere of beperkte isolatie is het interessant om na te gaan of bijkomende isolatie het energieverbruik en temperatuurcomfort kan verbeteren.' },
     gedeeltelijk: { f: 'Het dak is gedeeltelijk geïsoleerd.', k: 'warmteverlies', e: 'Niet-geïsoleerde zones laten meer warmte door; op de overgangen kunnen koudere plekken ontstaan. ' + E.koudeZones, a: A.opbouw },
     niet: { f: 'Het dak is niet geïsoleerd.', k: 'warmteverlies', e: 'Via een niet-geïsoleerd dak gaat in de meeste woningen veel warmte verloren, en in de zomer kan het binnen sterk opwarmen.', a: 'Dakisolatie is vaak een van de eerste verbeteringen om te bekijken, zeker in combinatie met eventuele dakwerken.' },
   },
@@ -116,15 +116,15 @@ export const LIB: Lib = {
   },
   AB02: {
     geen: { f: 'In de badkamer zijn geen vochtproblemen gekend.' },
-    beperkt: { f: 'In de badkamer zijn er beperkte vochtsporen of losse voegen.', e: 'Via beschadigde kitvoegen kan water achter tegels of in de vloer terechtkomen.', a: 'Tijdig herstel van voegen en afwerking beperkt dat risico.' },
+    beperkt: { f: 'In de badkamer zijn er vochtsporen of beschadigde voegen.', e: 'Vochtsporen of beschadigde voegen in de badkamer kunnen wijzen op problemen met aansluitingen, ventilatie of de onderliggende waterdichting.', a: 'Tijdige controle helpt om uitbreiding van eventuele vochtschade te beperken.' },
     duidelijk: { f: 'In de badkamer is er duidelijke vochtschade of lekkage.', e: 'Mogelijke oorzaken zijn een gebrekkige waterdichting onder de tegels of een lekkende leiding; gevolgschade kan zich uitbreiden naar onderliggende ruimtes, bij een appartement ook naar de buren.', a: 'Laat de oorzaak opsporen voordat u tegels of voegen vernieuwt.' },
   },
   // ---------- Constructie ----------
   Q30: {
     geen: { f: 'Er zijn geen gekende scheuren of vervormingen.' },
-    haar: { f: 'Er zijn kleine scheuren die volgens u stabiel zijn.', e: 'Kleine scheuren ontstaan vaak door krimp, temperatuurwerking of beperkte zetting en blijven dan tot de afwerking beperkt. Of dat hier zo is, kan online niet beoordeeld worden: richting, breedte, plaats en evolutie bepalen de betekenis.', a: A.evolutie, point: 'Kleine scheuren zijn vaak afwerkingsgerelateerd, maar hun evolutie bepaalt de betekenis.' },
+    haar: { f: 'Er zijn kleine scheuren die volgens u stabiel zijn.', e: 'Kleine scheuren kunnen ontstaan door krimp, temperatuurverschillen of bewegingen tussen materialen. Hun plaats, richting, breedte en evolutie helpen bepalen of het om een oppervlakkig afwerkingsprobleem of een dieperliggend aandachtspunt gaat.', a: A.evolutie, point: 'Plaats, richting, breedte en evolutie van de kleine scheuren bepalen of het om een afwerkingsprobleem of een dieperliggend aandachtspunt gaat.' },
     groot: { f: 'Er zijn grote of toenemende scheuren.', e: 'Zulke scheuren kunnen wijzen op bewegingen in de constructie, bijvoorbeeld door zetting, belasting of waterproblemen in de ondergrond.', a: A.deskundige },
-    verzakking: { f: 'Er is een zichtbare verzakking of vervorming.', e: 'Dat kan wijzen op een beweging van de draagstructuur of de fundering.', a: A.deskundige + ' Plan herstel- of renovatiewerken pas na die beoordeling.' },
+    verzakking: { f: 'Er is een zichtbare verzakking of vervorming.', e: 'Zichtbare verzakkingen of vervormingen kunnen verband houden met de vloeropbouw, draagstructuur of fundering.', a: 'Een deskundige beoordeling is aangewezen om de oorzaak en eventuele gevolgen vast te stellen voordat herstelwerken worden gepland.', point: 'Een zichtbare verzakking of vervorming vraagt een deskundige beoordeling voordat herstelwerken gepland worden.' },
   },
   Q31: {
     nee: { f: 'Voor zover bekend worden de scheuren niet groter.' },
@@ -155,6 +155,25 @@ export const LIB: Lib = {
 };
 
 /** Building parts: which answers are integrated into one paragraph, and in which domain the paragraph appears. */
+/** Windows and glazing: natural composition (main answer + refining follow-up answers). */
+export const WIN = {
+  glass: (g: string) => `Uw ramen zijn voorzien van ${g}.`,
+  noGlass: 'Over het type beglazing is geen informatie beschikbaar.',
+  draught: { tocht: 'tocht of sluitproblemen', beperkt: 'beperkte tocht', duidelijk: 'duidelijke tocht' } as Record<string, string>,
+  combo: (x: string) => `In combinatie met de ${x} kan dit het thermisch comfort verminderen.`,
+  comboNoGlass: (x: string) => `U merkt ${x} aan de ramen; dat kan het thermisch comfort verminderen.`,
+  refined: 'U merkt tocht of sluitproblemen aan de ramen, al blijft de tocht langs gesloten ramen beperkt.',
+  state: { verouderd: 'Het schrijnwerk is verouderd.', beschadigd: 'Het schrijnwerk is beschadigd.', condens: 'Tussen de glasplaten verschijnt condens.' } as Record<string, string>,
+  check: 'Een controle van de raamafstelling, dichtingen en aansluitingen helpt bepalen of gericht onderhoud volstaat of een grotere investering zinvol is.',
+};
+/** Insulation: parts with the same state are named in one sentence. */
+export const INSUL = {
+  part: { DI01: 'het dak', MI01: 'de buitenmuren', VL02: 'de vloer' } as Record<string, string>,
+  state: { degelijk: 'recent of aantoonbaar degelijk geïsoleerd', geisoleerd: 'geïsoleerd', ja: 'geïsoleerd', beperkt: 'beperkt of met oudere isolatie geïsoleerd', gedeeltelijk: 'gedeeltelijk geïsoleerd', niet: 'niet geïsoleerd', nee: 'niet geïsoleerd' } as Record<string, string>,
+  comfort: { kamers: 'Daarbij zijn bepaalde ruimtes moeilijk warm te krijgen, wat met die isolatietoestand kan samenhangen, maar ook met de warmteafgifte of de verdeling van de warmte.', sterk: 'Daarbij merkt u sterke koude of oververhitting; dat kan met die isolatietoestand samenhangen, maar ook met luchtdichtheid, zonwering of warmteafgifte.' } as Record<string, string>,
+  comfortOnly: { kamers: 'Bepaalde ruimtes zijn moeilijk warm te krijgen. Mogelijke oorzaken zijn een plaatselijk groter warmteverlies, een te kleine warmteafgifte of een ongelijke verdeling van de warmte.', sterk: 'U merkt sterke koude of oververhitting. Dat kan samenhangen met isolatie, luchtdichtheid, zonwering of warmteafgifte; meestal spelen meerdere factoren samen.' } as Record<string, string>,
+  comfortNext: 'Ga eerst na welke oorzaak speelt voordat u in de verwarming investeert.',
+};
 export const PARTS: { id: string; domain: 'B' | 'V' | 'E' | 'S'; questions: string[] }[] = [
   { id: 'dak', domain: 'B', questions: ['Q14', 'Q15', 'Q16', 'Q19'] },
   { id: 'gevel', domain: 'B', questions: ['Q18'] },
@@ -165,6 +184,24 @@ export const PARTS: { id: string; domain: 'B' | 'V' | 'E' | 'S'; questions: stri
   { id: 'comfort', domain: 'E', questions: ['Q37'] },
   { id: 'constructie', domain: 'S', questions: ['Q30', 'Q31', 'Q32', 'Q33'] },
 ];
+
+/** Presentation blocks of chapter 03 (title, existing icon, scoring domain, research questions shown in the block). */
+export const PART_META: { id: string; title: string; icon: 'roof' | 'drop' | 'leaf' | 'gear' | 'crack' | 'window' | 'fan' | 'bolt' | 'doc' | 'house' | 'shield' | 'plan' | 'building' | 'pipe' | 'flame'; domain: 'B' | 'V' | 'E' | 'T' | 'S' | 'H'; research: string[] }[] = [
+  { id: 'dak', title: 'Dak en regenwaterafvoer', icon: 'roof', domain: 'B', research: ['Q14', 'Q15', 'Q16', 'Q19'] },
+  { id: 'gevel', title: 'Gevel', icon: 'building', domain: 'B', research: ['Q18'] },
+  { id: 'ramen', title: 'Ramen en beglazing', icon: 'window', domain: 'B', research: ['G01', 'Q20', 'Q21', 'Q22'] },
+  { id: 'vocht', title: 'Vocht en waterinfiltratie', icon: 'drop', domain: 'V', research: ['Q24', 'Q25', 'Q25A', 'Q26', 'Q27', 'M01', 'Q29', 'Q23', 'AB02'] },
+  { id: 'isolatie', title: 'Isolatie en comfort', icon: 'leaf', domain: 'E', research: ['DI01', 'MI01', 'VL02', 'Q37', 'Q34', 'Q35'] },
+  { id: 'verwarming', title: 'Verwarming', icon: 'flame', domain: 'T', research: ['H01', 'H01B', 'H02', 'Q42', 'Q44'] },
+  { id: 'elektriciteit', title: 'Elektriciteit', icon: 'bolt', domain: 'T', research: ['Q41', 'Q40'] },
+  { id: 'ventilatie', title: 'Ventilatie', icon: 'fan', domain: 'T', research: ['V01', 'Q39'] },
+  { id: 'sanitair', title: 'Sanitair en afvoer', icon: 'pipe', domain: 'T', research: ['SL01', 'Q45'] },
+  { id: 'constructie', title: 'Scheuren en vervormingen', icon: 'crack', domain: 'S', research: ['Q30', 'Q32', 'Q33'] },
+  { id: 'historiek', title: 'Renovatiegeschiedenis en asbest', icon: 'plan', domain: 'H', research: ['R01', 'Q04', 'Q04A', 'AS01'] },
+];
+export const CHAPTERS = ['Uw woning in beeld', 'Uw renovatiebarometer', 'Bouwtechnische inzichten', 'Verbanden die het verschil maken', 'Energie en toekomst', 'Uw appartement en de VME', 'Uw praktische actieplan', 'Uw aanbevolen volgende stap', 'Over dit rapport'] as const;
+export const PLAN_ORDER: Record<'koper' | 'eigenaar' | 'interesse', ('priorities' | 'documents' | 'future')[]> = { koper: ['priorities', 'documents', 'future'], eigenaar: ['priorities', 'future', 'documents'], interesse: ['priorities', 'documents', 'future'] };
+export const PLAN_TITLES = { priorities: 'Technische prioriteiten', documents: 'Nuttige documenten', future: 'Toekomstige investeringen' };
 
 // ---------- Vocht ----------
 export const MOIST = {
@@ -219,9 +256,9 @@ export const ELEC = {
   beschadigd: 'Er zijn beschadigde onderdelen aan de elektrische installatie. Dat is een mogelijk veiligheidsrisico; laat ze beoordelen door een elektricien en voer zelf geen herstellingen uit.',
   conformGeen: 'Er zijn geen gekende problemen met de elektriciteit en er is een gunstig keuringsverslag. Het verslag bevestigt de toestand op het moment van de keuring; lees het na op opmerkingen en geldigheidsduur.',
   conform: 'Er is een gunstig keuringsverslag; lees het na op opmerkingen en geldigheidsduur.',
-  beperkt: 'Het keuringsverslag bevat beperkte opmerkingen; die moeten binnen de termijn uit het verslag hersteld worden.',
-  inbreuken: 'Het keuringsverslag vermeldt belangrijke inbreuken; die vragen herstel en een nieuwe keuring binnen de termijn die in het verslag staat.',
-  geenVerslag: 'Er is geen recent keuringsverslag gekend. Bij een verkoop is een keuring verplicht; vraag ernaar.',
+  beperkt: 'Het keuringsverslag bevat beperkte opmerkingen. Het verslag vermeldt welke punten aandacht vragen en of er een termijn of herkeuring aan verbonden is.',
+  inbreuken: 'Het keuringsverslag vermeldt belangrijke inbreuken. Laat de vermelde punten door een elektricien bekijken; het verslag geeft aan welke opvolging en eventuele herkeuring van toepassing zijn.',
+  geenVerslag: 'Er is geen recent keuringsverslag gekend. Een keuringsverslag geeft het beste zicht op de toestand van de installatie; of een keuring verplicht is, hangt af van de situatie, zoals een verkoop of een grondige renovatie.',
   geen: 'Er zijn geen gekende problemen met de elektriciteit.',
 };
 export const SANI = {
@@ -268,7 +305,7 @@ export const RESEARCH: Record<string, string> = {
   Q25A: 'waar het vocht precies optreedt; de plaats bepaalt welke oorzaken mogelijk zijn',
   Q26: 'hoe vaak de vochtplekken optreden; de frequentie helpt om een eenmalig incident van een structureel probleem te onderscheiden',
   Q27: 'wanneer het vocht vooral optreedt; een verband met regen, koude of douchen geeft een belangrijke aanwijzing over de oorsprong',
-  M01: 'of er daadwerkelijk water binnenkomt; binnenkomend water onderscheidt een infiltratie van condensatie of een lekkende leiding',
+  M01: 'of er daadwerkelijk water binnenkomt en in welke omstandigheden; samen met plaats en tijdstip helpt dat om infiltratie, condensatie en een lekkende leiding van elkaar te onderscheiden',
   Q29: 'of er zichtbare schimmel aanwezig is',
   AB02: 'of er vochtsporen in de badkamer zijn',
   Q30: 'eventuele scheuren of vervormingen',
@@ -278,7 +315,7 @@ export const RESEARCH: Record<string, string> = {
   Q35: 'de ouderdom van het EPC; een ouder EPC geeft de huidige toestand mogelijk niet meer correct weer',
   Q37: 'of bepaalde ruimtes moeilijk warm of koel te houden zijn',
   H01: 'welk verwarmingssysteem aanwezig is',
-  H01B: 'welk systeem de woning hoofdzakelijk verwarmt; dat bepaalt op welke installatie leeftijd en onderhoud betrekking hebben',
+  H01B: 'welk systeem de woning hoofdzakelijk verwarmt; de opgegeven leeftijd heeft betrekking op die hoofdverwarming',
   Q44: 'de onderhoudshistoriek van de verwarming; recente onderhoudsattesten tonen of de installatie regelmatig nagekeken werd',
   H02: 'de ouderdom van de hoofdverwarming, die richting geeft aan de verwachte resterende levensduur',
   Q42: 'de werking van de verwarming',
@@ -355,11 +392,11 @@ export const VME = {
 // ---------- Renovatiegeschiedenis, conclusie en product ----------
 export const RENOV = {
   unknownParts: (when: string) => `De laatste grondige renovatie dateert van ${when}, maar welke technische onderdelen daarbij vernieuwd werden, is niet gekend. Een recente renovatie van het interieur betekent niet automatisch dat leidingen, elektriciteit, ventilatie of isolatie mee vernieuwd zijn; facturen of een postinterventiedossier kunnen dat verduidelijken.`,
-  none: 'Bij de laatste renovatie werden volgens u geen technische onderdelen vernieuwd; installaties en leidingen hebben dus vermoedelijk hun oorspronkelijke ouderdom.',
+  none: 'Er zijn geen technische renovaties gekend. Dat betekent niet automatisch dat alle installaties nog oorspronkelijk zijn; facturen, attesten of een postinterventiedossier kunnen verduidelijken welke onderdelen ooit vernieuwd werden.',
 };
 export const PRODUCT = {
   /** Singular/plural agreement is decided by the number of topics. */
-  motivation: (topics: string, n: number, when: string) => `${topics} ${n === 1 ? 'verdient' : 'verdienen'} verdere aandacht ${when}.`,
+  motivation: (topics: string, plural: boolean, when: string) => `${topics} ${plural ? 'verdienen' : 'verdient'} verdere aandacht ${when}.`,
   focus: (xs: string) => `Tijdens een Woningscan ter plaatse besteden we gericht aandacht aan ${xs}.`,
   close: 'Zo krijgt u een duidelijker beeld van de technische aandachtspunten en de mogelijke vervolgstappen.',
   soon: 'Omdat u binnen twee weken verdere stappen wilt zetten, is een tijdige planning aangewezen.',
@@ -375,6 +412,8 @@ export const PRODUCT = {
     moisture: (s: string) => `${s} en de mogelijke oorsprong`,
   },
 };
+/** Plural head nouns: decides "verdient"/"verdienen" by the grammatical subject, not only by array length. */
+export const PLURAL_HEADS = ['vochtplekken', 'scheuren', 'ramen', 'problemen', 'dakonderdelen', 'signalen', 'aandachtspunten', 'goten', 'muren', 'buitenmuren', 'voegen', 'vervormingen', 'gebreken', 'werken', 'installaties', 'leidingen', 'vloeren', 'inbreuken', 'verstoppingen', 'zekeringen', 'sporen', 'vochtsporen'];
 export const SUBJECTS: Record<string, string> = { 'AP-TOCHT': 'de tocht langs het buitenschrijnwerk', 'FND-RAMEN': 'de tocht langs het buitenschrijnwerk', 'AP-VENT': 'de onduidelijke werking van de ventilatie', 'FND-VENT': 'de onduidelijke werking van de ventilatie' };
 /** Domain E without own insulation or comfort answers: refer to where the energy answers are explained. */
 export const ENERGY_REFER = (epc: string | null, glass: boolean) => [epc ? `Het EPC-label ${epc} wordt toegelicht bij de energieprestatie.` : '', glass ? 'De beglazing komt aan bod bij de analyse van de ramen.' : ''].filter(Boolean).join(' ');
