@@ -110,6 +110,7 @@
 
 ## Masterprompt inhoudelijke rapporttransformatie
 - [x] Fase 1: volledige tekstinventaris (/mnt/documents/quickscan-tekstinventaris/fase1-tekstinventaris.md)
-- [ ] Fase 2–9: nieuwe kennisbibliotheek en hoofdstukstructuur als aparte rapportversie (historische rapporten bevroren)
-- [ ] Fase 10–12: PDF-paginering, regressies, tekstinventaris en voorbeeldrapporten
-- [ ] TC06: wacht op exacte antwoorden van David
+- [x] Fase 2–9: kennisbibliotheek en rapportversie qs-report-2.4.0 (inhoud); hoofdstukindeling 01–09 nog open (vraagt eigen layoutversie)
+- [x] Regressies, tekstbibliotheek en voorbeeldrapporten (/mnt/documents/quickscan-2.4.0)
+- [ ] Inhoudelijke goedkeuring David; daarna mailbijlage (send-report) en server naar 2.4.0
+- [x] TC06 als vaste fixture uit QS-20261210-D025300C

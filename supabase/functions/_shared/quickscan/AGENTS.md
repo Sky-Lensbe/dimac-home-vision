@@ -17,3 +17,6 @@
 - The 2.3.9 online/PDF adapters delegate layout to frozen 2.3.8 through a cloned version gate only; this keeps pagination and stored prose identical while browser/server/dashboard selectors explicitly recognize 2.3.9.
 
 - The web material layer is centralized in shared CSS tokens, with route styles consuming those roles; acute admission warnings remain opaque and motion-free so decoration never weakens urgency.
+
+- 2.4.0 runs frozen `composeReport239` and then prose-only `content240.ts`; all answer-dependent expert prose lives in `knowledge/library240.ts` (shared mechanisms explained once, unknowns as research points, one central closing disclaimer) so texts stay consistent between web and PDF and decisions never change.
+- `send-report.ts` and `quickscan-submit` stay on 2.3.9 until 2.4.0 is approved: Lovable auto-deploys edge functions when their imports change, so do not touch server-imported files during preview work.
