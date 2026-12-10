@@ -1,0 +1,79 @@
+{
+ "source": "Read-only copy of stored submission QS-20261210-D025300C (qs-questions-2.3.6, qs-rules-2.3.4, qs-report-2.3.9); original record unchanged.",
+ "reportNumber": "QS-20261210-D025300C",
+ "stored": {
+  "score": 45,
+  "category": "verhoogd",
+  "package": "woningscan",
+  "drone": false,
+  "reportVersion": "qs-report-2.3.9",
+  "ruleVersion": "qs-rules-2.3.4"
+ },
+ "answers": {
+  "A01": "enkele",
+  "A02": "besproken",
+  "A03": "onbekend",
+  "A04": "onbekend",
+  "A05": [
+   "geen"
+  ],
+  "A06": [
+   "dak",
+   "balkons"
+  ],
+  "A07": "besproken",
+  "AS01": "onbekend",
+  "BJ01": "vanaf2001",
+  "CD01": "onbekend",
+  "CL01": "onbekend",
+  "FL01": "a",
+  "FL02": "a",
+  "G01": "dubbel",
+  "H01": [
+   "gas"
+  ],
+  "H02": "11-20",
+  "H03": [
+   "radiatoren"
+  ],
+  "M01": "onbekend",
+  "O02": "100-149",
+  "Q01": "koper",
+  "Q02": "appartement",
+  "Q03": "1991-2010",
+  "Q04A": [
+   "onbekend"
+  ],
+  "Q06": [
+   "epc",
+   "keuring"
+  ],
+  "Q20": "tocht",
+  "Q21": "nee",
+  "Q22": "beperkt",
+  "Q24": "vochtplekken",
+  "Q25A": [
+   "plafond"
+  ],
+  "Q26": "onbekend",
+  "Q27": "onbekend",
+  "Q30": "haar",
+  "Q34": "c",
+  "Q35": "onbekend",
+  "Q39": "beperkt",
+  "Q40": "conform",
+  "Q41": "geen",
+  "Q42": "normaal",
+  "Q43": "nee",
+  "Q44": "onbekend",
+  "Q46A": [
+   "geen"
+  ],
+  "Q48": "ja",
+  "Q49": "2w",
+  "R01": "0-5",
+  "SC01": "gemeenschappelijk",
+  "ST01": "nee",
+  "V01": "mechanisch"
+ }
+}
