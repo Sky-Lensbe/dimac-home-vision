@@ -107,3 +107,9 @@
 - [ ] WP3 volledige regressies, desktop/mobiel, PDF en validatierapport
 - [ ] Publicatie en serveruitrol — wachten op expliciete goedkeuring; niet uitvoeren
 - [ ] Overige backlogauditpunten — buiten deze opdracht, behouden
+
+## Masterprompt inhoudelijke rapporttransformatie
+- [x] Fase 1: volledige tekstinventaris (/mnt/documents/quickscan-tekstinventaris/fase1-tekstinventaris.md)
+- [ ] Fase 2–9: nieuwe kennisbibliotheek en hoofdstukstructuur als aparte rapportversie (historische rapporten bevroren)
+- [ ] Fase 10–12: PDF-paginering, regressies, tekstinventaris en voorbeeldrapporten
+- [ ] TC06: wacht op exacte antwoorden van David
