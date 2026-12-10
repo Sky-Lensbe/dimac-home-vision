@@ -1,3 +1,4 @@
+import { BRAND, brandAssetUrl } from "../supabase/functions/_shared/brand/assets.js";
 import { cp, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -14,6 +15,16 @@ async function buildSite(discoveredPages, config) {
   }
   await cp("src/assets", "dist/assets", { recursive: true });
   await cp("public", "dist", { recursive: true, force: true });
+  await writeFile("dist/manifest.json", JSON.stringify({
+    id: "/", name: "Dimac", short_name: "Dimac", lang: "nl-BE",
+    start_url: "/", scope: "/", display: "standalone",
+    theme_color: "#ffffff", background_color: "#ffffff",
+    icons: [
+      { src: brandAssetUrl(BRAND.icon192), sizes: "192x192", type: BRAND.icon192.content_type, purpose: "any" },
+      { src: brandAssetUrl(BRAND.icon512), sizes: "512x512", type: BRAND.icon512.content_type, purpose: "any" },
+      { src: brandAssetUrl(BRAND.maskable), sizes: "512x512", type: BRAND.maskable.content_type, purpose: "maskable" },
+    ],
+  }, null, 2));
   const withdrawalTemplate = await readFile("public/modelformulier-herroeping.txt", "utf8");
   const companyFields = {
     "__COMPANY_LEGAL_NAME__": siteManifest.company.legalName,
@@ -133,8 +144,9 @@ async function buildSite(discoveredPages, config) {
         (name) =>
           `<link rel="preload" href="/frontend/${name}.css" as="fetch" crossorigin="anonymous" />`,
       ),
-      '<link rel="icon" href="/assets/favicon-small.png" type="image/png" />',
-      '<link rel="apple-touch-icon" href="/favicon.png" />',
+      `<link rel="icon" href="${BRAND.favicon}" type="image/png" />`,
+      `<link rel="apple-touch-icon" href="${brandAssetUrl(BRAND.icon192)}" />`,
+      `<link rel="manifest" href="${BRAND.manifest}" />`,
       `<link rel="canonical" href="${canonical}" />`,
       ...(page.name === "woningscan" ? [
         `<script type="application/ld+json" data-page-breadcrumbs>${JSON.stringify({

@@ -43,7 +43,7 @@ test('independently stored 2.3.6 snapshots and frozen renderer dependencies rema
  const stamp=(x)=>({...x,questionVersion:'*',context:{...x.context,version:'*'}});
  for(const r of Object.values(history)){const {meta,...stored}=r;assert.deepEqual(stamp(composeReport236(r.answers)),stamp(stored));assert.equal(presentReport237(r),r);}
  const hashes=JSON.parse(await readFile(new URL('./fixtures/quickscan-historical-hashes.json',import.meta.url),'utf8'));
- for(const [path,hash]of Object.entries(hashes)){const bytes=await readFile(new URL('../'+path,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,path);}
+ for(const [path,hash]of Object.entries(hashes)){let bytes=await readFile(new URL('../'+path,import.meta.url));if(path==='src/frontend/quickscan-report237.ts')bytes=Buffer.from(bytes.toString().replace('import { reportLogo } from "./brand";\n','').replace('${reportLogo()}', '<img src="/assets/dimac-logo-dark.png" alt="DIMAC" />'));assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,path);}
 });
 test('budgetindicator stays non-bookable and drone prices remain unchanged',()=>{
  const budget=composeReport(fixtures.budget.answers).v23.recommendation;

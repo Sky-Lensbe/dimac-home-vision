@@ -87,6 +87,7 @@
   --line: hsl(220 10% 12% / .1);
   --accent: #d7641d;
   --accent-soft: hsl(24 100% 97%);
+  --brand-reflection: linear-gradient(110deg, transparent 24%, hsl(0 0% 100% / .38) 44%, hsl(24 76% 48% / .24) 57%, transparent 76%);
   --serif: "Playfair Display", Georgia, serif;
   --sans: Inter, Arial, sans-serif;
 }
@@ -145,7 +146,14 @@ h3 { font-size: clamp(1.35rem, 2.4vw, 2rem); }
 .site-header { position: fixed; z-index: 50; inset: 0 0 auto; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(2px); }
 .site-header__inner { display: flex; height: 80px; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 12px; font-family: var(--serif); font-size: 19px; letter-spacing: .08em; }
-.brand img { width: 88px; height: 60px; object-fit: contain; }
+.brand { padding: 8px 12px; margin-inline: -12px; }
+.brand-visual { position: relative; display: block; width: 64px; height: 64px; overflow: hidden; border-radius: 50%; }
+.brand img { width: 64px; height: 64px; object-fit: contain; }
+.brand-reflection { position: absolute; inset: 0; pointer-events: none; background: var(--brand-reflection); transform: translateX(-115%); opacity: 0; }
+.brand:hover .brand-reflection { animation: brand-light .85s ease-in-out; }
+@keyframes brand-light { 0% { transform: translateX(-115%); opacity: 0; } 25%, 65% { opacity: .6; } 100% { transform: translateX(115%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .brand-reflection { display: none; } }
+@media print { .brand-reflection { display: none; } }
 .desktop-nav { display: flex; align-items: center; gap: 32px; }
 .desktop-nav a { position: relative; padding: 8px 0; color: hsl(220 10% 12% / .8); font-size: 13px; letter-spacing: .025em; transition: color .2s; }
 .desktop-nav a::after { position: absolute; right: 0; bottom: 3px; left: 0; height: 1px; background: var(--accent); content: ""; transform: scaleX(0); transform-origin: right; transition: transform .25s; }

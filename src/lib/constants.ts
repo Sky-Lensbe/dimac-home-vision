@@ -1,4 +1,5 @@
 import manifest from "../manifest.json" with { type: "json" };
+import { BRAND, brandAssetUrl } from "../../supabase/functions/_shared/brand/assets.js";
 
 declare const process: {
   env: {
@@ -39,7 +40,7 @@ export const COMPANY = {
   displayDomain: new URL(manifest.siteUrl).host,
   /** Stabiele identiteit voor structured data, één entiteit voor de hele site. */
   id: `${SITE_URL}/#organisatie`,
-  logo: absoluteUrl(manifest.logo),
+  logo: brandAssetUrl(BRAND.web),
   image: absoluteUrl(manifest.image),
 } as const;
 

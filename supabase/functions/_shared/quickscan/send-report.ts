@@ -1,3 +1,4 @@
+import { BRAND, brandAssetUrl } from "../brand/assets.js";
 import { renderSnapshotPdf as render236 } from "./pdf/render236.ts";
 import { renderSnapshotPdf as render237 } from "./pdf/render237.ts";
 import { renderSnapshotPdf as render238 } from "./pdf/render238.ts";
@@ -13,7 +14,6 @@ import { reportEmail } from "./delivery.ts";
 
 const ASSET_BASE = "https://id-preview--9898680e-4724-4e20-8227-2a5082382f19.lovable.app/__l5e/assets-v1";
 const ASSETS: Record<string, string> = {
-  "dimac-logo.jpg": "eac0e65c-d1d6-415e-8f37-ce51fbc93e7d",
   "PlayfairDisplay-Regular.ttf": "825c3cfc-9327-4ef2-b563-b89261eb309c",
   "PlayfairDisplay-SemiBold.ttf": "4165c84c-1c29-415c-b7ae-79f7a0113a8f",
   "Inter-Regular.ttf": "2788c9b1-ed65-497a-bb5d-fdc86391ff74",
@@ -27,7 +27,7 @@ export async function sendReportMail(snapshot: any, meta: { reportNumber: string
   const deps = {
     jsPDF,
     categories: ["Beperkte renovatiesignalen", "Enkele aandachtspunten", "Verhoogde renovatiesignalen", "Prioritaire beoordeling aanbevolen"].map((label) => ({ label })),
-    assets: { logo: ["dimac-logo.jpg"], fonts: { serif: ["PlayfairDisplay-Regular.ttf", "PlayfairDisplay-SemiBold.ttf"], sans: ["Inter-Regular.ttf", "Inter-SemiBold.ttf"] }, art: { building: ["dimac-gebouw.png"], house: ["dimac-woning.png"] } },
+    assets: { logo: [BRAND.pdf.url], fonts: { serif: ["PlayfairDisplay-Regular.ttf", "PlayfairDisplay-SemiBold.ttf"], sans: ["Inter-Regular.ttf", "Inter-SemiBold.ttf"] }, art: { building: ["dimac-gebouw.png"], house: ["dimac-woning.png"] } },
     absoluteUrl: (path: string) => /^https?:/.test(path) ? path : `https://www.dimac.be${path}`,
     withReportRef: (path: string, number: string) => {
       const [base, hash] = path.split("#");
@@ -39,6 +39,11 @@ export async function sendReportMail(snapshot: any, meta: { reportNumber: string
   // 2.3.4-rapporten krijgen de nieuwe premium renderer; 2.3.3 behoudt haar eigen renderpad.
   const render = snapshot?.reportVersion === "qs-report-2.3.8" ? render238 : snapshot?.reportVersion === "qs-report-2.3.7" ? render237 : snapshot?.reportVersion === "qs-report-2.3.6" ? render236 : snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
   const pdf = await render(snapshot, meta, deps as never, { strictAssets: true, load: async (name: string) => {
+    if (name === BRAND.pdf.url) {
+      const response = await fetch(brandAssetUrl(BRAND.pdf));
+      if (!response.ok) throw new Error(`ASSET_FAILED logo ${response.status}`);
+      return response.arrayBuffer();
+    }
     const id = ids[name];
     if (!id) throw new Error(`ASSET_UNKNOWN ${name}`);
     const r = await fetch(`${ASSET_BASE}/${id}/${name}`);
@@ -49,6 +54,6 @@ export async function sendReportMail(snapshot: any, meta: { reportNumber: string
   if (String.fromCharCode(...bytes.slice(0, 4)) !== "%PDF") return { status: "failed" as const, detail: "PDF ongeldig" };
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  const mail = reportEmail(firstName, meta.reportNumber, "https://dimac-home-vision.lovable.app/logo-dimac.png");
+  const mail = reportEmail(firstName, meta.reportNumber, brandAssetUrl(BRAND.web));
   return await sendMail({ ...mail, ...reportMailEnvelope(email), attachments: [{ filename: `DIMAC-Quickscan-${meta.reportNumber}.pdf`, content: btoa(bin) }] }, `quickscan-report-${meta.reportNumber}`);
 }

@@ -19,9 +19,10 @@
 - Quickscan question visibility is resolved by the bounded fixpoint resolver in `engine.ts` (throws `ResolverError` on non-convergence; `isComplete()` fails closed), and the questionnaire tracks the current question by ID so newly activated earlier questions are asked afterwards, never by jumping.
 - Legal/EPC/asbestos facts live only in `_shared/quickscan/legal.ts` with a source URL and verification date; reports cite them and never compute personal deadlines.
 - PDF snapshot layout lives in runtime-neutral `_shared/quickscan/pdf` with injected assets and formatting; browser adapters dispatch by stored report version, keeping historical rendering frozen and strict server asset validation so mail never silently substitutes fonts or omits the logo. Frozen local history is not proof of original release provenance.
-- Browser PDF adapters load original bundled assets on the current host; immutable asset bytes and versioned renderers preserve historical PDF layout, while server asset URLs stay unchanged.
+- PDF adapters share immutable brand assets; bundled fonts/art and historical renderer layouts stay frozen.
 - User-facing information coverage is a report-only additive extension; never use it as a scoring or product-routing input, so more truthful display levels cannot change recommendations.
 - Version 2.3.4 browser and PDF presentation share `presentation234.ts`, which clones stored prose without recalculation; historical versions bypass it so editorial changes never mutate snapshots or decisions.
 - Legacy delivery preparation uses dependency-injected worker ports and a non-applied SQL proposal under docs; absent provider/database adapters keep it inactive until separately approved configuration and migration. Ambiguous provider outcomes require reconciliation rather than blind retry.
 - Legal pages share `src/frontend/pages/legal.ts` and frontend-only policy constants; prices are read from the existing catalog, and legal display values must never trigger billing, deletion or alter Quickscan decisions.
 - Browser media uses original binaries copied from `src/assets` by the Rollup build; retain CDN pointers for server PDFs and prior previews, since deleting CDN originals breaks those consumers.
+

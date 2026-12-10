@@ -93,3 +93,9 @@
 - [x] Uitsluitend quickscan-submit uitgerold na geslaagde frontendverificatie; GET 405/lege POST 400 en bronversies vastgelegd
 - [x] Live keten na uitrol herhaald; uitrolrapport met PDF-pariteit en verificatiegrenzen opgeleverd; manuele acceptatie blijft bij David
 - [x] Vergelijking screenshots/pagina’s, bewijs en resterende grenzen opleveren; werkpakket 5 niet starten
+
+## Liquid Glass-merkidentiteit — 10 december 2026
+- [x] Centrale transparante website- en PDF-logo’s, herbruikbare weergave en subtiele reflectie
+- [x] Favicon, versiegebonden manifest en veilige maskable-iconen
+- [x] Desktop/mobiel, homeknop, manifest, 15 synthetische PDF’s en transparantie gecontroleerd; referentiepaginering 7/8/9/8/6; Chromium/Firefox PDF-proeven, volledige driebrowserreeks tijdslimiet
+- [x] 157 gerichte tests geslaagd, één bestaande opt-in overgeslagen; automatische build OK; geen publicatietool, serveruitrol of mails

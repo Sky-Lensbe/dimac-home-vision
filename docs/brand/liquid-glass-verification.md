@@ -1,0 +1,12 @@
+# Liquid Glass — verificatie 10 december 2026
+
+- Website/navigatie/footer en alle online Quickscan-rapportversies gebruiken herbruikbare Liquid Glass-markup. Homefunctie behouden. 64px vierkant met 8px verticale witruimte in bestaande 80px navigatie; alleen reflectie-overlay beweegt, nooit het beeld. Reduced motion en print schakelen reflectie uit.
+- Eén centrale bron `_shared/brand/assets.js` voor CDN-pointers, metadata, manifest, PDF-download, mailadapter en lokale server-PDF-controle. Oude CDN-assets niet verwijderd; eerdere deployments blijven intact.
+- Aangeleverde “2048.png” bleek intern WebP van 1920×1920. Verliesvrij naar echte transparante PNG omgezet; bytes gecontroleerd (PNG-signatuur), PDF bevat alpha-masker.
+- PDF-renderers, rapportinhoud, typografie, illustraties, engine, catalogus en veiligheid niet gewijzigd. Alle opgeslagen versies gebruiken hetzelfde nieuwe logo via dependency injection.
+- Favicon lokaal 64px, PNG en ICO; head-verwijzing versiegebonden. Manifest automatisch uit centrale bron opgebouwd, aangeleverde 192/512 iconen met purpose any, aparte maskable 512 met ronde afbeelding maximaal 368px (straal 184 < veilige straal 204,8). Geen app-shell service worker toegevoegd; unieke CDN-adressen voorkomen oude logo-cache. OS-installatie/actualisatie van bestaande app-iconen niet getest.
+- Desktop 1280px en mobiel 390px: Home, Woningscan, Quickscan, natuurlijke beeldbreedte 512, onvervormd beeld, homeknop en manifest gecontroleerd. Screenshots visueel bekeken.
+- 15 synthetische PDFs gegenereerd, inclusief historisch 2.3–2.3.7 en acute veiligheidsvarianten. TC01–TC05: 7/8/9/8/6 pagina’s, transparantie daadwerkelijk ingebed. Bestaande print/browserreeks bereikte Chromium en Firefox desktop/mobiel; volledige driebrowserreeks niet voltooid binnen tijdslimiet. Native printdialoog niet getest.
+- Gerichte tests: 129 + 28 geslaagd, één bestaande opt-in overgeslagen; automatische build OK. Historische bronhashcontrole normaliseert uitsluitend de expliciet goedgekeurde vervanging van logo-markup; alle overige bytes blijven gecontroleerd.
+- Geen leads, mails, databasewijzigingen, serveruitrol of Lovable-publicatietool gebruikt. Mail-PDF-adapter is voorbereid maar productie blijft de eerder uitgerolde code gebruiken tot afzonderlijk goedgekeurde uitrol.
+- Bestaande GitHub Pages-workflow publiceert main-pushes automatisch. Deze workflow is niet aangepast; de platformgestuurde code-synchronisatie kan die workflow activeren. Geen bevestiging van een productiepublicatie gegeven.

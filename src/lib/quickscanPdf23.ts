@@ -1,3 +1,4 @@
+import { BRAND, brandAssetUrl } from "../../supabase/functions/_shared/brand/assets.js";
 import { renderSnapshotPdf as render236 } from "../../supabase/functions/_shared/quickscan/pdf/render236";
 import { renderSnapshotPdf as render237 } from "../../supabase/functions/_shared/quickscan/pdf/render237";
 import { renderSnapshotPdf as render238 } from "../../supabase/functions/_shared/quickscan/pdf/render238";
@@ -16,7 +17,7 @@ import { renderSnapshotPdf as historicalPdf } from "../../supabase/functions/_sh
 export type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 import type { PdfLoadOptions } from "../../supabase/functions/_shared/quickscan/pdf/render233";
 
-const logoAsset = "/assets/dimac-logo.jpg";
+
 const playfairRegular = "/assets/fonts/PlayfairDisplay-Regular.ttf";
 const playfairSemi = "/assets/fonts/PlayfairDisplay-SemiBold.ttf";
 const interRegular = "/assets/fonts/Inter-Regular.ttf";
@@ -24,7 +25,7 @@ const interSemi = "/assets/fonts/Inter-SemiBold.ttf";
 const artBuilding = "/assets/dimac-gebouw.png";
 const artHouse = "/assets/dimac-woning.png";
 export const PDF_ASSETS = {
-  logo: [logoAsset, "/logo-dimac.png"],
+  logo: [brandAssetUrl(BRAND.pdf)],
   fonts: { serif: [playfairRegular, playfairSemi], sans: [interRegular, interSemi] },
   art: { building: [artBuilding], house: [artHouse] },
 };
@@ -36,7 +37,7 @@ export const pdfDependencies: PdfDependencies = {
 export function reportPdfModel(r: QuickscanReport23, meta: ReportMeta) {
   return snapshotModel(r, meta, pdfDependencies);
 }
-/** Load bundled original assets on the current host, independent of Lovable asset routes. */
+/** Load immutable brand assets and original bundled fonts/art without changing the renderer. */
 async function loadPdfAsset(url: string): Promise<ArrayBuffer> {
   const response = await fetch(url);
   if (!response.ok || response.headers.get("content-type")?.includes("text/html")) throw new Error("PDF asset unavailable");

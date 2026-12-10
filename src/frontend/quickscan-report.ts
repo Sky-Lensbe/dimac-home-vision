@@ -1,3 +1,4 @@
+import { reportLogo } from "./brand";
 import { CATEGORIES, type QuickscanReport } from "../lib/quickscan";
 import { formatEuro, VAT_LABEL } from "../data/woningscan";
 import { withReportRef, type IconId, type QuickscanReport23, type ReportV232, type ReportV233, type ReportV234 } from "../lib/quickscanReport";
@@ -52,7 +53,7 @@ function safety(report: QuickscanReport) {
 
 function page(number: number, reportNumber: string, content: unknown) {
   return html`<section class="report-page">
-    <header><img src="/assets/dimac-logo-dark.png" alt="DIMAC" /><span>Woningscan / Quickscan</span><span>0${number} / 03</span></header>
+    <header>${reportLogo()}<span>Woningscan / Quickscan</span><span>0${number} / 03</span></header>
     <div class="report-page__content">${content}</div>
     <footer><span>Bouwkundige expertise voor een zekere woning</span><span>${reportNumber}</span></footer>
   </section>`;

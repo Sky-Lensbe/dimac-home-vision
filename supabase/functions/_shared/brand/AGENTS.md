@@ -1,0 +1,2 @@
+- Keep asset pointers centralized in assets.js for browser, mail, local PDF checks and generated head/manifest metadata; immutable URLs prevent stale logos without changing historical renderers.
+- Keep the favicon as a small local file; manifest-only home-screen support has no app-shell service worker, so previews cannot become trapped in caches.

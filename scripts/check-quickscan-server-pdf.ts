@@ -1,3 +1,4 @@
+import { BRAND, brandAssetUrl } from "../supabase/functions/_shared/brand/assets.js";
 /** Local Node.js probe. No backend access, deployment or provider connection.
  * node --import ./test/register.js scripts/check-quickscan-server-pdf.ts
  * <snapshot.json> <asset-directory> <output.pdf>
@@ -23,7 +24,7 @@ const snapshot = JSON.parse(await readFile(snapshotPath, "utf8"));
 const dependencies = {
   jsPDF,
   categories: ["Beperkte renovatiesignalen", "Enkele aandachtspunten", "Verhoogde renovatiesignalen", "Prioritaire beoordeling aanbevolen"].map((label) => ({ label })),
-  assets: { logo: ["dimac-logo.jpg"], fonts: { serif: ["PlayfairDisplay-Regular.ttf", "PlayfairDisplay-SemiBold.ttf"], sans: ["Inter-Regular.ttf", "Inter-SemiBold.ttf"] }, art: { building: ["dimac-gebouw.png"], house: ["dimac-woning.png"] } },
+  assets: { logo: [BRAND.pdf.url], fonts: { serif: ["PlayfairDisplay-Regular.ttf", "PlayfairDisplay-SemiBold.ttf"], sans: ["Inter-Regular.ttf", "Inter-SemiBold.ttf"] }, art: { building: ["dimac-gebouw.png"], house: ["dimac-woning.png"] } },
   absoluteUrl: (path: string) => /^https?:/.test(path) ? path : `https://www.dimac.be${path}`,
   withReportRef: (path: string, number: string) => {
     const [base, hash] = path.split("#");
@@ -35,6 +36,11 @@ const dependencies = {
 const render = snapshot.reportVersion === "qs-report-2.3.8" ? render238 : snapshot.reportVersion === "qs-report-2.3.7" ? render237 : snapshot.reportVersion === "qs-report-2.3.6" ? render236 : snapshot.reportVersion === "qs-report-2.3.5" ? render235 : snapshot.reportVersion === "qs-report-2.3.4" ? render234 : snapshot.reportVersion === "qs-report-2.3.3" ? renderSnapshotPdf : historical;
 const meta = snapshot.meta ?? { reportNumber: "QS-20261109-ABC12345", name: "Synthetisch", municipality: "Diest", date: "2026-11-09" };
 const pdf = await render(snapshot, meta, dependencies, { strictAssets: true, load: async (name: string) => {
+  if (name === BRAND.pdf.url) {
+    const response = await fetch(brandAssetUrl(BRAND.pdf));
+    if (!response.ok) throw new Error(`Brand logo unavailable: ${response.status}`);
+    return response.arrayBuffer();
+  }
   const bytes = await readFile(path.join(assetsPath, name));
   return Uint8Array.from(bytes).buffer;
 } });
