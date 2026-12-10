@@ -71,7 +71,15 @@ export function moisture240(a: Answers, p: Answers, w: Writer): { analysis: stri
   // Every selected location is interpreted; locations sharing a mechanism are explained together.
   const byMech = new Map<string, string[]>();
   for (const l of locIds) for (const m of MOIST.mech[l] ?? []) byMech.set(m, [...(byMech.get(m) ?? []), l]);
-  for (const [m, ls] of byMech) out.push(MOIST.mechText[m](joinNl(ls.map((x) => MOIST.loc[x]))));
+  // Group mechanisms by identical location sets so each location set gets one sentence.
+  const byLocs = new Map<string, string[]>();
+  for (const [m, ls] of byMech) byLocs.set(ls.join('|'), [...(byLocs.get(ls.join('|')) ?? []), m]);
+  for (const [key, ms] of byLocs) {
+    const wh = joinNl(key.split('|').map((x) => MOIST.loc[x]));
+    const phrased = ms.filter((m) => MOIST.mechPhrase[m]).map((m) => MOIST.mechPhrase[m]);
+    for (const m of ms.filter((m) => !MOIST.mechPhrase[m])) out.push(MOIST.mechText[m](wh));
+    if (phrased.length > 1) out.push(MOIST.causes(wh, joinNl(phrased))); else if (phrased.length) out.push(MOIST.cause(wh, phrased[0]));
+  }
   if (byMech.has('condensatie') || has(p, 'Q24', 'terugkerend')) { const c = w.concept('condens'); if (c) out.push(c); }
   if (byMech.has('infiltratie')) { const c = w.concept('infiltratie'); if (c) out.push(c); }
   // Time profile: one-off (historic), recurring or permanent, plus the moment it occurs.

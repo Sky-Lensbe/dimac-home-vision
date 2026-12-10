@@ -180,6 +180,9 @@ export const MOIST = {
     grond: (w: string) => `Bij vocht ${w} kan het om grondwater, een gebrekkige waterdichting, de afwatering rond het gebouw of zomercondensatie gaan.`,
     algemeen: (_w: string) => 'Vocht in meerdere ruimtes kan wijzen op een algemene vochtbelasting, zoals veel waterdamp en onvoldoende ventilatie, maar ook op meerdere afzonderlijke bronnen.',
   } as Record<string, (where: string) => string>,
+  mechPhrase: { infiltratie: 'binnendringend water via dak, gevel of aansluitingen', condensatie: 'condensatie op een koud oppervlak', leiding: 'een lekkende leiding of een bovenliggende ruimte', opstijgend: 'vocht dat onderaan de muur uit de grond opstijgt', grond: 'grondwater, een gebrekkige waterdichting, de afwatering rond het gebouw of zomercondensatie' } as Record<string, string>,
+  causes: (where: string, xs: string) => `Bij vocht ${where} zijn verschillende oorzaken mogelijk: ${xs}.`,
+  cause: (where: string, x: string) => `Bij vocht ${where} kan ${x} de oorzaak zijn.`,
   mold: { plaatselijk: 'plaatselijk zichtbare schimmel', meerdere: 'zichtbare schimmel op meerdere plekken', ruimtes: 'zichtbare schimmel in verschillende ruimtes' } as Record<string, string>,
   /** Time profile: current, historic, recurring. */
   freq: { eenmalig: 'Het ging volgens u om een eenmalig voorval; nagaan of de plek sindsdien droog blijft, helpt om een afgesloten incident van een terugkerend probleem te onderscheiden.', afentoe: 'Het probleem keert af en toe terug', regelmatig: 'Het probleem keert regelmatig terug', voortdurend: 'Het probleem is vrijwel voortdurend aanwezig' } as Record<string, string>,
@@ -265,7 +268,7 @@ export const RESEARCH: Record<string, string> = {
   Q25A: 'waar het vocht precies optreedt; de plaats bepaalt welke oorzaken mogelijk zijn',
   Q26: 'hoe vaak de vochtplekken optreden; de frequentie helpt om een eenmalig incident van een structureel probleem te onderscheiden',
   Q27: 'wanneer het vocht vooral optreedt; een verband met regen, koude of douchen geeft een belangrijke aanwijzing over de oorsprong',
-  M01: 'of er daadwerkelijk water binnenkomt; dat onderscheidt een infiltratie van condensatie of een lekkende leiding',
+  M01: 'of er daadwerkelijk water binnenkomt; binnenkomend water onderscheidt een infiltratie van condensatie of een lekkende leiding',
   Q29: 'of er zichtbare schimmel aanwezig is',
   AB02: 'of er vochtsporen in de badkamer zijn',
   Q30: 'eventuele scheuren of vervormingen',
@@ -418,14 +421,17 @@ export const DISCLAIMER_PATTERNS: RegExp[] = [
 
 /** Documented handling of answers that do not get an own library entry (coverage audit). */
 export const HANDLING: Record<string, string> = {
-  _profile: 'Profiel- en contextvragen (Q01–Q03, BJ01, O01, O02, K01, B01, ST01, FL01, FL02): sturen vraagzichtbaarheid, juridische toelichting en tekstkeuze (koper/eigenaar), geen eigen alinea.',
-  _history: 'Renovatiegeschiedenis (R01, Q04, Q04A, Q05–Q13, Q13A, Q07, Q07A): recente renovatie zonder gekende technische onderdelen of zonder vernieuwde onderdelen krijgt RENOV-tekst; onbekend wordt onderzoekspunt; overige waarden blijven in de bevroren 2.3.8-tekst.',
+  _profile: 'Profiel- en contextvragen (Q01, Q02, Q03, BJ01, O01, O02, K01, B01, ST01, FL01, FL02): sturen vraagzichtbaarheid, juridische toelichting en tekstkeuze (koper/eigenaar), geen eigen alinea.',
+  _history: 'Renovatiegeschiedenis (R01, Q04, Q04A, Q05, Q06, Q07, Q07A, Q08, Q09, Q10, Q11, Q12, Q13, Q13A): recente renovatie zonder gekende technische onderdelen of zonder vernieuwde onderdelen krijgt RENOV-tekst; onbekend wordt onderzoekspunt; overige waarden blijven in de bevroren 2.3.8-tekst.',
   _moisture: 'Vocht (Q24, Q25, Q25A, Q26, Q27, Q29, M01, Q28, KV01): samengesteld door moisture240 met alle locaties per mechanisme; Q24=geen geeft geen alinea; onbekend wordt onderzoekspunt; KV01 bij appartementen gaat naar de mede-eigendom.',
   _installs: 'Installaties (H01, H01B, H02, H03, Q42, Q43, Q44, Q41, Q40, V01, Q39, SL01, RI01, Q45, AK01, AB01): HEAT/ELEC/SANI/ventilationInsight; gas, CO en rook blokkeren het rapport (veiligheid 2.3.9); H03, RI01, AK01, AB01 en SL01=0-15/16-25/gedeeltelijk blijven zonder eigen alinea.',
   _asbestos: 'Asbest (AS01, AS02): juridische toelichting uit legal.ts; AS01=onbekend wordt onderzoekspunt.',
   _energy: 'EPC (Q34, Q35): energieblok met LIB.Q34; Q35 onbekend wordt onderzoekspunt; Q38 verfijnt alleen de bevroren comforttekst.',
-  _vme: 'Mede-eigendom (A01–A07, CD01, CL01, SC01): vmeStatus() bepaalt de status met voorrang voor A07; teksten uit VME; tegenstrijdigheden worden een informatiepunt.',
-  _plans: 'Plannen en timing (Q46, Q46A, VL03, Q47–Q50): sturen productkeuze en drone in de bevroren beslislaag; Q49=2w voegt PRODUCT.soon toe.',
+  _vme: 'Mede-eigendom (A01, A02, A03, A04, A05, A06, A07, CD01, CL01, SC01): vmeStatus() bepaalt de status met voorrang voor A07; teksten uit VME; tegenstrijdigheden worden een informatiepunt.',
+  _plans: 'Plannen en timing (Q46, Q46A, VL03, Q47, Q48, Q49, Q50): sturen productkeuze en drone in de bevroren beslislaag; Q49=2w voegt PRODUCT.soon toe.',
   _safety: 'Q14=los blijft een veiligheidssignaal met eigen tekst; SAFE-meldingen blijven ongemoeid.',
+  _access: 'Bereikbaarheid en drone (Q17, Z01): sturen uitsluitend de bevroren drone- en productlogica; geen eigen alinea, zodat geen technische toestand wordt verondersteld.',
+  _floor: 'Vloeropbouw (VL01) en VL02=nvt: context voor de bevroren vloerverwarmingslogica; geen eigen alinea.',
+  _negatives: 'Ontkennende antwoorden zonder kennisinhoud (Q21, Q23, Q32, Q33 = nee): bewust stil, omdat een alinea alleen opvulling zou zijn; de centrale afsluiting dekt niet-gemelde gebreken af.',
   _hidden: 'Verborgen of niet-toepasselijke vragen (nvt) krijgen geen tekst; overgeslagen zichtbare vragen worden als "niet ingevuld" vermeld; "Weet ik niet" wordt een onderzoekspunt.',
 };
