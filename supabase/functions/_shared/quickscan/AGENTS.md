@@ -12,3 +12,8 @@
 - 2.3.8 runs frozen `composeReport237` and then prose-only `content238.ts` (central FRAG answer fragments); `presentation238`, `render238` and `quickscan-report238` are forks so 2.3.7 and older output never changes.
 - `quickscan-submit` composes 2.3.8 and validates with `classifySubmission`: a missing V01 is tolerated only without a client questionVersion and before the 2.3.6 cutover, so new incomplete sessions are never accepted as old ones.
 - `quickscan-submit/responses.ts` records the classified questionnaire version per submission and stores every normalized answer, so open old sessions finish honestly and new ventilation answers are never dropped.
+
+- Acute admission uses `safety239.ts` in wizard, submit handler and `report239.ts` before any report, persistence or mail; keep frozen engine/snapshot instructions unchanged to preserve historical results.
+- The 2.3.9 online/PDF adapters delegate layout to frozen 2.3.8 through a cloned version gate only; this keeps pagination and stored prose identical while browser/server/dashboard selectors explicitly recognize 2.3.9.
+
+- The web material layer is centralized in shared CSS tokens, with route styles consuming those roles; acute admission warnings remain opaque and motion-free so decoration never weakens urgency.

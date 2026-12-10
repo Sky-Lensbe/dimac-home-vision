@@ -1,3 +1,4 @@
+import { renderSnapshotPdf as render239 } from "../supabase/functions/_shared/quickscan/pdf/render239.ts";
 import { BRAND, brandAssetUrl } from "../supabase/functions/_shared/brand/assets.js";
 /** Local Node.js probe. No backend access, deployment or provider connection.
  * node --import ./test/register.js scripts/check-quickscan-server-pdf.ts
@@ -33,7 +34,7 @@ const dependencies = {
   formatEuro: (n: number) => `€${n.toLocaleString("nl-BE", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`,
   vatLabel: "incl. 21% btw",
 };
-const render = snapshot.reportVersion === "qs-report-2.3.8" ? render238 : snapshot.reportVersion === "qs-report-2.3.7" ? render237 : snapshot.reportVersion === "qs-report-2.3.6" ? render236 : snapshot.reportVersion === "qs-report-2.3.5" ? render235 : snapshot.reportVersion === "qs-report-2.3.4" ? render234 : snapshot.reportVersion === "qs-report-2.3.3" ? renderSnapshotPdf : historical;
+const render = snapshot.reportVersion === "qs-report-2.3.9" ? render239 : snapshot.reportVersion === "qs-report-2.3.8" ? render238 : snapshot.reportVersion === "qs-report-2.3.7" ? render237 : snapshot.reportVersion === "qs-report-2.3.6" ? render236 : snapshot.reportVersion === "qs-report-2.3.5" ? render235 : snapshot.reportVersion === "qs-report-2.3.4" ? render234 : snapshot.reportVersion === "qs-report-2.3.3" ? renderSnapshotPdf : historical;
 const meta = snapshot.meta ?? { reportNumber: "QS-20261109-ABC12345", name: "Synthetisch", municipality: "Diest", date: "2026-11-09" };
 const pdf = await render(snapshot, meta, dependencies, { strictAssets: true, load: async (name: string) => {
   if (name === BRAND.pdf.url) {

@@ -410,3 +410,13 @@
   .gallery { grid-template-columns: 1fr; }
   .legal-toc ol { grid-template-columns: 1fr; }
 }
+
+/* Shared repeated surfaces: no changes to page bands or editorial layout. */
+.home-path, .contact-routes__grid > a, .product-card, .text-card { border-color: var(--surface-border); border-radius: var(--radius-card); background: var(--surface-gradient); box-shadow: var(--shadow-soft); transition: border-color var(--duration-hover) var(--ease-ui), box-shadow var(--duration-hover) var(--ease-ui); }
+.product-card.is-featured, .scan-situations .is-selected { background: var(--surface-selected-gradient); border-color: var(--accent); box-shadow: var(--shadow-selected), var(--shadow-soft); }
+.faq-list details { border-radius: var(--radius-control); }
+.faq-list details[open] { background: var(--surface-selected-gradient); }
+.faq-list details[open] summary { color: var(--accent-ink); }
+.scan-situations button { border-radius: var(--radius-control); background: var(--secondary-gradient); }
+.home-closing .button--outline { color: var(--ink); border-color: var(--surface-border); background: var(--secondary-gradient); }
+.home-hero__content .eyebrow, .contact-routes__grid > a > span, .home-path > span { color: var(--accent-ink); }

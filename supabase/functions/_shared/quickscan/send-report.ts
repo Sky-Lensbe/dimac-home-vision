@@ -1,3 +1,4 @@
+import { renderSnapshotPdf as render239 } from "./pdf/render239.ts";
 import { BRAND, brandAssetUrl } from "../brand/assets.js";
 import { renderSnapshotPdf as render236 } from "./pdf/render236.ts";
 import { renderSnapshotPdf as render237 } from "./pdf/render237.ts";
@@ -37,7 +38,7 @@ export async function sendReportMail(snapshot: any, meta: { reportNumber: string
     vatLabel: "incl. 21% btw",
   };
   // 2.3.4-rapporten krijgen de nieuwe premium renderer; 2.3.3 behoudt haar eigen renderpad.
-  const render = snapshot?.reportVersion === "qs-report-2.3.8" ? render238 : snapshot?.reportVersion === "qs-report-2.3.7" ? render237 : snapshot?.reportVersion === "qs-report-2.3.6" ? render236 : snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
+  const render = snapshot?.reportVersion === "qs-report-2.3.9" ? render239 : snapshot?.reportVersion === "qs-report-2.3.8" ? render238 : snapshot?.reportVersion === "qs-report-2.3.7" ? render237 : snapshot?.reportVersion === "qs-report-2.3.6" ? render236 : snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
   const pdf = await render(snapshot, meta, deps as never, { strictAssets: true, load: async (name: string) => {
     if (name === BRAND.pdf.url) {
       const response = await fetch(brandAssetUrl(BRAND.pdf));

@@ -1,4 +1,4 @@
-.request-section { padding-block: 80px; background: var(--paper); }
+.request-section { padding-block: 80px; background: var(--surface-selected-gradient); box-shadow: var(--shadow-selected); }
 .request-section--contact { padding-top: 0; padding-bottom: 96px; }
 .request-grid { display: grid; grid-template-columns: 1fr; gap: 48px; align-items: start; }
 .request-grid h2 { margin: 20px 0; font-size: 30px; }
@@ -14,7 +14,7 @@
 .scan-selection__packages label { position: relative; }
 .scan-selection__packages input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .scan-selection__packages span { display: flex; min-height: 44px; align-items: center; border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; }
-.scan-selection__packages input:checked + span { border-color: var(--accent); background: var(--paper); }
+.scan-selection__packages input:checked + span { border-color: var(--accent); background: var(--surface-selected-gradient); box-shadow: var(--shadow-selected); }
 .scan-selection__packages input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .scan-selection__drone { display: flex; gap: 8px; align-items: center; margin-top: 20px; cursor: pointer; }
 .scan-selection__drone input { accent-color: var(--accent); }
@@ -27,14 +27,14 @@
 .field--wide { grid-column: 1 / -1; }
 .field > span { line-height: 20px; }
 .field-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 16px; }
-.field input, .field select, .field textarea { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 0; padding: 12px 16px; background: #fff; color: var(--ink); font-size: 16px; line-height: 24px; }
+.field input, .field select, .field textarea { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius-control); padding: 12px 16px; background: var(--surface); box-shadow: var(--shadow-selected); transition: border-color var(--duration-hover) var(--ease-ui), box-shadow var(--duration-hover) var(--ease-ui); color: var(--ink); font-size: 16px; line-height: 24px; }
 .field textarea { min-height: 120px; resize: vertical; }
 .field select { appearance: auto; }
 .privacy-note { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.625; }
 .privacy-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .form-status { min-height: 20px; margin: 12px 0 0; font-size: 12px; }
-.form-status--success { border-left: 2px solid #477b51; padding: 12px; background: #eff7f0; color: #315f39; }
-.form-status--error { color: #a43323; }
+.form-status--success { border-left: 2px solid var(--success); padding: 12px; background: var(--success-surface); color: var(--success); }
+.form-status--error { color: var(--danger); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .consent { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .consent input { margin-top: 4px; accent-color: var(--accent); }
@@ -53,3 +53,7 @@
   .form-grid { grid-template-columns: 1fr; }
   .field--wide { grid-column: auto; }
 }
+
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--surface-border); }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--accent); }
+.scan-selection__packages span { border-radius: var(--radius-control); }

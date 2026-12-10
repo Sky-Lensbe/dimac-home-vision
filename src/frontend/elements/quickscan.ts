@@ -1,7 +1,7 @@
 import { ALLOW_INDEXING, COMPANY } from "../../lib/constants";
 import { supabase } from "../../integrations/supabase/client";
 import { track } from "../../lib/analytics";
-import { CATEGORIES, QUESTION_VERSION, SAFETY_TEXT, SKIP, STEP_TITLES, activeAnswers, buildReport, questionOptions, questionText, safetyFlags, stepTitle, visibleQuestions, type Answers, type QuickscanReport, type Question } from "../../lib/quickscan";
+import { CATEGORIES, QUESTION_MAP, QUESTION_VERSION, SAFETY_TEXT, SKIP, STEP_TITLES, activeAnswers, buildReport, questionOptions, questionText, safetyFlags, stepTitle, visibleQuestions, type Answers, type QuickscanReport, type Question } from "../../lib/quickscan";
 import { readSaved, SESSION_KEY } from "../../lib/quickscanSession";
 import { downloadBlob } from "../../lib/downloadBlob";
 import { openReportPdf } from "../../lib/openReportPdf";
@@ -10,16 +10,14 @@ import type { QuickscanReport23 } from "../../lib/quickscanReport";
 import { QuickscanElement, customElement, html, repeat } from "../shared";
 import { reportView } from "../quickscan-report";
 import { rateLimitMessage } from "../../lib/rateLimitMessage";
-import { isAcuteSafety, safetyInstruction235 } from "../../../supabase/functions/_shared/quickscan/safety235";
+import { resolveAcuteSafety, SAFETY_ERROR_CODE } from "../../../supabase/functions/_shared/quickscan/safety239";
+import { safetyBlock } from "../safety";
 
-/** Direct in de wizard, zonder serverrespons: dezelfde detector (safetyFlags) en de officiële 2.3.5-instructies. */
+/** Existing non-acute warnings do not activate the admission block. */
 function wizardSafety(ids: ReturnType<typeof safetyFlags>) {
-  if (!ids.length) return "";
-  return html`<div class="report-safety report-safety--acute" role="alert">${ids.map((id) => {
-    if (!isAcuteSafety(id)) return html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`;
-    const i = safetyInstruction235(id);
-    return html`<article><strong>${i.title}</strong><p>${i.intro}</p><ul>${i.steps.map((step) => html`<li><strong>${step.label}:</strong> ${step.text}</li>`)}</ul></article>`;
-  })}</div>`;
+  const regular = ids.filter(id => id !== "SAFE-01" && id !== "SAFE-02");
+  if (!regular.length) return "";
+  return html`<div class="report-safety">${regular.map(id => html`<article><strong>${SAFETY_TEXT[id].title}</strong><p>${SAFETY_TEXT[id].text}</p></article>`)}</div>`;
 }
 
 @customElement("dimac-quickscan")
@@ -41,6 +39,8 @@ class DimacQuickscan extends QuickscanElement {
     return visibleQuestions(activeAnswers(this.answers));
   }
 
+  get acuteSafety() { return resolveAcuteSafety(this.answers); }
+
   get questionIndex(): number {
     return this.currentId ? this.questions.findIndex((item) => item.id === this.currentId) : 0;
   }
@@ -50,7 +50,7 @@ class DimacQuickscan extends QuickscanElement {
     track("quickscan_view", { page_type: "quickscan" });
     const saved = readSaved(sessionStorage);
     if (saved && saved.stage !== "intro" && saved.stage !== "report") {
-      this.answers = activeAnswers(saved.answers ?? {});
+      this.answers = resolveAcuteSafety(saved.answers ?? {}).blocked ? saved.answers : activeAnswers(saved.answers ?? {});
       const list = this.questions;
       this.currentId = list.find((question) => question.id === saved.currentId)?.id
         ?? list[Math.min(saved.index ?? 0, Math.max(0, list.length - 1))]?.id ?? null;
@@ -74,7 +74,7 @@ class DimacQuickscan extends QuickscanElement {
   persist() {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({
       stage: this.stage,
-      answers: activeAnswers(this.answers),
+      answers: this.acuteSafety.blocked ? this.answers : activeAnswers(this.answers),
       index: Math.max(0, this.questionIndex),
       currentId: this.currentId,
       startedAt: this.startedAt,
@@ -82,6 +82,7 @@ class DimacQuickscan extends QuickscanElement {
   }
 
   start = () => {
+    if (this.acuteSafety.blocked) return;
     this.answers = {};
     this.currentId = null;
     this.catchUp = false;
@@ -94,6 +95,7 @@ class DimacQuickscan extends QuickscanElement {
   };
 
   restart = () => {
+    if (this.acuteSafety.blocked && !this.report) return;
     this.recommendationObserver?.disconnect();
     this.answers = {};
     this.currentId = null;
@@ -110,7 +112,11 @@ class DimacQuickscan extends QuickscanElement {
   select = (value: string) => {
     const q = this.questions[this.questionIndex];
     if (!q) return;
-    const current = activeAnswers(this.answers);
+    this.selectAnswer(q, value);
+  };
+
+  selectAnswer = (q: Question, value: string) => {
+    const current = this.acuteSafety.blocked ? this.answers : activeAnswers(this.answers);
     if (!q.multi) {
       this.answers = { ...current, [q.id]: value };
     } else {
@@ -129,6 +135,7 @@ class DimacQuickscan extends QuickscanElement {
   };
 
   skip = () => {
+    if (this.acuteSafety.blocked) return;
     const q = this.questions[this.questionIndex];
     if (!q || !q.optional || q.safety) return;
     this.answers = { ...activeAnswers(this.answers), [q.id]: SKIP };
@@ -136,6 +143,7 @@ class DimacQuickscan extends QuickscanElement {
   };
 
   advance = () => {
+    if (this.acuteSafety.blocked) return;
     const q = this.questions[this.questionIndex];
     if (!q) return;
     const answers = activeAnswers(this.answers);
@@ -170,6 +178,7 @@ class DimacQuickscan extends QuickscanElement {
   };
 
   back = () => {
+    if (this.acuteSafety.blocked) return;
     const pos = this.questionIndex;
     if (pos <= 0) {
       this.stage = "intro";
@@ -185,6 +194,7 @@ class DimacQuickscan extends QuickscanElement {
 
   async submitLead(event: SubmitEvent) {
     event.preventDefault();
+    if (this.acuteSafety.blocked) { this.stage = "questions"; this.requestRender(); return; }
     const form = event.currentTarget as HTMLFormElement;
     const values = Object.fromEntries(new FormData(form).entries());
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -208,6 +218,10 @@ class DimacQuickscan extends QuickscanElement {
       });
       if (error) {
         const response = (error as { context?: Response }).context;
+        if (response?.status === 409) {
+          const body = await response.json().catch(() => ({}));
+          if (body.code === SAFETY_ERROR_CODE) { this.stage = "questions"; this.requestRender(); return; }
+        }
         if (response?.status === 429) {
           const body = await response.json().catch(() => ({}));
           throw new Error(rateLimitMessage(body?.retryAt));
@@ -296,6 +310,9 @@ class DimacQuickscan extends QuickscanElement {
   }
 
   render() {
+    const acute = this.acuteSafety;
+    // Fail closed on new result/form access; stored historical reports remain readable.
+    if (acute.blocked && !(this.stage === "report" && this.report)) this.stage = "questions";
     const questions = this.questions;
     const q = questions[this.questionIndex];
     const answers = activeAnswers(this.answers);
@@ -327,13 +344,15 @@ class DimacQuickscan extends QuickscanElement {
           <ol class="step-indicator" aria-label="Voortgang">${STEP_TITLES.map((title, index) => html`<li class=${q.step === index + 1 ? "is-current" : q.step > index + 1 ? "is-done" : ""} aria-current=${q.step === index + 1 ? "step" : "false"}><span></span><small>${title}</small></li>`)}</ol>
           ${this.catchUp ? html`<p class="notice" role="status">Door uw latere antwoorden zijn enkele eerdere vragen nu relevant. Beantwoord ze nog, daarna ziet u uw resultaat.</p>` : ""}
           <p class="quickscan-step__label">Stap ${q.step} van 4 — ${stepTitle(q.step, answers)}</p><h1>${questionText(q, answers)}</h1>${q.help ? html`<p class="quickscan-step__help">${q.help}</p>` : ""}
-          ${wizardSafety(safetyFlags(answers))}
+          ${safetyBlock(this.answers)}
+          ${acute.blocked ? ["Q41", "Q42", "Q43"].map(id => QUESTION_MAP[id]).filter(item => item && item.id !== q?.id && this.answers[item.id] !== undefined).map(item => html`<div class="acute-correction"><h3>${questionText(item, answers)}</h3><div class="answer-grid" role="radiogroup" aria-label=${questionText(item, answers)}>${questionOptions(item, answers).map(option => html`<button type="button" class="answer ${this.answers[item.id] === option.id ? "is-selected" : ""}" role="radio" aria-checked=${String(this.answers[item.id] === option.id)} @click=${() => this.selectAnswer(item, option.id)}>${option.label}</button>`)}</div></div>`) : ""}
+          ${!acute.blocked ? wizardSafety(safetyFlags(answers)) : ""}
           <div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${questionText(q, answers)}>${repeat(questionOptions(q, answers), (option) => option.id, (option) => {
             const value = answers[q.id];
             const selected = Array.isArray(value) ? value.includes(option.id) : value === option.id;
             return html`<button type="button" role=${q.multi ? "checkbox" : "radio"} class="answer ${selected ? "is-selected" : ""}" aria-checked=${String(selected)} @click=${() => this.select(option.id)}><span>${option.label}</span>${selected ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}</button>`;
           })}</div>
-          <div class="quickscan-step__actions"><button class="button quickscan-step__back" @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${answers[q.id] === undefined || answers[q.id] === SKIP} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
+          <div class="quickscan-step__actions"><button class="button quickscan-step__back" ?disabled=${acute.blocked} @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" ?disabled=${acute.blocked} @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${acute.blocked || answers[q.id] === undefined || answers[q.id] === SKIP} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
           ${q.optional && !q.safety ? html`<p class="quickscan-step__optional">Optionele vraag. Overslaan telt als ontbrekende informatie.</p>` : ""}
           <p class="quickscan-step__note">Het aantal vragen past zich aan uw antwoorden aan.</p>
         </div></section>

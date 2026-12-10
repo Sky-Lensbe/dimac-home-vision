@@ -99,3 +99,11 @@
 - [x] Favicon, versiegebonden manifest en veilige maskable-iconen
 - [x] Desktop/mobiel, homeknop, manifest, 15 synthetische PDF’s en transparantie gecontroleerd; referentiepaginering 7/8/9/8/6; Chromium/Firefox PDF-proeven, volledige driebrowserreeks tijdslimiet
 - [x] 157 gerichte tests geslaagd, één bestaande opt-in overgeslagen; automatische build OK; geen publicatietool, serveruitrol of mails
+
+## Quickscan 2.3.9 — veiligheidsblokkade en Liquid Glass UI
+- [ ] WP1 centrale acute veiligheidsresolver, harde vragenblokkade en weigering vóór rapport/opslag/mail
+- [ ] WP1 kritieke veiligheids- en sessietests vóór WP2
+- [ ] WP2 centrale materiaal-, interactie- en toegankelijkheidstokens; bestaande pagina-indeling behouden
+- [ ] WP3 volledige regressies, desktop/mobiel, PDF en validatierapport
+- [ ] Publicatie en serveruitrol — wachten op expliciete goedkeuring; niet uitvoeren
+- [ ] Overige backlogauditpunten — buiten deze opdracht, behouden

@@ -39,11 +39,13 @@
 .step-indicator li.is-current span, .step-indicator li.is-done span { background: var(--accent); }
 .step-indicator small { display: none; margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .step-indicator li.is-current small { color: var(--ink); }
-.quickscan-step__label { margin: 40px 0 0; color: var(--accent); font-size: 12px; line-height: 16px; letter-spacing: .24em; text-transform: uppercase; }
+.quickscan-step__label { margin: 40px 0 0; color: var(--accent-ink); font-size: 12px; line-height: 16px; letter-spacing: .24em; text-transform: uppercase; }
 .quickscan-step__help { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 20px; }
 .answer-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
-.answer { display: flex; min-height: 56px; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); padding: 16px 20px; background: #fff; color: hsl(220 10% 12% / .9); text-align: left; font-size: 16px; line-height: 24px; cursor: pointer; }
-.answer:hover, .answer.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+.answer { display: flex; min-height: 56px; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); padding: 16px 20px; border-radius: var(--radius-control); background: var(--surface-gradient); box-shadow: var(--shadow-soft); transition: border-color var(--duration-hover) var(--ease-ui), background var(--duration-hover) var(--ease-ui), box-shadow var(--duration-hover) var(--ease-ui); color: hsl(220 10% 12% / .9); text-align: left; font-size: 16px; line-height: 24px; cursor: pointer; }
+.answer:hover { border-color: var(--surface-border); background: var(--surface-soft); }
+.answer.is-selected { border-color: var(--accent); background: var(--surface-selected-gradient); box-shadow: var(--shadow-selected); }
+.answer:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .answer svg, .quickscan-step__actions svg { width: 16px; height: 16px; flex: 0 0 16px; }
 .answer svg { color: var(--accent); }
 .quickscan-step__actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 40px; }
@@ -403,3 +405,25 @@
 .report-238 .report-connection { height: auto; min-height: 0; overflow: visible; padding-bottom: 24px; box-sizing: border-box; }
 .report-238 .report-connection .report-prose { padding-bottom: 4px; }
 .report-238 .report-diagram, .report-238 .report-diagram__node { height: auto; overflow: visible; }
+
+/* Acute admission is deliberately opaque, static and visually distinct. */
+.acute-safety { margin-block: 28px; border: 2px solid var(--danger-border); border-radius: 6px; padding: 24px; background: var(--danger-surface); color: var(--danger); box-shadow: none; animation: none; }
+.acute-safety h2 { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; font-family: var(--sans); font-size: 22px; line-height: 1.35; font-weight: 600; letter-spacing: 0; }
+.acute-safety svg { flex: 0 0 28px; width: 28px; height: 28px; }
+.acute-safety p, .acute-safety li { font-size: 15px; line-height: 1.65; }
+.acute-safety ul { padding-left: 22px; }
+.acute-safety li + li { margin-top: 10px; }
+.acute-safety__emergency { font-size: 19px !important; font-weight: 600; }
+.acute-safety__status { margin-bottom: 0; border-top: 1px solid var(--danger-border); padding-top: 16px; font-weight: 600; }
+.acute-correction { margin-block: 24px; }
+.acute-correction h3 { font-family: var(--sans); font-size: 18px; line-height: 1.4; }
+@media(max-width: 480px) { .acute-safety { padding: 18px; } .acute-safety h2 { font-size: 19px; } }
+
+.step-indicator li span { border-radius: 2px; }
+.step-indicator li.is-current span { background: var(--cta-gradient); box-shadow: var(--shadow-selected); }
+.quickscan-step__actions .button:disabled { background: var(--disabled-surface); color: var(--disabled-ink); border-color: var(--line); box-shadow: none; }
+.quickscan-preview .barometer, .report-page { border-radius: var(--radius-card); }
+.report-view .button:not(.button--outline):not(:disabled) { color: var(--cta-ink); background: var(--cta-gradient); }
+.report-view .button--outline { color: var(--ink); background: var(--secondary-gradient); border-color: var(--surface-border); }
+.report-view .button--outline:hover { background: var(--secondary-gradient); }
+@media print { .report-page, .answer { border-radius: 0; box-shadow: none; } }

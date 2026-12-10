@@ -10,9 +10,9 @@ import { renderSnapshotPdf as render236 } from '../supabase/functions/_shared/qu
 const fixtures = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.json', import.meta.url), 'utf8'));
 export const contract = r => ({score:r.scoreInternal,domains:r.domainScores,coverage:r.unknown,displayCoverage:r.v233.coverage,category:r.category,level:r.level,safety:r.safety.map(s=>[s.id,s.collective??false]),product:r.v23.recommendation.productId,reason:r.v23.recommendation.reasonCode,drone:!!r.v23.recommendation.drone,dronePrice:r.v23.recommendation.drone?.price??null,price:r.v23.recommendation.price,alternative:r.v23.recommendation.secondary&&{id:r.v23.recommendation.secondary.productId,price:r.v23.recommendation.secondary.price,path:r.v23.recommendation.secondary.path},availability:r.v23.recommendation.availability,cta:r.v23.recommendation.ctaPath,info:r.v23.recommendation.infoPath,compare:r.v23.recommendation.comparePath});
 const expected={TC01:[41,'verhoogd','woningscan',299],TC02:[8,'beperkt',null,null],TC03:[51,'verhoogd','woningscan-plus',449],TC04:[80,'onvoldoende','woningscan',299],TC05:[22,'prioritair','woningscan',299]};
-test('releasegate 2.3.8: quickscan-submit componeert 2.3.8 na live frontendverificatie en valideert via classifySubmission',async()=>{
+test('releasegate 2.3.9: veiligheidsrelease voorbereid; historische compositie blijft bevroren',async()=>{
  const entry=await readFile(new URL('../supabase/functions/quickscan-submit/index.ts',import.meta.url),'utf8');
- assert.match(entry,/import \{ composeReport \} from "\.\.\/_shared\/quickscan\/report\.ts"/);
+ assert.match(entry,/import \{ composeReport239 as composeReport \} from "\.\.\/_shared\/quickscan\/report239\.ts"/);
  assert.match(entry,/classifySubmission\(answers, d\.startedAt, d\.questionVersion\)/);
  const m=await import('../supabase/functions/_shared/quickscan/report.ts');
  assert.equal(m.composeReport237(fixtures.TC01.answers).reportVersion,'qs-report-2.3.7');

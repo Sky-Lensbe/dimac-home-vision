@@ -2,8 +2,9 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { classifySubmission, responsesFor } from "./responses.ts";
 import { validateQuickscan } from "./validation.ts";
-// 2.3.8 released after the live dimac.be frontend was verified to render and print 2.3.8 snapshots.
-import { composeReport } from "../_shared/quickscan/report.ts";
+// 2.3.9 prepared for approval; do not deploy before frontend compatibility verification.
+import { composeReport239 as composeReport } from "../_shared/quickscan/report239.ts";
+import { resolveAcuteSafety, SAFETY_ERROR_CODE } from "../_shared/quickscan/safety239.ts";
 import { MAIL_MODE, mayReceiveReportMail, resolveRecipients } from "../_shared/quickscan/mail-policy.ts";
 import { sendReportMail } from "../_shared/quickscan/send-report.ts";
 import { sendMail, MAIL_SENDER } from "../_shared/mail.ts";
@@ -35,6 +36,8 @@ Deno.serve(async (req) => {
   if (Date.now() - d.startedAt < 20_000) return json({ error: "De vragenlijst werd te snel ingevuld. Probeer opnieuw." }, 400);
 
   const answers = d.answers;
+  const safety = resolveAcuteSafety(answers);
+  if (safety.blocked) return json({ code: SAFETY_ERROR_CODE, error: safety.status, safety }, 409);
   const session = classifySubmission(answers, d.startedAt, d.questionVersion);
   if (!session.ok) return json({ error: "Niet alle vragen zijn beantwoord." }, 400);
 
