@@ -370,7 +370,8 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     const first = v.connections[0];
     const firstH = 35 + measure(first.title, CW - 16, "sans", true, 10) + Math.max(...first.nodes.map((n) => measure(n.caption, (CW - 24) / first.nodes.length - 8, "sans", false, 8.5))) + measure(first.text, CW - 16, "sans", false, 9);
     // 2.4.0: the chapter title always stays with the complete first connection card (no orphan title).
-    y += 5; keepExact(21, Math.min(firstH + 12, BOTTOM - TOP - 21));
+    const firstTextH = measure(first.text, CW - 16, "sans", false, 9);
+    y += 5; keepExact(21, Math.min(firstH, firstH - firstTextH + 4 * lh(9)) + 6);
     chapterNo++; eyebrow(`${num(chapterNo)} · Wat vertellen uw antwoorden samen?`, M, y + 4);
     font("serif", false, 18, INK); doc.text(CH[3] + ".", M, y + 14); y += 21;
     for (const c of v.connections) {
@@ -382,9 +383,11 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
       const headH = 30 + titleH + captionH;
       const h = headH + textH + 6;
       const fits = h <= BOTTOM - TOP;
-      ensure((fits ? h : headH + 3 * lh(9)) + 5);
+      // 2.4.0: a long connection may continue on the next page instead of leaving a large empty zone.
+      ensure(Math.min(fits ? h : Infinity, headH + 4 * lh(9)) + 5);
       const start = y;
-      doc.setFillColor(...SURFACE); doc.setDrawColor(...LINE); doc.rect(M, y, CW, fits ? h : headH, "FD");
+      const here = fits && y + h <= BOTTOM;
+      doc.setFillColor(...SURFACE); doc.setDrawColor(...LINE); doc.rect(M, y, CW, here ? h : headH, "FD");
       font("sans", true, 10, INK); para(c.title, M + 8, y + 8, CW - 16, 10);
       const ny = y + 9 + titleH;
       const nw = (CW - 24) / c.nodes.length;
@@ -399,7 +402,7 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
       });
       y = ny + 21 + captionH;
       for (const p of paras) { flowText(p, M + 8, CW - 16, 9); y += 3; }
-      y = fits ? start + h + 5 : y + 5;
+      y = here ? start + h + 5 : y + 5;
     }
   }
 
@@ -478,7 +481,7 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   if (plan.priorities.length || plan.documents.length || docList.length || plan.future.length) {
     chapterNo++;
     const first = plan.priorities[0];
-    chapter(`${num(chapterNo)} · Praktisch advies`, CH[6], first ? cardNeed(first.title, [{ text: first.text }], 1) : 25);
+    chapter(`${num(chapterNo)} · Praktisch advies`, CH[6], 13 + (first ? cardNeed(first.title, [{ text: first.text }], 1) : 25));
     const sub = (t: string, firstH: number) => { y += 3; keepWithNext(10, firstH); font("serif", false, 15, INK); doc.text(t, M, y + 5); y += 10; };
     for (const k of plan.order) {
       if (k === "priorities" && plan.priorities.length) { sub(PLAN_TITLES.priorities, cardNeed(plan.priorities[0].title, [{ text: plan.priorities[0].text }], 1)); plan.priorities.forEach((a, i) => flowCard(a.title, [{ text: a.text }], a.icon as IconId, i + 1)); }
@@ -544,7 +547,6 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     if (rec.safetyFirst) textBlock("Veiligheid eerst", ["Volg eerst het veiligheidsadvies bovenaan dit rapport. Een Woningscan vervangt geen onmiddellijke veiligheidsmaatregel."]);
     ensure(th + 8); font("serif", false, 22, INK); y += para(rec.title, M, y + 5, CW, 22) + 3;
     textBlock(r.v236?.adviceLabel ?? "Waarom deze dienst?", [rec.motivation]);
-    if (c240.focus.length && rec.productId) textBlock("Wat we ter plaatse bekijken", c240.focus.slice(0, 5).map((f) => `– ${f.charAt(0).toUpperCase() + f.slice(1)}`));
     if (rec.gains || rec.benefits.length) textBlock("Concrete meerwaarde", [rec.gains, ...rec.benefits.map((b) => `– ${b}`)].filter(Boolean));
 
     if (rec.price !== null && model.priceLabel) {
@@ -566,9 +568,12 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   }
 
   // Compact closing context in natural flow, never anchored to an otherwise empty page.
-  y+=5;keepWithNext(12,3*lh(8));
-  doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(M,y,W-M,y);y+=4;
-  chapterNo++; font("sans", true, 7.2, MUTED); ensure(14); doc.text(`${num(chapterNo)} · ${CH[8].toUpperCase()}`, M, y + 3, { charSpace: 0.6 }); y += 4; flowText(r.limits, M, CW, 7.4, MUTED, false, 1.3); void REPORT_INFORMATION_TITLE;
+  // 09 Over dit rapport: compact and visually subordinate; it fills the remaining space instead of opening a page.
+  chapterNo++;
+  { const t = `${num(chapterNo)} · ${CH[8].toUpperCase()}`; font("sans", false, 6.6, MUTED); const ls = lines(r.limits, CW); const step = lh(6.6, 1.25);
+    if (y + 6 + ls.length * step > BOTTOM && y > TOP) { const free = Math.floor((BOTTOM - y - 6) / step); if (free < 3) newPage(); }
+    y += 2; font("sans", true, 6.6, MUTED); doc.text(t, M, y + 2.5, { charSpace: 0.5 }); y += 3.5;
+    flowText(r.limits, M, CW, 6.6, MUTED, false, 1.25); void REPORT_INFORMATION_TITLE; }
 
   // Voetteksten en paginering
   const pages = doc.getNumberOfPages();
