@@ -59,6 +59,15 @@ Deno.serve(async (req) => {
   const existing = await findExisting(store, reportNumber);
   if (existing) {
     const { data: stored } = await db.from("quickscan_reports").select("delivery_status").eq("report_number", reportNumber).maybeSingle();
+    // Eén begrensde herstelpoging voor een onderbroken verzending; dezelfde idempotentiesleutel voorkomt dubbele mail.
+    if (stored?.delivery_status === "pending" && mayReceiveReportMail(d.email)) {
+      const existingMeta = existing.meta ?? { reportNumber, name: `${d.firstName} ${d.lastName}`, municipality: d.municipality, date: new Date().toISOString() };
+      let sent: { status: string; detail?: string };
+      try { sent = await sendReportMail(existing, existingMeta, d.email, d.firstName); }
+      catch (e) { console.error("Rapportmail herstellen mislukt", e); sent = { status: "failed", detail: "PDF of mail mislukt" }; }
+      await db.from("quickscan_reports").update({ delivery_status: sent.status }).eq("report_number", reportNumber);
+      return json({ ok: true, report: existing, deliveryStatus: sent.status, duplicate: true });
+    }
     return json({ ok: true, report: existing, deliveryStatus: stored?.delivery_status ?? "failed", duplicate: true });
   }
 

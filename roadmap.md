@@ -1,5 +1,15 @@
 # Roadmap
 
+## Quickscan WORKER_RESOURCE_LIMIT — 16 december 2026
+- [x] Productiefout en logs onderzoeken; mislukte aanvraag is opgeslagen met leveringsstatus `pending`
+- [x] Groot transparant PDF-logo (1920 × 1920) als resourcebelasting reproduceren met een synthetisch rapport
+- [x] Pixelidentieke transparante PNG van 512 × 512 lokaal testen: zelfde zeven pagina's, kleinere PDF en lagere rekentijd
+- [x] Centrale PDF-asset vervangen en regressietest toevoegen
+- [x] Herstelde functie uitgerold met uitdrukkelijke goedkeuring van David op 16 december 2026
+- [x] Bestaande mislukte rapportmail exact één keer opnieuw verstuurd met uitdrukkelijke goedkeuring; maildienst aanvaardde de bijlage
+- [x] Begrensde duplicaatherstelling getest: geen tweede lead/rapport en geen nieuwe interne melding
+- [x] Werkelijke browserschermcontrole: bestaand rapport en aanvaarde verzendstatus zichtbaar, HTTP 200, geen paginafouten
+
 ## Correctierelease 2.3.8 — 8 december 2026
 - [x] Herstelpunt `7530ac0`
 - [x] Vragen 2.3.6: ventilatie standaard, vraagvolgorde volgens hoofdstructuur, overgangsregel voor oude sessies
