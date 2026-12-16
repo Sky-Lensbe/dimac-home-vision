@@ -2,6 +2,7 @@ import { supabase } from "../../integrations/supabase/client";
 import type { Database, Json } from "../../integrations/supabase/types";
 import { DOMAINS, QUESTION_MAP, SKIP, activeAnswers, questionOptions, questionText, type Answers } from "../../lib/quickscan";
 import { downloadBlob } from "../../lib/downloadBlob";
+import { csvRows } from "../../lib/csv";
 import { reportVersionLabel, storedReport, type StoredReport } from "../../lib/quickscanSnapshot";
 import { AdminElement, customElement, html, repeat } from "../shared";
 import { ADMIN_STATUSES, adminChartData, type ChartValue } from "../admin-charts";
@@ -303,7 +304,7 @@ class DimacAdmin extends AdminElement {
         ];
       }),
     ];
-    const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const csv = csvRows(rows);
     downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "quickscan-leads.csv");
   }
 

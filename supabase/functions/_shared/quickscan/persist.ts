@@ -65,6 +65,24 @@ export interface PersistInput {
   events: Record<string, unknown>[];
 }
 
+const canonical = (v: unknown): string => stable(v === undefined ? null : JSON.parse(JSON.stringify(v)));
+
+/**
+ * Een opgeslagen rapport mag alleen teruggegeven worden aan wie exact dezelfde aanvraag opnieuw indient:
+ * hetzelfde e-mailadres als de opgeslagen lead én dezelfde antwoorden als in het snapshot. Het rapportnummer
+ * (8 hextekens) is slechts een referentie en bewijst nooit dat de aanvrager de eigenaar is.
+ */
+export function sameSubmission(snapshot: unknown, storedEmail: unknown, email: string, answers: unknown): boolean {
+  if (typeof storedEmail !== "string" || !storedEmail) return false;
+  if (storedEmail.trim().toLowerCase() !== email.trim().toLowerCase()) return false;
+  const storedAnswers = (snapshot as { answers?: unknown } | null)?.answers;
+  if (storedAnswers == null || answers == null) return false;
+  return canonical(storedAnswers) === canonical(answers);
+}
+
+/** Neutrale weigering wanneer een rapportnummer al aan een andere aanvraag toebehoort. */
+export const CONFLICT_ERROR = "Uw rapport kon niet worden opgeslagen. Start de Quickscan opnieuw of probeer het later nog eens.";
+
 export async function findExisting(db: QuickscanStore, reportNumber: string): Promise<unknown | null> {
   const { data } = await db.findReport(reportNumber);
   return data?.report_snapshot ?? null;

@@ -5,6 +5,7 @@ import { composeReport239 } from '../supabase/functions/_shared/quickscan/report
 import { resolveAcuteSafety, SAFETY_ERROR_CODE } from '../supabase/functions/_shared/quickscan/safety239.ts';
 import { validateQuickscan } from '../supabase/functions/quickscan-submit/validation.ts';
 import { classifySubmission, responsesFor } from '../supabase/functions/quickscan-submit/responses.ts';
+import { CONFLICT_ERROR, sameSubmission } from '../supabase/functions/_shared/quickscan/persist.ts';
 import { mayReceiveReportMail } from '../supabase/functions/_shared/quickscan/mail-policy.ts';
 import { transpileTypescript } from '../scripts/transpile-typescript.js';
 
@@ -15,6 +16,8 @@ test('een exact duplicaat herstelt een wachtende rapportmail maximaal één keer
   const compiled = transpileTypescript(source, 'quickscan-submit.ts').outputText.replace(/^import .*;\s*$/gm, '');
   let handler;
   let deliveryStatus = 'pending';
+  let ownerEmail = 'synthetic@example.com';
+  let storedSnapshot = snapshot;
   let sends = 0;
   let registrations = 0;
   let updates = 0;
@@ -24,7 +27,7 @@ test('een exact duplicaat herstelt een wachtende rapportmail maximaal één keer
       return {
         select() { return this; },
         eq() { return this; },
-        maybeSingle: async () => ({ data: { delivery_status: deliveryStatus } }),
+        maybeSingle: async () => ({ data: { delivery_status: deliveryStatus, quickscan_leads: { email: ownerEmail } } }),
         update(value) {
           updates++;
           deliveryStatus = value.delivery_status;
@@ -45,7 +48,8 @@ test('een exact duplicaat herstelt een wachtende rapportmail maximaal één keer
       return { status: 'accepted' };
     },
     sendMail: async () => { throw new Error('geen nieuwe interne melding bij herstel'); },
-    findExisting: async () => snapshot,
+    CONFLICT_ERROR, sameSubmission,
+    findExisting: async () => storedSnapshot,
     persistQuickscan: async () => { registrations++; throw new Error('een duplicaat mag niet opnieuw registreren'); },
     reportNumberFor: async () => 'QS-SYNTHETISCH', responsesFor,
   };
@@ -63,4 +67,19 @@ test('een exact duplicaat herstelt een wachtende rapportmail maximaal één keer
   assert.equal(sends, 1, 'alleen de wachtende verzending wordt één keer hersteld');
   assert.equal(registrations, 0, 'er komt geen tweede lead of rapport');
   assert.equal(updates, 1);
+
+  // Een andere aanvrager die op hetzelfde rapportnummer uitkomt, krijgt het opgeslagen rapport nooit te zien.
+  const stranger = await handler(new Request('https://example.invalid/quickscan-submit', { method: 'POST', body: body.replace('synthetic@example.com', 'ander@example.com') }));
+  assert.equal(stranger.status, 409);
+  const strangerBody = await stranger.json();
+  assert.equal(strangerBody.report, undefined);
+  assert.equal(strangerBody.error, CONFLICT_ERROR);
+  // Zelfde e-mailadres maar andere antwoorden: evenmin toegang.
+  ownerEmail = 'synthetic@example.com';
+  storedSnapshot = { ...snapshot, answers: { ...snapshot.answers, Q01: '__andere_aanvraag__' } };
+  const mismatch = await handler(new Request('https://example.invalid/quickscan-submit', { method: 'POST', body }));
+  assert.equal(mismatch.status, 409);
+  assert.equal((await mismatch.json()).report, undefined);
+  assert.equal(sends, 1);
+  assert.equal(registrations, 0);
 });

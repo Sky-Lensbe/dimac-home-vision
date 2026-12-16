@@ -8,7 +8,7 @@ import { resolveAcuteSafety, SAFETY_ERROR_CODE } from "../_shared/quickscan/safe
 import { MAIL_MODE, mayReceiveReportMail, resolveRecipients } from "../_shared/quickscan/mail-policy.ts";
 import { sendReportMail } from "../_shared/quickscan/send-report.ts";
 import { sendMail, MAIL_SENDER } from "../_shared/mail.ts";
-import { findExisting, persistQuickscan, reportNumberFor, type QuickscanStore } from "../_shared/quickscan/persist.ts";
+import { CONFLICT_ERROR, findExisting, persistQuickscan, reportNumberFor, sameSubmission, type QuickscanStore } from "../_shared/quickscan/persist.ts";
 
 const CONSENT_VERSION = "qs-consent-2026.10-1";
 const RATE_LIMIT_PER_HOUR = 5;
@@ -49,6 +49,14 @@ Deno.serve(async (req) => {
   };
 
   // Server-side herberekening; niets uit de browser wordt vertrouwd.
+  const storedFor = async (n: string) => {
+    const { data } = await db.from("quickscan_reports").select("delivery_status, quickscan_leads(email)").eq("report_number", n).maybeSingle();
+    if (!data) return null;
+    const lead = (data as { quickscan_leads?: unknown }).quickscan_leads;
+    const owner = Array.isArray(lead) ? lead[0] : lead;
+    return { delivery_status: (data as { delivery_status?: string }).delivery_status, email: (owner as { email?: string } | null)?.email };
+  };
+
   const questionVersion = session.questionVersion;
   const report = { ...composeReport(answers), questionVersion };
   const a = report.answers;
@@ -58,7 +66,9 @@ Deno.serve(async (req) => {
   // Herhaalde indiening: geef het reeds opgeslagen rapport terug, zonder nieuwe records of rate-limitverbruik.
   const existing = await findExisting(store, reportNumber);
   if (existing) {
-    const { data: stored } = await db.from("quickscan_reports").select("delivery_status").eq("report_number", reportNumber).maybeSingle();
+    const stored = await storedFor(reportNumber);
+    // Het rapportnummer alleen bewijst geen eigenaarschap: alleen exact dezelfde aanvraag krijgt het opgeslagen rapport terug.
+    if (!sameSubmission(existing, stored?.email, d.email, a)) return json({ error: CONFLICT_ERROR }, 409);
     // Eén begrensde herstelpoging voor een onderbroken verzending; dezelfde idempotentiesleutel voorkomt dubbele mail.
     if (stored?.delivery_status === "pending" && mayReceiveReportMail(d.email)) {
       const existingMeta = existing.meta ?? { reportNumber, name: `${d.firstName} ${d.lastName}`, municipality: d.municipality, date: new Date().toISOString() };
@@ -112,6 +122,8 @@ Deno.serve(async (req) => {
     ],
   });
   if (!result.ok) return json({ error: result.error }, result.status);
+  // Ook een gelijktijdig duplicaat uit de databankfunctie wordt alleen aan dezelfde aanvraag teruggegeven.
+  if (result.duplicate && !sameSubmission(result.snapshot, (await storedFor(reportNumber))?.email, d.email, a)) return json({ error: CONFLICT_ERROR }, 409);
   if (result.duplicate || !mayReceiveReportMail(d.email)) return json({ ok: true, report: result.snapshot, deliveryStatus, duplicate: result.duplicate });
 
   // Het opgeslagen snapshot wordt bezorgd; mailfouten wijzigen de registratie niet.
