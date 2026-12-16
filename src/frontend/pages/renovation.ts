@@ -5,7 +5,7 @@ import { faqChevron } from "./faq";
 
 export const page = { path: "/totaalrenovaties", title: "Totaalrenovaties | DIMAC", description: "Een totaalrenovatie met een doordachte aanpak, technische voorbereiding en duidelijke afstemming.", needsForms: true };
 
-const renovationImage = "/assets/total-realisation.jpg";
+const renovationImage = "/assets/total-realisation.webp";
 
 @customElement("dimac-page-renovation")
 class DimacPageRenovation extends PublicElement {
@@ -13,7 +13,7 @@ class DimacPageRenovation extends PublicElement {
     track("renovation_view", { page_type: "totaalrenovaties" });
     return html`
     ${hero("Totaalrenovaties", "Totaalrenovaties met een doordachte aanpak.", "Een woning volledig renoveren vraagt meer dan vakmanschap alleen. Het vraagt inzicht, een duidelijke planning en een goede afstemming tussen de verschillende werken.", html`<p>Bij Dimac combineren we onze ervaring in vastgoedontwikkeling met een gestructureerde aanpak van totaalrenovaties.</p><div class="page-hero__actions">${button("#intake", "Bespreek uw renovatieplannen")}</div>`)}
-    <section class="section"><div class="container renovation-intro"><div><img src=${renovationImage} alt="Totaalrenovatie van een bestaande woning" loading="lazy" /></div><div class="renovation-intro__items">${[
+    <section class="section"><div class="container renovation-intro"><div><img src=${renovationImage} alt="Totaalrenovatie van een bestaande woning" loading="lazy" decoding="async" /></div><div class="renovation-intro__items">${[
       ["Wat een totaalrenovatie inhoudt", "Een totaalrenovatie vernieuwt een woning grondig: structuur en schil, technieken zoals elektriciteit, sanitair en verwarming, en de afwerking. Die onderdelen worden samen bekeken in plaats van als losse opdrachten."],
       ["Waarom de volgorde van werken telt", "Leidingen vóór vloeren, dichting vóór afwerking, isolatie afgestemd op ventilatie. Een verkeerde volgorde betekent later opnieuw openbreken wat net klaar was."],
       ["Disciplines die op elkaar aansluiten", "Elke discipline beïnvloedt de volgende. Wij bewaken die aansluitingen, zodat details en overgangen kloppen."],

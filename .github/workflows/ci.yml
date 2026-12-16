@@ -1,0 +1,34 @@
+# Kwaliteitscontrole bij elke wijziging. Publiceert niets: productie gaat alleen via
+# de handmatig gestarte workflow "Deploy static content to Pages", die dezelfde stappen verplicht.
+name: Quality gate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Regression tests (incl. resource budgets)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Resource budgets (build output)
+        run: npm run check:budgets

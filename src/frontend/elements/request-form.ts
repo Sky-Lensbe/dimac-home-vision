@@ -136,7 +136,7 @@ class DimacRequestForm extends RequestFormElement {
               <p class="scan-total" data-scan-total aria-live="polite" hidden></p>
               <p class="scan-selection__empty">Kies hierboven Woningscan of Woningscan Plus.</p>
             </div>` : ""}
-            ${scan ? html`<figure class="request-scan-image"><img src="/assets/inspecteur-inkomhal.png" alt="Inspecteur met tablet tijdens een Woningscan in een moderne inkomhal" loading="lazy" /><figcaption>Duidelijkheid in uw project, meerwaarde garanderen in uw toekomst.</figcaption></figure>` : ""}
+            ${scan ? html`<figure class="request-scan-image"><img src="/assets/inspecteur-inkomhal.webp" alt="Inspecteur met tablet tijdens een Woningscan in een moderne inkomhal" loading="lazy" /><figcaption>Duidelijkheid in uw project, meerwaarde garanderen in uw toekomst.</figcaption></figure>` : ""}
           </div>
           <form id="request-form" class="form-grid" @submit=${this.submit} @input=${this.startForm}>
             ${scan ? html`

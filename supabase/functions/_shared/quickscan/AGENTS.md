@@ -21,3 +21,6 @@
 - 2.4.0 runs frozen `composeReport239` and then prose-only `content240.ts`; all answer-dependent expert prose lives in `knowledge/library240.ts` (shared mechanisms explained once, unknowns as research points, one central closing disclaimer) so texts stay consistent between web and PDF and decisions never change.
 - `send-report.ts` and `quickscan-submit` stay on 2.3.9 until 2.4.0 is approved: Lovable auto-deploys edge functions when their imports change, so do not touch server-imported files during preview work.
 - 2.4.0 stores building-part blocks, the action plan and chapter titles in `v240` (parts/plan/chapters); `render240.ts` and `quickscan-report240.ts` render chapters 01–09 from that model only, so web and PDF show the same blocks without recomposition.
+
+- PDF adapters share immutable brand assets; bundled fonts/art and historical renderer layouts stay frozen.
+- Version 2.3.4 browser and PDF presentation share `presentation234.ts`, which clones stored prose without recalculation; historical versions bypass it so editorial changes never mutate snapshots or decisions.

@@ -133,7 +133,7 @@ async function buildSite(discoveredPages, config) {
       '<link rel="preload" href="/assets/fonts/DimacDisplay-Medium-latin.woff2" as="font" type="font/woff2" crossorigin />',
       ...(page.name === "home"
         ? [
-            '<link rel="preload" href="/assets/hero-living.jpg" as="image" type="image/jpeg" media="(min-width: 1024px)" fetchpriority="high" />',
+            '<link rel="preload" href="/assets/hero-living-desktop.avif" as="image" type="image/avif" media="(min-width: 1024px)" fetchpriority="high" />',
             '<link rel="preload" href="/assets/hero-living-web.avif" as="image" type="image/avif" media="(max-width: 1023px)" fetchpriority="high" />',
           ]
         : []),

@@ -6,14 +6,14 @@ import { developments, projectCards } from "../project-shared";
 export const page = { path: "/", title: "DIMAC | Woningscan Diest, renovatie & vastgoedontwikkeling", description: "Een woning kopen of renoveren? Ontdek de DIMAC Woningscan, totaalrenovaties en vastgoedontwikkeling in regio Diest." };
 
 const heroImage = "/assets/hero-living-web.webp";
-const renovationImage = "/assets/total-realisation.jpg";
+const renovationImage = "/assets/total-realisation.webp";
 
 @customElement("dimac-page-home")
 class DimacPageHome extends PublicElement {
   render() {
     return html`
     <section class="home-hero" aria-labelledby="hero-title">
-      <picture><source srcset="/assets/hero-living.jpg" media="(min-width: 1024px)" /><source srcset="/assets/hero-living-web.avif" type="image/avif" /><img class="home-hero__image" src=${heroImage} alt="" fetchpriority="high" /></picture>
+      <picture><source srcset="/assets/hero-living-desktop.avif" type="image/avif" media="(min-width: 1024px)" /><source srcset="/assets/hero-living.jpg" media="(min-width: 1024px)" /><source srcset="/assets/hero-living-web.avif" type="image/avif" /><img class="home-hero__image" src=${heroImage} alt="" fetchpriority="high" /></picture>
       <div class="home-hero__shade"></div>
       <div class="site-wide home-hero__content">
         <span class="eyebrow">Vastgoedontwikkeling & bouwexpertise</span>
@@ -92,7 +92,7 @@ class DimacPageHome extends PublicElement {
       <a class="home-projects-link" href="/projecten" @click=${() => track("cta_click", { page_type: "home", cta_label: developments.length ? "Bekijk onze projecten" : "Ontdek onze ontwikkelingsaanpak" })}>${developments.length ? "Bekijk onze projecten" : "Ontdek onze ontwikkelingsaanpak"} →</a>
     </div></section>
 
-    <section class="home-renovation"><div class="home-packages__container home-renovation__grid"><div class="home-renovation__image"><img src=${renovationImage} alt="Lichte, gerenoveerde woonruimte" loading="lazy" /></div><div class="home-packages__heading"><span class="eyebrow">Totaalrenovaties</span><h2>Totaalrenovaties met een doordachte aanpak.</h2><p>Een woning volledig vernieuwen vraagt meer dan vakmanschap. Het vraagt overzicht, technische kennis en een goede afstemming tussen de verschillende werken.</p><p>DIMAC combineert zijn ervaring in vastgoedontwikkeling met een gestructureerde aanpak van volledige renovatieprojecten.</p><div class="home-renovation__action"><a class="button button--outline" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Bespreek uw renovatieplannen" })}>Bespreek uw renovatieplannen <span aria-hidden="true">→</span></a></div></div></div></section>
+    <section class="home-renovation"><div class="home-packages__container home-renovation__grid"><div class="home-renovation__image"><img src=${renovationImage} alt="Lichte, gerenoveerde woonruimte" loading="lazy" decoding="async" /></div><div class="home-packages__heading"><span class="eyebrow">Totaalrenovaties</span><h2>Totaalrenovaties met een doordachte aanpak.</h2><p>Een woning volledig vernieuwen vraagt meer dan vakmanschap. Het vraagt overzicht, technische kennis en een goede afstemming tussen de verschillende werken.</p><p>DIMAC combineert zijn ervaring in vastgoedontwikkeling met een gestructureerde aanpak van volledige renovatieprojecten.</p><div class="home-renovation__action"><a class="button button--outline" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Bespreek uw renovatieplannen" })}>Bespreek uw renovatieplannen <span aria-hidden="true">→</span></a></div></div></div></section>
     <section class="home-closing"><div class="home-packages__container"><h2>De juiste beslissing begint met inzicht.</h2><p>Of u nu een woning overweegt te kopen, een renovatie wilt voorbereiden of een volledige transformatie plant: DIMAC helpt u de mogelijkheden helder te krijgen.</p><div class="button-row"><a class="button" href="/woningscan" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Slot Ontdek de Woningscan" })}>Ontdek de Woningscan <span aria-hidden="true">→</span></a><a class="button button--outline" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Slot renovatie" })}>Bespreek uw renovatieplannen <span aria-hidden="true">→</span></a></div></div></section>
     `;
   }

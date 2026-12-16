@@ -1,5 +1,14 @@
 # Roadmap
 
+## Asset- en resourcestandaard — 16 december 2026
+- [x] Herstelpunt `a189491` vóór wijzigingen
+- [x] Zware afbeeldingen geoptimaliseerd (WebP/AVIF), weesbestanden uit productie, originelen in `masters/`
+- [x] `test/resource-budgets.test.js` en `npm run check:budgets`; verplicht in beide GitHub-workflows
+- [x] Standaard vastgelegd in `docs/asset-resource-standaard.md`
+- [x] 287 tests geslaagd (één bestaande opt-in overgeslagen), typecheck, build, 16 pagina's desktop/mobiel, Quickscan-PDF TC01/TC03
+- [ ] Publicatie op dimac.be — wacht op David: workflow "Deploy static content to Pages" handmatig starten in GitHub
+- [ ] Productiecontrole na publicatie (en rollback bij kritieke regressie) — volgt zodra de publicatie gestart is
+
 ## Quickscan WORKER_RESOURCE_LIMIT — 16 december 2026
 - [x] Productiefout en logs onderzoeken; mislukte aanvraag is opgeslagen met leveringsstatus `pending`
 - [x] Groot transparant PDF-logo (1920 × 1920) als resourcebelasting reproduceren met een synthetisch rapport

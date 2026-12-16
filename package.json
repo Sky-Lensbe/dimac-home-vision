@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import ./test/register.js --test test/*.test.js",
     "test:watch": "node --import ./test/register.js --test --watch test/*.test.js",
-    "predev": "npm run build"
+    "predev": "npm run build",
+    "check:budgets": "node scripts/check-dist-budgets.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

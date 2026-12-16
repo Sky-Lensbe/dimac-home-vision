@@ -3,15 +3,15 @@
     "slug": "diest",
     "name": "Project Diest",
     "location": "Diest",
-    "cover": "/assets/diest-woonruimte.jpg",
+    "cover": "/assets/diest-woonruimte.webp",
     "coverAlt": "Woonruimte van de vrijstaande woning in Diest",
     "gallery": [
       {
-        "src": "/assets/diest-woonruimte-2.jpg",
+        "src": "/assets/diest-woonruimte-2.webp",
         "alt": "Tweede zicht op de woonruimte in Diest"
       },
       {
-        "src": "/assets/diest-keuken.jpg",
+        "src": "/assets/diest-keuken.webp",
         "alt": "Keuken van de vrijstaande woning in Diest"
       }
     ]
@@ -20,11 +20,11 @@
     "slug": "herk-de-stad",
     "name": "Project Herk-de-Stad",
     "location": "Herk-de-Stad",
-    "cover": "/assets/herk-de-stad-gevel.jpg",
+    "cover": "/assets/herk-de-stad-gevel.webp",
     "coverAlt": "Gevel van het project in Herk-de-Stad",
     "gallery": [
       {
-        "src": "/assets/herk-de-stad-badkamer.jpg",
+        "src": "/assets/herk-de-stad-badkamer.webp",
         "alt": "Badkamer van het project in Herk-de-Stad"
       }
     ]
@@ -33,27 +33,27 @@
     "slug": "paal",
     "name": "Project Paal",
     "location": "Paal",
-    "cover": "/assets/paal-gevel.jpg",
+    "cover": "/assets/paal-gevel.webp",
     "coverAlt": "Gevel van het project in Paal",
     "gallery": [
       {
-        "src": "/assets/paal-badkamer.jpg",
+        "src": "/assets/paal-badkamer.webp",
         "alt": "Badkamer van het project in Paal"
       },
       {
-        "src": "/assets/paal-badkamer-2.jpg",
+        "src": "/assets/paal-badkamer-2.webp",
         "alt": "Tweede zicht op de badkamer in Paal"
       },
       {
-        "src": "/assets/paal-keuken.jpg",
+        "src": "/assets/paal-keuken.webp",
         "alt": "Keuken van het project in Paal"
       },
       {
-        "src": "/assets/paal-terras.jpg",
+        "src": "/assets/paal-terras.webp",
         "alt": "Overdekt terras van het project in Paal"
       },
       {
-        "src": "/assets/paal-terras-2.jpg",
+        "src": "/assets/paal-terras-2.webp",
         "alt": "Tweede zicht op het overdekte terras in Paal"
       }
     ]
@@ -62,19 +62,19 @@
     "slug": "schaffen",
     "name": "Project Schaffen",
     "location": "Schaffen",
-    "cover": "/assets/schaffen-gevel.jpg",
+    "cover": "/assets/schaffen-gevel.webp",
     "coverAlt": "Gevel van het project in Schaffen",
     "gallery": [
       {
-        "src": "/assets/schaffen-badkamer.jpg",
+        "src": "/assets/schaffen-badkamer.webp",
         "alt": "Badkamer van het project in Schaffen"
       },
       {
-        "src": "/assets/schaffen-woonruimte.jpg",
+        "src": "/assets/schaffen-woonruimte.webp",
         "alt": "Woonruimte van het project in Schaffen"
       },
       {
-        "src": "/assets/schaffen-trap.jpg",
+        "src": "/assets/schaffen-trap.webp",
         "alt": "Traphal van het project in Schaffen"
       }
     ]
@@ -83,35 +83,35 @@
     "slug": "schulen",
     "name": "Project Schulen",
     "location": "Schulen",
-    "cover": "/assets/schulen-gevel.jpg",
+    "cover": "/assets/schulen-gevel.webp",
     "coverAlt": "Vooraanzicht van het project in Schulen",
     "gallery": [
       {
-        "src": "/assets/schulen-woonruimte.jpg",
+        "src": "/assets/schulen-woonruimte.webp",
         "alt": "Woonruimte van het project in Schulen"
       },
       {
-        "src": "/assets/schulen-badkamer.jpg",
+        "src": "/assets/schulen-badkamer.webp",
         "alt": "Badkamer van het project in Schulen"
       },
       {
-        "src": "/assets/schulen-badkamer-2.jpg",
+        "src": "/assets/schulen-badkamer-2.webp",
         "alt": "Tweede zicht op de badkamer in Schulen"
       },
       {
-        "src": "/assets/schulen-keuken.jpg",
+        "src": "/assets/schulen-keuken.webp",
         "alt": "Keuken van het project in Schulen"
       },
       {
-        "src": "/assets/schulen-keuken-2.jpg",
+        "src": "/assets/schulen-keuken-2.webp",
         "alt": "Tweede zicht op de keuken in Schulen"
       },
       {
-        "src": "/assets/schulen-trap.jpg",
+        "src": "/assets/schulen-trap.webp",
         "alt": "Traphal van het project in Schulen"
       },
       {
-        "src": "/assets/schulen-gevel-3.jpg",
+        "src": "/assets/schulen-gevel-3.webp",
         "alt": "Derde zicht op de gevel in Schulen"
       }
     ]

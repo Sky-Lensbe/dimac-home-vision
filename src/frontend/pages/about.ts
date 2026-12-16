@@ -9,7 +9,7 @@ import {
 
 export const page = { path: "/over", title: "Over Dimac | Vastgoedontwikkelaar met bouwexpertise", description: "Ontdek de visie en aanpak van DIMAC." };
 
-const preparationImage = "/assets/preparation.jpg";
+const preparationImage = "/assets/preparation.webp";
 
 @customElement("dimac-page-about")
 class DimacPageAbout extends PublicElement {

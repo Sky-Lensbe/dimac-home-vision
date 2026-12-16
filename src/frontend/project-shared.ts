@@ -22,6 +22,11 @@ export function getDevelopment(slug?: string) {
   return developments.find((development) => development.slug === slug);
 }
 
+/** Overview cards load the 640 px variant on small slots; resource-budgets.test.js requires it for every cover. */
+export function coverSrcset(cover: string) {
+  return `${cover.replace(/\.webp$/, "-640.webp")} 640w, ${cover} 1200w`;
+}
+
 export function projectCards(items = developments) {
   return html`
     <div class="project-grid">
@@ -34,8 +39,11 @@ export function projectCards(items = developments) {
               ${project.cover
                 ? html`<img
                     src=${project.cover}
+                    srcset=${coverSrcset(project.cover)}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                     alt=${project.coverAlt}
                     loading="lazy"
+                    decoding="async"
                   />`
                 : html`<span>Projectbeeld · ${project.location}</span>`}
             </div>
