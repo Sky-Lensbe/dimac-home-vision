@@ -26,9 +26,26 @@ def reference(path, number):
     base, marker, fragment = path.partition('#')
     return base + ('&' if '?' in base else '?') + 'rapport=' + number + (marker + fragment if marker else '')
 
+# Effective background behind a text colour. A button of the material layer has a gradient and no flat colour, and an
+# outline button can be transparent: the text is then read against the gradient stop with the lowest contrast, or against
+# the first painted surface behind the element (through shadow roots), blended over white when it is translucent.
+PAINTED = """((e,color)=>{
+ const rgb=t=>(t.match(/rgba?\\([^)]+\\)/g)||[]).map(c=>{const m=c.match(/[\\d.]+/g).map(Number);const a=m.length>3?m[3]:1;return a>0?m.slice(0,3).map(v=>Math.round(v*a+255*(1-a))):null}).filter(Boolean);
+ const lum=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>p-q);return (y+.05)/(x+.05)};
+ const ink=rgb(color)[0]||[0,0,0];
+ for(let n=e;n;n=n.parentElement||(n.getRootNode()&&n.getRootNode().host)){
+  const s=getComputedStyle(n);const stops=s.backgroundImage.includes('gradient')?rgb(s.backgroundImage):[];const flat=rgb(s.backgroundColor);
+  const all=stops.length?stops:flat;
+  if(all.length)return 'rgb('+all.sort((p,q)=>ratio(ink,p)-ratio(ink,q))[0].join(', ')+')';
+ }
+ return 'rgb(255, 255, 255)';
+})"""
+
 MEASURE = """el => {
  const root=el.shadowRoot, box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};
- const style=e=>{const s=getComputedStyle(e);return {color:s.color,bg:s.backgroundColor,size:parseFloat(s.fontSize),weight:s.fontWeight,display:s.display}};
+ const painted=__PAINTED__;
+ const style=e=>{const s=getComputedStyle(e);return {color:s.color,bg:painted(e,s.color),size:parseFloat(s.fontSize),weight:s.fontWeight,display:s.display}};
  return {
   snapshot:JSON.stringify(el.report),
   icons:[...root.querySelectorAll('.report-icon, .report-illustration__svg')].map(s=>({ns:s.namespaceURI,visible:style(s).display!=='none',children:[...s.children].map(c=>({ns:c.namespaceURI,geometry:typeof c.getBBox==='function'&&c.getBBox().width+c.getBBox().height>0}))})),
@@ -41,6 +58,8 @@ MEASURE = """el => {
   assets:[...root.querySelectorAll('img')].every(e=>e.complete&&e.naturalWidth>0)
  };
 }"""
+
+MEASURE = MEASURE.replace('__PAINTED__', PAINTED)
 
 async def source_probe(page, el):
     module = os.environ.get('DIMAC_BROWSER_SOURCE_PROBE')
@@ -155,7 +174,7 @@ async def main():
                     cta=page.locator('.report-recommendation .button').first
                     await cta.hover()
                     await page.wait_for_timeout(250)
-                    hover=await cta.evaluate('e=>({color:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor})')
+                    hover=await cta.evaluate('e=>({color:getComputedStyle(e).color,bg:' + PAINTED + '(e,getComputedStyle(e).color)})')
                     assert contrast(hover['color'],hover['bg']) >= 4.5
                     await cta.focus()
                     await page.keyboard.press('Shift+Tab')

@@ -8,6 +8,9 @@
 - [x] Redactionele presentatielaag voor de Quickscan-kaart op de pakketpagina (prijzen blijven in de catalogus)
 - [x] Tests, typecheck, build, budgetten; Chromium, Firefox en WebKit, desktop en mobiel
 - [x] Tweede ronde: oorspronkelijke 2.3.7-tests hersteld, EPC-jaar, afmetingen bijgebouw, stedenbouwopties, redactie, rapportteksten 2.4.1, "Andere documenten" in de betaalde aanvraag, activeringsvolgorde gecorrigeerd
+- [x] Correctieronde 2.4.1 (acceptatierapport, 21 testgevallen): lekkage en keuringsinbreuken tellen op elke route, documentenkaarten, schimmel naast vochtplekken, hervatten na herladen, PDF-overgangen, optionele browsertest
+- [ ] Contrast van witte tekst op de oranje knoppen (3,7 tegenover 4,5 in de optionele browsertest) — David koos: voorlopig zo laten
+- [ ] Inhoudelijke beslissing: wegen van schimmelomvang naast vochtplekken, onderhoud van een installatie van 0–5 jaar en vloerisolatie buiten de oude voorwaarden — wacht op David
 - [ ] Inhoudelijke goedkeuring van de testversie door de zaakvoerster — wacht op David
 - [ ] Normale route omschakelen, publiceren en `quickscan-submit` uitrollen — pas na afzonderlijke goedkeuring
 
