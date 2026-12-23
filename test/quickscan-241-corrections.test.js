@@ -162,8 +162,9 @@ test('the frozen question bank is only widened during one composition and restor
   const before = Object.fromEntries(['Q40', 'Q45', 'RI01', 'AS01', 'AS02'].map((id) => [id, QUESTION_MAP[id].showIf]));
   const legacy = toLegacy(Q237.activeAnswers(CASE.E1.answers));
   const live = JSON.stringify(buildReport(legacy));
-  assert.deepEqual(askedIds241(Q237.activeAnswers(CASE.E1.answers), legacy), ['Q40']);
-  assert.deepEqual(askedIds241(Q237.activeAnswers(CASE.L1.answers), toLegacy(Q237.activeAnswers(CASE.L1.answers))), ['Q40', 'Q45', 'RI01']);
+  // Since the final correction round the maintenance answer of a young installation is kept visible as well.
+  assert.deepEqual(askedIds241(Q237.activeAnswers(CASE.E1.answers), legacy), ['Q40', 'Q44']);
+  assert.deepEqual(askedIds241(Q237.activeAnswers(CASE.L1.answers), toLegacy(Q237.activeAnswers(CASE.L1.answers))), ['Q40', 'Q45', 'RI01', 'Q44']);
   assert.equal(withAsked(['Q40'], () => activeAnswers(legacy).Q40), 'inbreuken');
   assert.throws(() => withAsked(['Q40', 'Q45'], () => { throw new Error('boom'); }), /boom/);
   assert.throws(() => withAsked(['Q21'], () => 1), /cannot be kept visible/, 'questions under a follow-up budget are never widened');
@@ -353,5 +354,7 @@ test('PDF 2.4.1: no title or price at the foot of a page without its content, in
   const title = leak.drawn.find((d) => d.s === 'Woningscan ter plaatse' && d.size >= 20);
   assert.ok(safety && title);
   if (safety.page === title.page) assert.ok(title.y - safety.y >= 10, `witruimte ${(title.y - safety.y).toFixed(1)} mm`);
-  assert.ok(pages.THEMES <= 11 && pages.LEAK <= 10, 'geen extra pagina door de correctie');
+  // THEMES holds one page more since the final correction round: the maintenance block now carries the legal rules, the
+  // manufacturer's advice and the verification advice. The headings correction itself still adds no page.
+  assert.ok(pages.THEMES <= 12 && pages.LEAK <= 10, 'geen extra pagina door de correctie');
 });

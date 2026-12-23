@@ -192,12 +192,21 @@ export function futurePhases241(a: Answers, base: Phase241[]): Phase241[] {
 
 // ---------- combined moisture reports ----------
 const MOLD_EXTENT: Record<string, string> = { plaatselijk: ' op één plaats', meerdere: ' op verschillende plaatsen in dezelfde ruimte', ruimtes: ' in meerdere ruimtes' };
+/** Existing severity of the mould extent (the frozen Q29 weights); unknown or condensation only adds none. */
+const moldSeverity = (a: Answers): number => { const sc = typeof a.Q29 === 'string' ? QUESTION_MAP.Q29.options.find((op) => op.id === a.Q29)?.score : undefined; return sc?.v ?? 0; };
+/** The action grows with the extent: one place, several places in one room, several rooms, or an unknown extent. */
+const MOLD_ACTION: Record<string, string> = {
+  meerdere: 'Schimmel op verschillende plaatsen in dezelfde ruimte wijst op een vochtbelasting in die hele ruimte. ',
+  ruimtes: 'Schimmel in meerdere ruimtes wijst op een vochtbelasting die breder is dan één plek: laat de ventilatie en de koude oppervlakken in alle getroffen ruimtes beoordelen. ',
+  onbekend: 'Hoe uitgebreid de schimmel is, is niet gekend; laat dat bij het onderzoek vaststellen. ',
+};
 /**
  * The old model has one moisture answer; with stains or water coming in next to mould or condensation it keeps the
- * heaviest one. The mould or condensation the visitor also reported is written into the moisture block and its
- * priority, once, without a second attention point and without touching the score.
+ * heaviest one. The mould extent reaches the model (visibility241.ts) and counts in the moisture domain with its
+ * existing weight; here it is written into the one moisture block, the attention point, the conclusion and the
+ * priority, once, without a second attention point for the same moisture problem.
  */
-export function combinedMoisture241(a: Answers): { text: string; action: string } | null {
+export function combinedMoisture241(a: Answers): { text: string; action: string; also: string | null; severity: number } | null {
   if (!has(a, 'Q24', 'vochtplekken', 'insijpeling')) return null;
   const mould = has(a, 'Q24', 'schimmel') && !has(a, 'Q29', 'geen');
   // "No visible mould, only condensation" (Q29) is reported as condensation, never as mould.
@@ -207,7 +216,9 @@ export function combinedMoisture241(a: Answers): { text: string; action: string 
   const what = mould && condensation ? `schimmel${extent} en condens` : mould ? `schimmel${extent}` : 'condens';
   return {
     text: `U meldt daarnaast ${what}. ${mould ? `${MOIST.moldEffect} ` : ''}Bekijk daarom ook de ventilatie en de koude oppervlakken, samen met het onderzoek naar de vochtbron.`,
-    action: `Neem de gemelde ${mould ? 'schimmel' : 'condens'} en de ventilatie mee in dat onderzoek.`,
+    action: `${mould && typeof a.Q29 === 'string' ? MOLD_ACTION[a.Q29] ?? '' : ''}Neem de gemelde ${mould ? 'schimmel' : 'condens'} en de ventilatie mee in dat onderzoek.`,
+    also: mould ? `Daarnaast meldt u schimmel${extent}${a.Q29 === 'onbekend' ? ', waarvan de omvang niet gekend is' : ''}.` : null,
+    severity: mould ? moldSeverity(a) : 0,
   };
 }
 
@@ -225,10 +236,18 @@ export function personal241<T extends AnyReport>(report: T, a: Answers): T {
   const moisture = combinedMoisture241(a);
   const part = moisture && (r.v240?.parts as { id: string; text: string }[] | undefined)?.find((p) => p.id === 'vocht');
   if (moisture && part && !part.text.includes('U meldt daarnaast')) {
-    // The explanation of mould is given once: it is left out here when the frozen text already contains it.
-    part.text = `${part.text} ${part.text.includes(MOIST.moldEffect) ? moisture.text.replace(`${MOIST.moldEffect} `, '') : moisture.text}`;
+    // The explanation of mould is given once, with the mould itself: the copy the frozen text may already hold goes.
+    part.text = `${part.text.replace(` ${MOIST.moldEffect}`, '')} ${moisture.text}`;
     const priority = (r.v240?.plan?.priorities as { title: string; text: string }[] | undefined)?.find((p) => /vocht/i.test(p.title));
     if (priority) priority.text = `${priority.text} ${moisture.action}`;
+    // One moisture point: the mould the visitor also reported is named in it and its severity is never lower than
+    // the existing weight of the mould extent. The conclusion names it right after its first sentence.
+    const point = (r.v23?.findings as { domain: string; short: string; severity: number }[] | undefined)?.find((f) => f.domain === 'V');
+    if (point && moisture.also) {
+      point.short = `${point.short} ${moisture.also}`;
+      point.severity = Math.max(point.severity, moisture.severity);
+      if (r.v233 && typeof r.v233.conclusion === 'string') { const parts = r.v233.conclusion.split(SENTENCES); parts.splice(1, 0, moisture.also); r.v233.conclusion = parts.join(' '); }
+    }
   }
   return r as T;
 }

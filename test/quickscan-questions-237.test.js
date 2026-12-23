@@ -16,6 +16,7 @@ import { AcuteSafetyError, resolveAcuteSafety, SAFETY_ERROR_CODE } from '../supa
 import { PRODUCTS } from '../supabase/functions/_shared/quickscan/catalog.ts';
 import { Q237, QUESTIONS_237, QUESTION_VERSION_237, YEAR_RANGES } from '../supabase/functions/_shared/quickscan/v237/questions237.ts';
 import { toLegacy, upgradeFrom236, legacyBuildPeriod, legacyEpcAge, NEW_ONLY_237 } from '../supabase/functions/_shared/quickscan/v237/normalize237.ts';
+import { applyRules235 } from '../supabase/functions/_shared/quickscan/v237/rules235.ts';
 import { composeReport241, REPORT_VERSION_241 } from '../supabase/functions/_shared/quickscan/v237/report241.ts';
 import { coverage237 } from '../supabase/functions/_shared/quickscan/v237/context237.ts';
 import { prepareSubmission237, validateAnswers237, sameAnswers237, isSubmission237 } from '../supabase/functions/_shared/quickscan/v237/submit237.ts';
@@ -36,7 +37,8 @@ const fx = JSON.parse(await readFile(new URL('./fixtures/quickscan-presentation.
 const tc06 = JSON.parse(await readFile(new URL('./fixtures/quickscan-tc06.json', import.meta.url), 'utf8'));
 const CASES = { TC01: fx.TC01.answers, TC02: fx.TC02.answers, TC03: fx.TC03.answers, TC04: fx.TC04.answers, TC06: tc06.answers };
 const list = (v) => (v === undefined || v === SKIP ? [] : Array.isArray(v) ? v : [v]);
-const decisions = (r) => JSON.stringify([r.scoreInternal, r.category.id, r.level, r.domainScores, r.coverage, r.safety.map((s) => [s.id, s.collective]), r.v23.recommendation.productId, r.v23.recommendation.reasonCode, r.v23.recommendation.price, r.v23.recommendation.ctaPath, r.drone, r.v23.findings.map((f) => f.id), r.v23.connections.map((c) => c.id), r.unknown.level, r.ruleVersion]);
+const decisions = (r) => JSON.stringify([r.scoreInternal, r.category.id, r.level, r.domainScores, r.coverage, r.safety.map((s) => [s.id, s.collective]), r.v23.recommendation.productId, r.v23.recommendation.reasonCode, r.v23.recommendation.price, r.v23.recommendation.ctaPath, r.drone, r.v23.findings.map((f) => f.id), r.v23.connections.map((c) => c.id), r.unknown.level]);
+// The rule version is asserted separately: report 2.4.1 runs on qs-rules-2.3.5 (test version) since the final correction round.
 
 // ---------- helpers ----------
 /** Walks the 2.3.7 bank like a visitor; `choose` returns the answer for the next open question. */
@@ -268,7 +270,7 @@ test('220 random routes (houses, apartments, VME): complete, composable and ever
     }
     if (r.v241.details.length) withDetails++;
     // The frozen model never receives an option id it does not know.
-    for (const [q, v] of Object.entries(toLegacy(a))) if (v !== SKIP) assert.deepEqual(r.answers[q] === undefined ? undefined : list(r.answers[q]).filter((id) => !list(v).includes(id)), r.answers[q] === undefined ? undefined : [], `${q} (seed ${seed})`);
+    for (const [q, v] of Object.entries(applyRules235(a, toLegacy(a)))) if (v !== SKIP) assert.deepEqual(r.answers[q] === undefined ? undefined : list(r.answers[q]).filter((id) => !list(v).includes(id)), r.answers[q] === undefined ? undefined : [], `${q} (seed ${seed})`);
     // Private VME separation is the frozen engine's: a common-only origin never scores privately.
     if (r.apartment && list(a.Q25A).length && list(a.Q25A).every((x) => x === 'gemkelder')) assert.equal(r.domainScores.V, 0, `seed ${seed}`);
     const text = JSON.stringify({ ...r, answers: undefined, answerLabels: undefined, context: undefined, v241: undefined });

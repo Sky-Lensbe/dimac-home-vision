@@ -10,6 +10,7 @@ import { formatLength, isLength, isYear } from './resolver.ts';
 import { COLLAPSED, DETAIL_OPTIONS, NEW_ONLY_237 } from './normalize237.ts';
 import { FLOOD_REPORT, HEATING_MAINTENANCE } from './legal237.ts';
 import { plannedWorks241 } from './personal241.ts';
+import { maintenance235 } from './rules235.ts';
 
 export interface Topic241 { id: string; title: string; icon: string; text: string; source?: { label: string; url: string } }
 export interface Context241 { version: 'v241'; questionVersion: string; answers: Answers; topics: Topic241[]; details: { id: string; label: string; value: string }[] }
@@ -88,13 +89,35 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
       : has(a, 'Q40', 'resultaatonbekend') ? 'Er is volgens u een keuringsverslag, maar u kent het resultaat niet. Lees het resultaat en de opmerkingen na of laat het verslag beoordelen.'
       : 'Er is geen recent keuringsverslag gekend. Dat betekent niet dat de installatie onveilig is.',
   ]);
-  if (a.Q44 !== undefined && a.Q44 !== 'nvt') {
+  // Maintenance: the legal duty (central appliances), the manufacturer's recommendation (heat pump, stove) and the
+  // verification advice are kept apart; nothing here says that a term is exceeded.
+  const m = maintenance235(a);
+  if (m && m.basis !== 'nvt') {
     const rules = Object.entries(HEATING_MAINTENANCE.central).filter(([id]) => has(a, 'H01', id)).map(([, rule]) => HEATING_MAINTENANCE[rule]);
-    if (rules.length || legacy.Q44 === undefined) add(['Q44'], 'CTX-ONDERHOUD', 'Onderhoud van de verwarming', 'flame', [
+    const heatPump = m.systems.some((y) => y === 'warmtepomp' || y === 'luchtlucht'), stove = m.systems.some((y) => ['hout', 'speksteen', 'pelletkachel'].includes(y));
+    const central = has(a, 'H01', 'gas', 'mazout');
+    const advice: Record<string, string | false> = {
+      'nooit-jong': 'Dat de installatie nog niet onderhouden werd, bewijst bij een installatie van minder dan vijf jaar geen achterstand. Ga na wanneer ze in gebruik werd genomen en wanneer het eerste onderhoud nodig is.',
+      'nooit-achterstand': `De installatie is volgens uw antwoorden ouder dan vijf jaar en werd nog niet onderhouden. Laat ze nakijken en onderhouden.${rules.length ? ` ${HEATING_MAINTENANCE.noVerdict}` : ''}`,
+      achterstand: `Laat de installatie nakijken en onderhouden.${rules.length ? ` ${HEATING_MAINTENANCE.noVerdict}` : ''}`,
+      onbekend: `${m.answer === 'nooit' ? 'Uit uw antwoorden blijkt niet hoe oud de betrokken installatie is, zodat niet duidelijk is of een onderhoud al nodig was.' : 'Wanneer het laatste onderhoud plaatsvond, is niet gekend. Dat is geen aanwijzing voor een gebrek.'} Vraag de onderhoudsattesten op.${central ? ` ${HEATING_MAINTENANCE.attest}` : ''}`,
+      ouder: rules.length ? 'Vergelijk de datum van het laatste onderhoud met de termijn die voor uw toestel geldt.' : 'Vergelijk de datum van het laatste onderhoud met de voorschriften van de fabrikant.',
+    };
+    // A recent service of an appliance without a legal rule needs no separate block: the heating paragraph says it.
+    if (rules.length || advice[m.basis]) add(['Q44'], 'CTX-ONDERHOUD', 'Onderhoud van de verwarming', 'flame', [
       `Laatste onderhoud volgens uw antwoord: ${low(lab(a, 'Q44'))}.`, ...rules, rules.length > 0 && HEATING_MAINTENANCE.scope,
       rules.length > 0 && 'Controleer op het typeplaatje of in de documentatie of uw toestel onder deze regel valt.',
-    ], rules.length ? HEATING_MAINTENANCE.source : undefined);
+      heatPump && HEATING_MAINTENANCE.heatPump, stove && HEATING_MAINTENANCE.separate,
+      m.systems.length > 1 && 'Uw antwoord geldt voor de installatie als geheel; bij meerdere toestellen kan het onderhoud per toestel verschillen.',
+      advice[m.basis] ?? false,
+    ], rules.length ? HEATING_MAINTENANCE.source : stove ? HEATING_MAINTENANCE.separateSource : heatPump ? HEATING_MAINTENANCE.heatPumpSource : undefined);
   }
+  // Floor: a recent build-up or an insulating screed is not proof of an insulated floor; only the explicit answer counts.
+  if (has(a, 'VL01', 'recent', 'isolatiechape') && !has(a, 'VL02', 'ja', 'gedeeltelijk', 'nee')) add(['VL01'], 'CTX-VLOER', 'Vloer op het gelijkvloers', 'leaf', [
+    has(a, 'VL01', 'recent') ? 'U meldt een recente vloeropbouw.' : 'U meldt een vloer met isolatiechape.',
+    has(a, 'VL01', 'recent') ? 'Een recente vloeropbouw bewijst op zichzelf niet dat de vloer geïsoleerd is.' : 'Een isolatiechape bewijst op zichzelf niet dat de vloer volledig en voldoende geïsoleerd is.',
+    has(a, 'VL02', 'nvt') ? '' : 'Of en hoe de vloer geïsoleerd is, blijft daarom te verifiëren, bijvoorbeeld in het EPC-verslag, de facturen of de technische fiches.',
+  ]);
   if (has(a, 'V01', 'lokaal', 'verluchten', 'geen', 'andere', 'roosters', 'A', 'B', 'C', 'Cplus', 'D')) add(['V01'], 'CTX-VENTILATIE', 'Ventilatiesysteem', 'fan', [
     has(a, 'V01', 'verluchten') ? 'U verlucht alleen door ramen of deuren te openen.' : `U duidt aan: ${low(lab(a, 'V01'))}.`,
     has(a, 'V01', 'lokaal', 'verluchten', 'geen') && 'Ramen of deuren tijdelijk openzetten is verluchten. Het vervangt geen systeem dat permanent verse lucht aanvoert en vochtige lucht afvoert.',

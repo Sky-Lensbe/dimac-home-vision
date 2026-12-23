@@ -10,7 +10,11 @@
 - [x] Tweede ronde: oorspronkelijke 2.3.7-tests hersteld, EPC-jaar, afmetingen bijgebouw, stedenbouwopties, redactie, rapportteksten 2.4.1, "Andere documenten" in de betaalde aanvraag, activeringsvolgorde gecorrigeerd
 - [x] Correctieronde 2.4.1 (acceptatierapport, 21 testgevallen): lekkage en keuringsinbreuken tellen op elke route, documentenkaarten, schimmel naast vochtplekken, hervatten na herladen, PDF-overgangen, optionele browsertest
 - [ ] Contrast van witte tekst op de oranje knoppen (3,7 tegenover 4,5 in de optionele browsertest) — David koos: voorlopig zo laten
-- [ ] Inhoudelijke beslissing: wegen van schimmelomvang naast vochtplekken, onderhoud van een installatie van 0–5 jaar en vloerisolatie buiten de oude voorwaarden — wacht op David
+- [ ] Finale correctieronde (goedgekeurd 23-12-2026): schimmelomvang (Q29), onderhoud verwarming (Q44) en vloerisolatie (VL02) inhoudelijk verwerken in de testversie
+- [ ] Vorig eindrapport corrigeren: 4 gewijzigd op beslissing en tekst, 9 alleen tekstueel, 8 ongewijzigd
+- [ ] Matrix van alle 115 vragen (CSV) met werkelijke verwerking en resterende afwijkingen
+- [ ] Regressietests, 880+ routes, servertest op kopie, browsers en PDF per onderdeel met eigen log
+- [ ] Oplevering: eindrapport, vragenmatrix, voor/na, acceptatiematrix 17 thema's, backlog
 - [ ] Inhoudelijke goedkeuring van de testversie door de zaakvoerster — wacht op David
 - [ ] Normale route omschakelen, publiceren en `quickscan-submit` uitrollen — pas na afzonderlijke goedkeuring
 
