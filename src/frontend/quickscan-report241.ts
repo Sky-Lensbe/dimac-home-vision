@@ -14,5 +14,7 @@ export function reportView241(snapshot: QuickscanReport, reportNumber: string) {
       <ul class="report-items report-domains report-parts">${context.topics.map((t) => html`<li data-context=${t.id}>${reportIcon240(t.icon)}<div class="report-item-content"><strong>${t.title}</strong><div class="report-prose"><p>${t.text}</p></div>${t.source ? html`<p class="report-small">Bron: <a href=${t.source.url} target="_blank" rel="noopener noreferrer">${t.source.label}</a></p>` : ""}</div></li>`)}</ul>
       ${context.details.length ? html`<details class="report-context__details"><summary>Overige antwoorden in dit rapport</summary><dl>${context.details.map((d) => html`<div><dt>${d.label}</dt><dd>${d.value}</dd></div>`)}</dl></details>` : ""}
     </div>` : "";
-  return reportView240({ ...structuredClone(snapshot), reportVersion: "qs-report-2.4.0" }, reportNumber, extra);
+  // The stored safety advice is shown at the top, as in the PDF: the plan and the recommendation refer to it.
+  const safety = snapshot.safety.length ? html`<div class="report-safety" role="alert"><p class="eyebrow">Veiligheid eerst</p>${snapshot.safety.map((item) => html`<article><strong>${item.title}</strong><p>${item.text}</p></article>`)}</div>` : "";
+  return reportView240({ ...structuredClone(snapshot), reportVersion: "qs-report-2.4.0" }, reportNumber, extra, safety);
 }

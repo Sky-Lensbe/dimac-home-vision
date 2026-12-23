@@ -285,6 +285,15 @@ test('the wizard stores and restores the catch-up state and lets a skipped optio
   assert.match(src, /resolveAcuteSafety\(saved\.answers \?\? \{\}\)\.blocked \? saved\.answers/);
 });
 
+test('the online 2.4.1 report shows the stored safety advice at the top, where the plan and the advice refer to it', async () => {
+  const view = await readFile(path.join(root, 'src/frontend/quickscan-report241.ts'), 'utf8');
+  assert.match(view, /class="report-safety" role="alert"/);
+  assert.match(view, /snapshot\.safety\.map\(\(item\) => html`<article><strong>\$\{item\.title\}<\/strong><p>\$\{item\.text\}<\/p><\/article>`\)/);
+  assert.match(view, /reportView240\(\{ \.\.\.structuredClone\(snapshot\), reportVersion: "qs-report-2\.4\.0" \}, reportNumber, extra, safety\)/);
+  const base = await readFile(path.join(root, 'src/frontend/quickscan-report240.ts'), 'utf8');
+  assert.match(base, /afterParts: unknown = "", top: unknown = ""/, 'the 2.4.0 view is unchanged without the slot');
+});
+
 // ---------- PDF page transitions ----------
 const pdfAssetFiles = { [BRAND.pdf.url]: 'test/fixtures/brand/dimac-liquid-glass-pdf.png', 'PlayfairDisplay-Regular.ttf': 'src/assets/fonts/PlayfairDisplay-Regular.ttf', 'PlayfairDisplay-SemiBold.ttf': 'src/assets/fonts/PlayfairDisplay-SemiBold.ttf', 'Inter-Regular.ttf': 'src/assets/fonts/Inter-Regular.ttf', 'Inter-SemiBold.ttf': 'src/assets/fonts/Inter-SemiBold.ttf', 'dimac-gebouw.png': 'src/assets/dimac-gebouw.png', 'dimac-woning.png': 'src/assets/dimac-woning.png' };
 const deps = {

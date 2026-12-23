@@ -29,8 +29,8 @@ function diagram(nodes: { icon: IconId; label: string; caption: string }[]) {
     ${nodes.map((n) => html`<div class="report-diagram__node"><span>${icon(n.icon)}</span><strong>${n.label}</strong><small>${n.caption}</small></div>`)}</dimac-report-diagram>`;
 }
 
-/** `afterParts` is an optional report-only slot (used by 2.4.1); without it the 2.4.0 output is unchanged. */
-export function reportView240(snapshot: QuickscanReport, reportNumber: string, afterParts: unknown = "") {
+/** `afterParts` and `top` are optional report-only slots (used by 2.4.1); without them the 2.4.0 output is unchanged. */
+export function reportView240(snapshot: QuickscanReport, reportNumber: string, afterParts: unknown = "", top: unknown = "") {
   const stored = snapshot as QuickscanReport23 & { v240?: Content240 };
   if (stored.v235?.acute.length) return html`<p role="alert">Dit rapport is niet beschikbaar wegens een acute veiligheidsblokkade.</p>`;
   const report = { ...presentReport238({ ...structuredClone(stored), reportVersion: "qs-report-2.3.8" }), v240: stored.v240 } as QuickscanReport23 & { v240: Content240 };
@@ -46,6 +46,7 @@ export function reportView240(snapshot: QuickscanReport, reportNumber: string, a
     future: c.plan.future.length ? html`<h3>${PLAN_TITLES.future}</h3><ol class="report-phases-240">${c.plan.future.map((ph) => html`<li><strong>${ph.title}</strong><p class="report-small">${ph.why}</p><ul>${ph.items.map((i) => html`<li>${i}</li>`)}</ul></li>`)}</ol>` : "" };
   return html`<div class="report-modern report-238 report-240">
     <section class="report-page"><header>${reportLogo()}<span>Woningscan / Quickscan</span><span>${reportNumber}</span></header><div class="report-page__content">
+      ${top}
       ${chapter(next(), CH[0])}
       <div class="report-cover"><div>${v.facts.length ? html`<p>${v.facts.map((f) => f.value).join(" · ")}</p>` : ""}<p>Een heldere eerste analyse van uw ${report.apartment ? "appartement" : "woning"}, op basis van uw eigen antwoorden in de DIMAC Quickscan.</p></div>
         <figure class="report-art"><img src="/assets/dimac-gebouw.png" alt="DIMAC architectuurtekening van een gebouw" /><img src="/assets/dimac-woning.png" alt="DIMAC architectuurtekening van een woning" /></figure></div>
