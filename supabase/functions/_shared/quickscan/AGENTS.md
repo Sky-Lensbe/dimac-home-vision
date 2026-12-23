@@ -27,4 +27,5 @@
 
 - The next questionnaire and its report live in `v237/` (bank, resolver, normalisation, context layer, inactive `submit237.ts`) and `pdf/render241.ts`; no deployed function may import them until `docs/quickscan-2.3.7-activering.patch` is applied with approval, because Lovable deploys a function when its import chain changes. `test/fixtures/quickscan-active-chain-hashes.json` guards that chain.
 - A new questionnaire version projects its answers onto the frozen answer model (`toLegacy`) instead of editing `engine.ts`; anything the old model cannot express is report-only context, so equivalent input keeps identical decisions and no answer disappears.
-
+- Activation order is fixed: first publish report 2.4.1 support with the old default questions, then deploy the compatible server, and only after verification make the new questions the default; a new question version must never run against a server that does not accept it.
+- Wording fixes for a new report version go in a prose-only pass after the frozen composition (`v237/content241.ts`), never in the frozen library, so decisions and historical reports stay identical.

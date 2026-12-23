@@ -57,3 +57,4 @@
 .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--surface-border); }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--accent); }
 .scan-selection__packages span { border-radius: var(--radius-control); }
+.form-grid [hidden] { display: none; }

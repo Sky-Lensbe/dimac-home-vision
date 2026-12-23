@@ -13,6 +13,8 @@ import { rateLimitMessage } from "../../lib/rateLimitMessage";
 import { resolveAcuteSafety, SAFETY_ERROR_CODE } from "../../../supabase/functions/_shared/quickscan/safety239";
 import { safetyBlock } from "../safety";
 
+const LENGTH = /^\d{1,3}([.,]\d{1,2})?$/;
+
 /** Existing non-acute warnings do not activate the admission block. */
 function wizardSafety(ids: ReturnType<typeof safetyFlags>) {
   const regular = ids.filter(id => id !== "SAFE-01" && id !== "SAFE-02");
@@ -41,6 +43,8 @@ class DimacQuickscan extends QuickscanElement {
   get bank(): WizardQuestionnaire { return this.qn ?? LIVE_QUESTIONNAIRE; }
   ready = !this.testVersion;
   testError = "";
+  /** What was typed in a year or length field while it is not a valid answer. */
+  typedDraft: { id: string; raw: string } | null = null;
   /** The report presentation is loaded when a report is shown, so the questionnaire itself stays light. */
   reportView: typeof import("../quickscan-report").reportView | null = null;
   async loadReportView() { this.reportView ??= (await import("../quickscan-report")).reportView; }
@@ -207,10 +211,23 @@ class DimacQuickscan extends QuickscanElement {
   /** Year field: a valid year within the allowed range is the answer; anything else clears a previously typed year. */
   setYear = (q: Question, raw: string) => {
     const current = this.acuteSafety.blocked ? this.answers : this.bank.activeAnswers(this.answers);
-    const [min, max] = q.yearRange ? q.yearRange(current) : [1500, 2100];
+    const [min, max] = q.yearRange ? q.yearRange(current) : [1500, new Date().getFullYear()];
     const next = { ...current };
     if (/^\d{4}$/.test(raw) && Number(raw) >= min && Number(raw) <= max) next[q.id] = raw;
     else if (typeof next[q.id] === "string" && /^\d{4}$/.test(next[q.id] as string)) delete next[q.id];
+    this.typedDraft = { id: q.id, raw };
+    this.answers = next;
+    this.persist();
+    this.requestRender();
+  };
+
+  /** Length field in metres (comma or point): a valid value is the answer; anything else clears a previously typed value. */
+  setLength = (q: Question, raw: string) => {
+    const current = this.acuteSafety.blocked ? this.answers : this.bank.activeAnswers(this.answers);
+    const next = { ...current };
+    if (LENGTH.test(raw) && Number(raw.replace(",", ".")) > 0 && Number(raw.replace(",", ".")) <= 200) next[q.id] = raw;
+    else if (typeof next[q.id] === "string" && LENGTH.test(next[q.id] as string)) delete next[q.id];
+    this.typedDraft = { id: q.id, raw };
     this.answers = next;
     this.persist();
     this.requestRender();
@@ -390,7 +407,11 @@ class DimacQuickscan extends QuickscanElement {
       return html`<button type="button" role=${q!.multi ? "checkbox" : "radio"} class="answer ${selected ? "is-selected" : ""}" aria-checked=${String(selected)} @click=${() => this.select(option.id)}><span>${option.label}</span>${selected ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}</button>`;
     };
     const yearValue = q && typeof answers[q.id] === "string" && /^\d{4}$/.test(answers[q.id] as string) ? answers[q.id] as string : "";
-    const yearRange = q?.input === "year" ? (q.yearRange ? q.yearRange(answers) : [1500, 2100]) : null;
+    const yearRange = q?.input === "year" ? (q.yearRange ? q.yearRange(answers) : [1500, new Date().getFullYear()]) : null;
+    const lengthValue = q && typeof answers[q.id] === "string" && LENGTH.test(answers[q.id] as string) ? answers[q.id] as string : "";
+    // What the visitor typed stays in the field while it is not (yet) a valid answer, with a plain explanation.
+    const draft = q && this.typedDraft?.id === q.id && answers[q.id] === undefined ? this.typedDraft.raw : "";
+    const typedInvalid = Boolean(q?.input && draft && !(q.input === "year" ? yearValue : lengthValue));
     const testBanner = test ? html`<aside class="test-version" role="note"><strong>Testversie</strong><span>Nieuwe vragenlijst en nieuw rapport, nog niet in gebruik. U vult geen persoonsgegevens in; er wordt niets opgeslagen of verzonden. <a href="/woningscan/quickscan">Naar de gewone Quickscan</a></span></aside>` : "";
     if (test && !this.ready) return html`${testBanner}<section class="quickscan-intro"><div class="container container--narrow"><p role="status">De testversie wordt geladen…</p></div></section>`;
     const savedReport = this.report;
@@ -420,11 +441,12 @@ class DimacQuickscan extends QuickscanElement {
           <ol class="step-indicator" aria-label="Voortgang">${qn.stepTitles.map((title, index) => html`<li class=${q.step === index + 1 ? "is-current" : q.step > index + 1 ? "is-done" : ""} aria-current=${q.step === index + 1 ? "step" : "false"}><span></span><small>${title}</small></li>`)}</ol>
           ${this.catchUp ? html`<p class="notice" role="status">Door uw latere antwoorden zijn enkele eerdere vragen nu relevant. Beantwoord ze nog, daarna ziet u uw resultaat.</p>` : ""}
           ${this.testError ? html`<p class="notice notice--warning" role="alert">${this.testError}</p>` : ""}
-          <p class="quickscan-step__label">Stap ${q.step} van 4 — ${qn.stepTitle(q.step, answers)}</p><h1>${qn.questionText(q, answers)}</h1>${help ? html`<p class="quickscan-step__help">${help}${source ? html` <a href=${source.url} target="_blank" rel="noopener noreferrer">Bron: ${source.label}</a>` : ""}</p>` : ""}
+          <p class="quickscan-step__label">Stap ${q.step} van 4 — ${qn.stepTitle(q.step, answers)}</p><h1>${qn.questionText(q, answers)}</h1>${help || source ? html`<p class="quickscan-step__help">${help ?? ""}${source ? html` <a href=${source.url} target="_blank" rel="noopener noreferrer">Bron: ${source.label}</a>` : ""}</p>` : ""}
           ${safetyBlock(this.answers)}
           ${acute.blocked ? ["Q41", "Q42", "Q43"].map(id => qn.map[id]).filter(item => item && item.id !== q?.id && this.answers[item.id] !== undefined).map(item => html`<div class="acute-correction"><h3>${qn.questionText(item, answers)}</h3><div class="answer-grid" role="radiogroup" aria-label=${qn.questionText(item, answers)}>${qn.questionOptions(item, answers).map(option => html`<button type="button" class="answer ${this.answers[item.id] === option.id ? "is-selected" : ""}" role="radio" aria-checked=${String(this.answers[item.id] === option.id)} @click=${() => this.selectAnswer(item, option.id)}>${option.label}</button>`)}</div></div>`) : ""}
           ${!acute.blocked ? wizardSafety(safetyFlags(answers)) : ""}
-          ${yearRange ? html`<label class="field year-field"><span>Jaartal</span><input type="number" inputmode="numeric" min=${yearRange[0]} max=${yearRange[1]} step="1" placeholder="bv. ${Math.min(yearRange[1], Math.max(yearRange[0], 1975))}" .value=${yearValue} @input=${(event: Event) => this.setYear(q, (event.currentTarget as HTMLInputElement).value.trim())} /><small>Tussen ${yearRange[0]} en ${yearRange[1] >= 2100 ? "vandaag" : yearRange[1]}, of kies hieronder.</small></label>` : ""}
+          ${yearRange ? html`<label class="field year-field"><span>Jaartal</span><input type="number" inputmode="numeric" min=${yearRange[0]} max=${yearRange[1]} step="1" placeholder="bv. ${Math.min(yearRange[1], Math.max(yearRange[0], 1975))}" .value=${yearValue || draft} @input=${(event: Event) => this.setYear(q, (event.currentTarget as HTMLInputElement).value.trim())} /><small class=${typedInvalid ? "is-invalid" : ""} role=${typedInvalid ? "alert" : "note"}>${typedInvalid ? `Vul een jaartal in tussen ${yearRange[0]} en ${yearRange[1]}.` : `Tussen ${yearRange[0]} en ${yearRange[1]}, of kies hieronder.`}</small></label>` : ""}
+          ${q.input === "decimal" ? html`<label class="field year-field"><span>Afmeting in meter</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="bv. 6,5" .value=${lengthValue || draft} @input=${(event: Event) => this.setLength(q, (event.currentTarget as HTMLInputElement).value.trim())} /><small class=${typedInvalid ? "is-invalid" : ""} role=${typedInvalid ? "alert" : "note"}>${typedInvalid ? "Vul een getal in tussen 0,1 en 200, bijvoorbeeld 6 of 6,5." : "In meter, bijvoorbeeld 6 of 6,5. Of kies hieronder."}</small></label>` : ""}
           ${q.groups ? q.groups.map((group) => { const items = options.filter((option) => group.ids.includes(option.id)); return items.length ? html`<fieldset class="answer-group"><legend>${group.title}</legend><div class="answer-grid" role="group" aria-label=${group.title}>${repeat(items, (option) => option.id, optionButton)}</div></fieldset>` : ""; })
             : html`<div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${qn.questionText(q, answers)}>${repeat(options, (option) => option.id, optionButton)}</div>`}
           <div class="quickscan-step__actions"><button class="button quickscan-step__back" ?disabled=${acute.blocked} @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" ?disabled=${acute.blocked} @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${acute.blocked || answers[q.id] === undefined || answers[q.id] === SKIP} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>

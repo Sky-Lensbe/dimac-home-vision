@@ -443,6 +443,7 @@
 .year-field { display: grid; gap: 6px; max-width: 260px; margin-top: 24px; }
 .year-field input { min-height: 48px; border: 1px solid var(--line); padding: 10px 14px; border-radius: var(--radius-control); font: inherit; font-size: 16px; }
 .year-field small { color: var(--muted); font-size: 13px; line-height: 18px; }
+.year-field small.is-invalid { color: var(--danger); font-weight: 600; }
 .answer-group { margin: 24px 0 0; border: 0; padding: 0; min-width: 0; }
 .answer-group legend { padding: 0; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .answer-group .answer-grid { margin-top: 10px; gap: 8px; }

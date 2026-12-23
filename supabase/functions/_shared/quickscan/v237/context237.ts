@@ -6,6 +6,7 @@
  */
 import { SKIP, contextNotices, isApartment, type Answers } from '../engine.ts';
 import { Q237 } from './questions237.ts';
+import { formatLength, isLength, isYear } from './resolver.ts';
 import { COLLAPSED, DETAIL_OPTIONS, NEW_ONLY_237 } from './normalize237.ts';
 import { FLOOD_REPORT, HEATING_MAINTENANCE } from './legal237.ts';
 
@@ -31,10 +32,12 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
   if (has(a, 'B01', 'ja')) {
     const kinds = labels(a, 'B03').map(low), mats = labels(a, 'B05').filter((m) => m !== 'Weet ik niet').map(low);
     const year = typeof a.B08 === 'string' && /^\d{4}$/.test(a.B08) ? a.B08 : null;
-    add(['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08'], 'CTX-BIJGEBOUW', 'Bijgebouwen', 'house', [
+    const dims = [isLength(a.B09) && `${formatLength(a.B09)} lang of diep`, isLength(a.B10) && `${formatLength(a.B10)} breed`].filter(Boolean) as string[];
+    add(['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10'], 'CTX-BIJGEBOUW', 'Bijgebouwen', 'house', [
       kinds.length ? `U meldt bijgebouwen op het perceel: ${joinNl(kinds)}.` : 'U meldt bijgebouwen op het perceel.',
       has(a, 'B04', 'vroeger', 'gelijktijdig', 'later', 'verschillend') && `Bouwperiode ten opzichte van de woning: ${low(lab(a, 'B04'))}.`,
-      year && `Het belangrijkste bijgebouw dateert volgens u van ongeveer ${year}.`,
+      year && `Het bijgebouw waarover het gaat, dateert volgens u van ongeveer ${year}.`,
+      dims.length > 0 && `Opgegeven afmetingen van dat bijgebouw: ongeveer ${joinNl(dims)}.`,
       has(a, 'B07', 'lt10', '10-24', '25-49', 'gte50') && `Geschatte oppervlakte samen: ${low(lab(a, 'B07'))}.`,
       mats.length > 0 && `Materialen: ${joinNl(mats)}.`,
       has(a, 'B05', 'golfplaten') && !has(a, 'B06', 'ja') && 'Oudere golfplaten kunnen asbest bevatten; dat is niet aan de buitenkant te zien en wordt hier niet verondersteld.',
@@ -43,8 +46,10 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
       has(a, 'B02', 'nee') ? 'U wenst de bijgebouwen niet te laten meebeoordelen.' : ON_SITE,
     ]);
   }
-  if (has(a, 'ST01', 'ja', 'twijfel', 'nietnagegaan')) add(['ST01'], 'CTX-STEDENBOUW', 'Stedenbouwkundige toestand', 'doc', [
+  const stedenbouw = labels(a, 'ST02').filter((l) => l !== 'Weet ik niet').map(low);
+  if (has(a, 'ST01', 'ja', 'twijfel', 'nietnagegaan')) add(['ST01', 'ST02'], 'CTX-STEDENBOUW', 'Stedenbouwkundige toestand', 'doc', [
     has(a, 'ST01', 'ja') ? 'U vermoedt stedenbouwkundige onregelmatigheden aan het pand.' : has(a, 'ST01', 'twijfel') ? 'U twijfelt of het pand stedenbouwkundig in orde is.' : 'U hebt er geen weet van of bent niet nagegaan of het pand stedenbouwkundig in orde is. Dat wijst op zich niet op een probleem.',
+    stedenbouw.length > 0 && `Het gaat volgens u om: ${joinNl(stedenbouw)}.`,
     'Vergelijk de vergunningen en het stedenbouwkundig uittreksel met de werkelijke toestand en vraag bij twijfel inlichtingen bij de gemeente. Bij een bezoek ter plaatse kan de bestaande toestand naast de documenten gelegd worden.',
     NO_PERMIT_OPINION,
   ]);
@@ -57,9 +62,9 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
       'Deze gegevens wijzigen de renovatiebarometer niet.',
     ], missing || !scores.length ? FLOOD_REPORT.source : undefined);
   }
-  if (has(a, 'SI01', 'begeleid', 'ja')) add(['SI01'], 'CTX-DRAAGSTRUCTUUR', 'Ingrepen aan dragende muren of balken', 'crack', [
-    has(a, 'SI01', 'begeleid') ? 'U meldt een ingreep aan een dragende muur of steunbalk, begeleid door een architect of ingenieur.' : 'U meldt een ingreep aan een dragende muur of steunbalk; of die begeleid werd door een architect of ingenieur is niet gekend.',
-    'De Quickscan kan de draagkracht niet beoordelen. Hebt u zorgen, of ziet u scheuren of doorbuiging in de buurt van de ingreep, raadpleeg dan een architect of stabiliteitsingenieur.',
+  if (has(a, 'SI01', 'begeleid', 'ja')) add(['SI01'], 'CTX-DRAAGSTRUCTUUR', 'Weggenomen of geopende muur, of geplaatste steunbalk', 'crack', [
+    has(a, 'SI01', 'begeleid') ? 'U meldt dat een binnenmuur werd weggenomen of geopend, of dat een steunbalk werd geplaatst, met begeleiding van een architect of ingenieur.' : 'U meldt dat een binnenmuur werd weggenomen of geopend, of dat een steunbalk werd geplaatst; of dat begeleid werd door een architect of ingenieur is niet gekend.',
+    'Of de muur dragend is, volgt niet uit uw antwoord, en de Quickscan kan de draagkracht niet beoordelen. Hebt u zorgen, of ziet u scheuren of doorbuiging in de buurt van de ingreep, raadpleeg dan een architect of stabiliteitsingenieur.',
   ]);
   if (has(a, 'Q25', 'buurmuur') || has(a, 'Q25A', 'buurmuur')) add(['BM01'], 'CTX-BUURMUUR', apt ? 'Vocht aan de muur naast een ander appartement' : 'Vocht aan de muur naast de buurwoning', 'drop', [
     apt ? 'U meldt vocht aan de muur die grenst aan een ander appartement.' : 'U meldt vocht aan de muur die grenst aan de buurwoning.',
@@ -68,7 +73,7 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
     apt && 'Of deze muur privatief of gemeenschappelijk is, hangt af van de basisakte.',
   ]);
   if (has(a, 'Q24', 'insijpeling') || has(a, 'M01', 'zonderregen', 'actief')) add([], 'CTX-INSIJPELING', 'Waterinsijpeling', 'drop', [
-    has(a, 'M01', 'actief') ? 'U meldt dat er nu water binnenkomt.' : has(a, 'M01', 'zonderregen') ? 'U meldt dat er water binnenkomt, ook wanneer het niet regent.' : 'U meldt waterinsijpeling.',
+    has(a, 'M01', 'actief') ? 'U meldt dat er nu water binnenkomt.' : has(a, 'M01', 'zonderregen') ? 'U meldt dat er water binnenkomt, ook wanneer het niet regent. Of er op dit moment water binnenloopt, volgt daar niet uit.' : 'U meldt waterinsijpeling.',
     'Dat is een concreet signaal dat tijdig onderzocht moet worden. Beperk waar mogelijk verdere schade en laat de herkomst ter plaatse bepalen.',
   ]);
   // Asbestos answers of an owner of a 1991–2000 building were not asked in 2.3.6: the existing wording is reused.
@@ -78,21 +83,21 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
   }
   if (a.Q40 !== undefined && legacy.Q40 === undefined) add(['Q40', 'Q40B'], 'CTX-KEURING', 'Keuringsverslag van de elektrische installatie', 'bolt', [
     has(a, 'Q40', 'conform') ? 'U beschikt over een recent, conform keuringsverslag.'
-      : has(a, 'Q40', 'nietconform') ? `U beschikt over een keuringsverslag dat niet conform is${has(a, 'Q40B', 'inbreuken') ? ', met belangrijke inbreuken' : has(a, 'Q40B', 'beperkt') ? ', met beperkte opmerkingen' : '; de ernst van de opmerkingen is niet gekend'}. Laat de opmerkingen wegwerken door een erkend elektricien en laat de installatie daarna opnieuw keuren.`
+      : has(a, 'Q40', 'nietconform') ? `U beschikt over een keuringsverslag dat niet conform is${has(a, 'Q40B', 'inbreuken') ? ', met belangrijke inbreuken' : has(a, 'Q40B', 'beperkt') ? ', met beperkte opmerkingen' : '; de ernst van de opmerkingen is niet gekend'}. Laat de opmerkingen wegwerken door een vakbekwaam elektricien en laat de installatie daarna opnieuw keuren door een erkend controleorganisme.`
       : has(a, 'Q40', 'resultaatonbekend') ? 'Er is een keuringsverslag, maar u kent het resultaat niet. Vraag het verslag op en lees de opmerkingen na.'
       : 'Er is geen recent keuringsverslag gekend. Dat betekent niet dat de installatie onveilig is.',
     has(a, 'Q40', 'nietconform') && 'Omdat u zelf geen problemen met de elektriciteit meldt, weegt dit verslag niet mee in de renovatiebarometer.',
   ]);
   if (a.Q44 !== undefined && a.Q44 !== 'nvt') {
-    const rules = [has(a, 'H01', 'gas') && HEATING_MAINTENANCE.gas, has(a, 'H01', 'mazout') && HEATING_MAINTENANCE.mazout, has(a, 'H01', 'pellets') && HEATING_MAINTENANCE.solid].filter(Boolean) as string[];
+    const rules = Object.entries(HEATING_MAINTENANCE.central).filter(([id]) => has(a, 'H01', id)).map(([, rule]) => HEATING_MAINTENANCE[rule]);
     if (rules.length || legacy.Q44 === undefined) add(['Q44'], 'CTX-ONDERHOUD', 'Onderhoud van de verwarming', 'flame', [
       `Laatste onderhoud volgens uw antwoord: ${low(lab(a, 'Q44'))}.`, ...rules, rules.length > 0 && HEATING_MAINTENANCE.scope,
       rules.length > 0 && 'Controleer op het typeplaatje of in de documentatie of uw toestel onder deze regel valt.',
     ], rules.length ? HEATING_MAINTENANCE.source : undefined);
   }
-  if (has(a, 'V01', 'lokaal', 'geen', 'andere', 'roosters', 'A', 'B', 'C', 'Cplus', 'D')) add(['V01'], 'CTX-VENTILATIE', 'Ventilatiesysteem', 'fan', [
-    `U duidt aan: ${low(lab(a, 'V01'))}.`,
-    has(a, 'V01', 'lokaal', 'geen') && 'Ramen of deuren tijdelijk openzetten is verluchten. Het vervangt geen systeem dat permanent verse lucht aanvoert en vochtige lucht afvoert.',
+  if (has(a, 'V01', 'lokaal', 'verluchten', 'geen', 'andere', 'roosters', 'A', 'B', 'C', 'Cplus', 'D')) add(['V01'], 'CTX-VENTILATIE', 'Ventilatiesysteem', 'fan', [
+    has(a, 'V01', 'verluchten') ? 'U verlucht alleen door ramen of deuren te openen.' : `U duidt aan: ${low(lab(a, 'V01'))}.`,
+    has(a, 'V01', 'lokaal', 'verluchten', 'geen') && 'Ramen of deuren tijdelijk openzetten is verluchten. Het vervangt geen systeem dat permanent verse lucht aanvoert en vochtige lucht afvoert.',
   ]);
   if (a.RI01 !== undefined && a.RI01 !== SKIP || a.RW01 !== undefined && a.RW01 !== SKIP) add(['RI01', 'RW01'], 'CTX-AFVOER', 'Afvoer van afvalwater en regenwater', 'pipe', [
     a.RI01 !== undefined && a.RI01 !== SKIP && `Afvoer van afvalwater volgens u: ${low(lab(a, 'RI01'))}.`,
@@ -123,6 +128,8 @@ export function coverage237(a: Answers, legacy: Answers) {
     if (inTopic.has(q)) { status[q] = 'topic'; continue; }
     if (q === 'Q03' || q === 'BJ00') { status[q] = 'model'; continue; }               // cover facts (facts241)
     if (q === 'MI03' && legacy.MI01 !== undefined) { status[q] = 'model'; continue; }  // carried by MI01
+    if (q === 'R00' && legacy.R01 !== undefined) { status[q] = 'model'; continue; }    // carried by R01 (profile241)
+    if (q === 'Q35' && isYear(a.Q35)) { status[q] = 'detail'; continue; }              // the year itself is listed, the model only gets the estimate
     const detail = DETAIL_OPTIONS[q];
     const lossy = detail === '*' || (detail ? list(a, q).some((y) => detail.includes(y)) : false) || (COLLAPSED.includes(q) && list(a, q).length > 1);
     status[q] = !NEW_ONLY_237.includes(q) && legacy[q] !== undefined && !lossy ? 'model' : 'detail';
@@ -142,7 +149,7 @@ export function facts241(a: Answers, base: { label: string; value: string }[]) {
   const year = YEAR_DETAIL(a);
   return base.map((f) => {
     if (f.label === 'Bouwperiode') return year ? { label: 'Bouwjaar', value: year } : { label: f.label, value: lab(a, 'Q03') };
-    if (f.label === 'EPC-label') return { label: f.label, value: `EPC ${lab(a, 'Q34')}` };
+    if (f.label === 'EPC-label') return { label: f.label, value: `EPC ${lab(a, 'Q34')}${isYear(a.Q35) ? ` (${a.Q35})` : ''}` };
     if (f.label === 'Woningtype') return { label: f.label, value: has(a, 'Q02', 'ander') ? 'Ander type woning' : lab(a, 'Q02') };
     return f;
   });
@@ -158,7 +165,8 @@ export function profile241(a: Answers, base: { label: string; value: string }[])
   const year = YEAR_DETAIL(a), apt = isApartment(a);
   return base.map((p) => {
     if (p.label === 'Bouwperiode') return year ? { label: 'Bouwjaar', value: year } : { label: p.label, value: lab(a, 'Q03') };
+    if (p.label === 'Laatste grondige renovatie' && a.R01 === undefined) return a.R00 === undefined ? p : { label: 'Renovatie sinds de bouw', value: lab(a, 'R00') };
     const q = PROFILE_QUESTION[p.label]?.(apt);
-    return q ? { label: p.label, value: lab(a, q) } : p;
+    return q && a[q] !== undefined ? { label: p.label, value: lab(a, q) } : p;
   });
 }

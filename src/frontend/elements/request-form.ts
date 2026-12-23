@@ -1,6 +1,7 @@
 import { DRONE_OPTION, PHYSICAL_PRODUCTS, VAT_LABEL, formatEuro, getPackage, scanTotal } from "../../data/woningscan";
 import { COMPANY } from "../../lib/constants";
 import { track } from "../../lib/analytics";
+import { OTHER_DOCUMENTS_LIMIT, composeRequestMessage, offersOtherDocuments } from "../../lib/requestMessage";
 import { RequestFormElement, customElement, html } from "../shared";
 
 @customElement("dimac-request-form")
@@ -28,6 +29,9 @@ class DimacRequestForm extends RequestFormElement {
     total.hidden = !pkg;
     emptyChoice.hidden = Boolean(pkg);
     if (pkg) total.textContent = `Totaal ${VAT_LABEL}: ${formatEuro(scanTotal(pkg.id, drone.checked))}`;
+    // "Andere documenten" belongs to the paid Woningscan and Woningscan Plus only.
+    const documents = root?.querySelector<HTMLElement>("[data-other-documents]");
+    if (documents) documents.hidden = !offersOtherDocuments("woningscan", pkg?.id);
     submit.disabled = !pkg;
     submit.textContent = pkg ? `${pkg.name} aanvragen — ${formatEuro(scanTotal(pkg.id, drone.checked))} →` : "Kies eerst een Woningscan";
     const parent = this.getRootNode();
@@ -60,7 +64,14 @@ class DimacRequestForm extends RequestFormElement {
     const type = this.getAttribute("type") ?? "contact";
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const status = form.querySelector<HTMLElement>("[data-status]");
-    const values = Object.fromEntries(new FormData(form).entries());
+    const { otherDocuments, ...values } = Object.fromEntries(new FormData(form).entries());
+    const packageId = this.shadowRoot?.querySelector<HTMLInputElement>('[name="packageId"]:checked')?.value || undefined;
+    // Listed documents join the existing explanation, labelled; too long is refused in full, never shortened.
+    const composed = composeRequestMessage(values.message, offersOtherDocuments(type, packageId) ? otherDocuments : "");
+    if (composed.ok === false) {
+      if (status) { status.textContent = composed.error; status.className = "form-status form-status--error"; }
+      return;
+    }
     if (submit) {
       submit.disabled = true;
       submit.textContent = "Bezig met verzenden…";
@@ -72,11 +83,12 @@ class DimacRequestForm extends RequestFormElement {
     try {
       const request: Record<string, unknown> = {
         ...values,
+        message: composed.message,
         type,
         startedAt: this.startedAt,
         website: String(values.website ?? ""),
         drone: this.shadowRoot?.querySelector<HTMLInputElement>('[name="drone"]')?.checked ?? false,
-        packageId: this.shadowRoot?.querySelector<HTMLInputElement>('[name="packageId"]:checked')?.value || undefined,
+        packageId,
       };
       const params = new URLSearchParams(window.location.search);
       const situation = this.getAttribute("situation") ?? params.get("situatie");
@@ -138,7 +150,7 @@ class DimacRequestForm extends RequestFormElement {
             </div>` : ""}
             ${scan ? html`<figure class="request-scan-image"><img src="/assets/inspecteur-inkomhal.webp" alt="Inspecteur met tablet tijdens een Woningscan in een moderne inkomhal" loading="lazy" /><figcaption>Duidelijkheid in uw project, meerwaarde garanderen in uw toekomst.</figcaption></figure>` : ""}
           </div>
-          <form id="request-form" class="form-grid" @submit=${this.submit} @input=${this.startForm}>
+          <form id="request-form" class="form-grid" @submit=${(event: SubmitEvent) => this.submit(event)} @input=${this.startForm}>
             ${scan ? html`
               <label class="field"><span>Naam *</span><input name="name" autocomplete="name" maxlength="200" pattern=".*\\S.*" title="Vul uw naam in." required /></label>
               <label class="field"><span>E-mailadres *</span><input type="email" name="email" autocomplete="email" maxlength="255" pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="Vul een geldig e-mailadres in." required /></label>
@@ -159,6 +171,7 @@ class DimacRequestForm extends RequestFormElement {
               <label class="field field--wide"><span>Telefoon</span><input type="tel" name="phone" autocomplete="tel" maxlength="200" /></label>
             `}
             <label class="field field--wide"><span>${type === "contact" ? "Bericht *" : "Toelichting"}${scan ? html`<small class="field-hint">Bijvoorbeeld: type woning, bouwjaar, uw plannen.</small>` : ""}</span><textarea name="message" rows=${scan ? 4 : 5} maxlength="4000" ?required=${type === "contact"}></textarea></label>
+            ${scan ? html`<label class="field field--wide" data-other-documents hidden><span>Andere documenten<small class="field-hint">Optioneel. Welke andere documenten hebt u, bijvoorbeeld plannen, attesten of verslagen? U hoeft niets op te laden.</small></span><textarea name="otherDocuments" rows="3" maxlength=${OTHER_DOCUMENTS_LIMIT}></textarea></label>` : ""}
             <label class="sr-only">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
             <p class="privacy-note field--wide">Uw gegevens worden gebruikt om uw aanvraag te beantwoorden. Lees ons <a href="/privacy">privacybeleid</a>.</p>
             ${scan ? html`<p class="privacy-note field--wide">Dit is een vrijblijvende aanvraag, geen definitieve overeenkomst of betalingsverplichting. Lees de <a href="/algemene-voorwaarden">algemene voorwaarden</a> en de informatie over het <a href="/algemene-voorwaarden#herroepingsrecht">herroepingsrecht</a>. DIMAC bevestigt de opdracht afzonderlijk.</p>` : ""}

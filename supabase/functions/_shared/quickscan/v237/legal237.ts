@@ -10,6 +10,8 @@ export const HEATING_MAINTENANCE = {
   mazout: 'Voor een centraal stooktoestel op stookolie (mazout) vanaf 20 kW is in Vlaanderen een jaarlijks onderhoud verplicht.',
   solid: 'Voor een centraal stooktoestel op vaste brandstof, zoals een pelletketel, is in Vlaanderen een jaarlijks onderhoud verplicht.',
   scope: 'Deze regels gelden voor centrale verwarming, niet voor afzonderlijke kachels.',
+  /** Systems (2.3.7 option ids) the rules are shown for; a stand-alone stove, such as a pellet stove, is never among them. */
+  central: { gas: 'gas', mazout: 'mazout', pelletketel: 'solid' } as Record<string, 'gas' | 'mazout' | 'solid'>,
 };
 export const FLOOD_REPORT = {
   source: { label: 'Waterinfo.be — overstromingsrapport opvragen', url: 'https://www.waterinfo.be/informatieplicht' },

@@ -7,6 +7,7 @@
 - [x] Inactieve serveradapter en toepasbare activeringspatch, getest op een kopie; actieve importketen bewaakt met hashes
 - [x] Redactionele presentatielaag voor de Quickscan-kaart op de pakketpagina (prijzen blijven in de catalogus)
 - [x] Tests, typecheck, build, budgetten; Chromium, Firefox en WebKit, desktop en mobiel
+- [x] Tweede ronde: oorspronkelijke 2.3.7-tests hersteld, EPC-jaar, afmetingen bijgebouw, stedenbouwopties, redactie, rapportteksten 2.4.1, "Andere documenten" in de betaalde aanvraag, activeringsvolgorde gecorrigeerd
 - [ ] Inhoudelijke goedkeuring van de testversie door de zaakvoerster — wacht op David
 - [ ] Normale route omschakelen, publiceren en `quickscan-submit` uitrollen — pas na afzonderlijke goedkeuring
 

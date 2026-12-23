@@ -5,7 +5,7 @@
 import { QUESTION_MAP, QUESTION_VERSION, STEP_TITLES, activeAnswers, questionOptions, questionText, stepTitle, visibleQuestions, type Answers, type Option, type Question } from "./quickscan";
 
 export type WizardQuestion = Question & {
-  input?: "year";
+  input?: "year" | "decimal";
   yearRange?: (a: Answers) => [number, number];
   source?: (a: Answers) => { label: string; url: string } | undefined;
   groups?: { title: string; ids: string[] }[];

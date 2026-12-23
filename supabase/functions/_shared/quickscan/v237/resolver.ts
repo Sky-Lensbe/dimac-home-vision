@@ -6,8 +6,11 @@ import { SKIP, type Answers, type FollowUpGroup, type Option, type Question } fr
 
 export interface OptionGroup { title: string; ids: string[] }
 export interface VersionedQuestion extends Question {
-  /** Free year input next to the option buttons; the stored answer is the four-digit year or an option id. */
-  input?: 'year';
+  /**
+   * Free input next to the option buttons. 'year': the stored answer is the four-digit year; 'decimal': a length in
+   * metres as typed (comma or point, at most two decimals). An option id stays a valid answer in both cases.
+   */
+  input?: 'year' | 'decimal';
   yearRange?: (a: Answers) => [number, number];
   /** Help text depending on earlier answers (falls back to `help`). */
   helpFor?: (a: Answers) => string | undefined;
@@ -17,6 +20,12 @@ export interface VersionedQuestion extends Question {
   groups?: OptionGroup[];
 }
 
+/** Years are never accepted beyond the current calendar year. */
+export const currentYear = () => new Date().getFullYear();
+export const isYear = (v: unknown): v is string => typeof v === 'string' && /^\d{4}$/.test(v);
+/** A length in metres: 0,1 to 200, comma or point, at most two decimals. */
+export const isLength = (v: unknown): v is string => typeof v === 'string' && /^\d{1,3}([.,]\d{1,2})?$/.test(v) && Number(v.replace(',', '.')) > 0 && Number(v.replace(',', '.')) <= 200;
+export const formatLength = (v: string) => `${v.replace('.', ',')} m`;
 export class ResolverError237 extends Error {}
 const MAX_PASSES = 12;
 
@@ -26,9 +35,10 @@ export function createQuestionnaire(questions: VersionedQuestion[], budget: (g: 
   const options = (q: VersionedQuestion, a: Answers): Option[] => (q.optionsFor ? q.optionsFor(a) : q.options);
   const validYear = (q: VersionedQuestion, v: string, ctx: Answers) => {
     if (q.input !== 'year' || !/^\d{4}$/.test(v)) return false;
-    const [min, max] = q.yearRange ? q.yearRange(ctx) : [1500, 2100];
-    return Number(v) >= min && Number(v) <= max;
+    const [min, max] = q.yearRange ? q.yearRange(ctx) : [1500, currentYear()];
+    return Number(v) >= min && Number(v) <= Math.min(max, currentYear());
   };
+  const typed = (q: VersionedQuestion, v: string, ctx: Answers) => (q.input === 'decimal' ? isLength(v) : validYear(q, v, ctx));
   function sanitize(q: VersionedQuestion, v: unknown, ctx: Answers): string | string[] | undefined {
     if (v === SKIP) return q.optional && !q.safety ? SKIP : undefined;
     const opts = options(q, ctx);
@@ -42,7 +52,7 @@ export function createQuestionnaire(questions: VersionedQuestion[], budget: (g: 
       return vals;
     }
     if (typeof v !== 'string') return undefined;
-    return ids.has(v) || validYear(q, v, ctx) ? v : undefined;
+    return ids.has(v) || typed(q, v, ctx) ? v : undefined;
   }
   function pass(answers: Answers, ctx: Answers) {
     const active: Answers = {};
@@ -87,7 +97,7 @@ export function createQuestionnaire(questions: VersionedQuestion[], budget: (g: 
       if (v === undefined) return 'Niet ingevuld';
       if (v === SKIP) return 'Overgeslagen';
       const q = map[qid]; const opts = options(q, a);
-      return (Array.isArray(v) ? v : [v]).map((id) => opts.find((y) => y.id === id)?.label ?? id).join(', ');
+      return (Array.isArray(v) ? v : [v]).map((id) => opts.find((y) => y.id === id)?.label ?? (q.input === 'decimal' && isLength(id) ? formatLength(id) : id)).join(', ');
     },
   };
 }

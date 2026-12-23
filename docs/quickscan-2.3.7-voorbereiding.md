@@ -44,13 +44,60 @@ Bewuste keuzes waar geen exact equivalent bestaat (alle zonder nieuwe score):
 - Een niet-conform keuringsverslag bij een eigenaar die zelf geen elektrische problemen meldt, werd in 2.3.6 niet
   gevraagd: het staat uitdrukkelijk in het rapport, maar weegt niet mee in de barometer.
 - Onderhoud van een installatie van 0–5 jaar en het EPC-jaar bij niet-kopers: gevraagd en getoond, niet gewogen.
+- EPC-jaar (Q35): het jaartal zelf staat in de antwoorden en in het rapport. Het oude model krijgt alleen de bestaande
+  schatting; de twee grensjaren vallen in "5 tot 10 jaar" en "ouder dan 10 jaar" wordt alleen gebruikt als dat zeker is.
+  Toekomstige jaren worden geweigerd, ook voor het bouwjaar en het jaar van een bijgebouw.
+- Renovatie: eerst "is de woning gerenoveerd?" (R00), daarna "wanneer grondig?" (R01). Alleen afzonderlijke werken of
+  geen renovatie komt overeen met het oude "nooit grondig gerenoveerd"; de afzonderlijke werken (Q04) blijven bereikbaar.
+- Afmetingen van een bijgebouw (lengte of diepte, breedte, in meter), de aard van een stedenbouwkundige twijfel en een
+  weggenomen muur of geplaatste steunbalk zijn context: getoond, nooit gewogen en nooit een oordeel.
+- "Ja, recent" en "gekende isolatie" (dak) tellen zoals het oude "recent of aantoonbaar degelijk"; het rapport schrijft
+  ze als verklaring van de bezoeker, niet als bewezen kwaliteit.
+- Pelletkachel en centrale pelletketel tellen beide als het oude "hout of pellets"; de onderhoudsregel voor vaste
+  brandstof staat alleen bij de centrale ketel.
+- "Ik verlucht alleen door ramen of deuren te openen" telt als het oude "geen duidelijk systeem".
 
-## Activeren (pas na afzonderlijke goedkeuring)
+## Tekstcorrecties in rapport 2.4.1 (`v237/content241.ts`)
 
-1. Frontend: de normale route de bank 2.3.7 laten gebruiken en `qs-questions-2.3.7` laten meesturen; open sessies via
-   `upgradeFrom236`. Eerst publiceren en op dimac.be verifiëren.
-2. Server: `patch -p1 < docs/quickscan-2.3.7-activering.patch`, hashes-fixture bijwerken, tests draaien,
-   daarna `quickscan-submit` uitrollen. De gepatchte functie blijft 2.3.6-inzendingen ongewijzigd verwerken.
-3. Dashboard en mail gebruiken dan `render241`; het vrije veld "Andere" hoort alleen in de bestaande betalende intake.
+Alleen zichtbare zinnen, na de bevroren 2.4.0-compositie; scores, veiligheids-ID's, product, reden, prijs en links
+blijven ongewijzigd. Rapporten 2.4.0 en ouder gebruiken dit bestand niet.
+
+- Actieve lekkage aan sanitair of afvoer wordt overal zo genoemd (niet langer "terugkerende problemen").
+- Water dat ook zonder regen binnenkomt behoudt de veiligheidsprioriteit, maar wordt niet beschreven als water dat nu
+  binnenloopt; "er komt nu water binnen" blijft de actieve formulering.
+- "Vakbekwaam elektricien" voor herstellingen; "erkend controleorganisme" voor de keuring.
+- "De buitenmuren zijn geïsoleerd."
+
+## "Andere documenten" in de betaalde aanvraag
+
+Het optionele vak staat alleen in de aanvraag voor Woningscan en Woningscan Plus (`src/frontend/elements/request-form.ts`,
+`src/lib/requestMessage.ts`). De tekst wordt met het label "Andere beschikbare documenten:" aan de bestaande toelichting
+toegevoegd, binnen de bestaande limiet van 4000 tekens; te lang wordt geweigerd met een melding, nooit ingekort.
+Geen upload, geen nieuw serverveld, geen nieuwe tabel, niets naar analytics.
+
+## Tests
+
+- `test/quickscan-237.test.js`: de oorspronkelijke tests van rapport 2.3.7, byte-identiek hersteld uit commit `62c9cfe`.
+- `test/quickscan-questions-237.test.js`: vragenlijst 2.3.7, rapport 2.4.1, serveradapter, patch en aanvraagformulier.
+
+## Activeren (pas na afzonderlijke goedkeuring) — nu is niets geactiveerd
+
+Zet nooit een nieuwe vragenversie aan tegen de oude server: die weigert de nieuwe antwoorden en zou bezoekers aan het
+einde van de vragenlijst laten vastlopen. De volgorde is daarom vast, en elke stap wordt eerst geverifieerd.
+
+1. **Ondersteuning voor rapport 2.4.1, met nog de oude standaardvragen.** De website publiceren met de weergave en de
+   PDF voor rapport 2.4.1 (staan al in de code), terwijl de normale route `qs-questions-2.3.6` blijft sturen. Op
+   dimac.be nagaan dat de geladen code een 2.4.1-rapport online en als PDF toont en dat een gewone Quickscan
+   ongewijzigd rapport 2.3.9 geeft.
+2. **Compatibele server.** `patch -p1 < docs/quickscan-2.3.7-activering.patch`, de hashes in
+   `test/fixtures/quickscan-active-chain-hashes.json` bijwerken, alle tests draaien, daarna `quickscan-submit`
+   uitrollen. De gepatchte functie verwerkt 2.3.6-inzendingen ongewijzigd en aanvaardt daarnaast 2.3.7. Verifiëren met
+   de nog steeds oude standaardvragen: inzending, rapport 2.3.9, opslag en mail zoals voorheen.
+3. **Pas na die verificatie: nieuwe standaardvragen.** De normale route de bank 2.3.7 laten gebruiken en
+   `qs-questions-2.3.7` laten meesturen; open 2.3.6-sessies gaan verder via `upgradeFrom236`. Publiceren en op dimac.be
+   één volledige inzending controleren (rapport 2.4.1, PDF in de mail, dashboard).
+
+Terugdraaien kan in omgekeerde volgorde: eerst de standaardvragen terug naar 2.3.6; de compatibele server mag blijven
+staan omdat hij beide versies aanvaardt.
 
 Niet in deze stap: publicatie, uitrol, databankwijzigingen, echte inzendingen of mail.

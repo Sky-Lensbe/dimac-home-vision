@@ -10,6 +10,7 @@
  * asked again by the resolver.
  */
 import { SKIP, type Answers } from '../engine.ts';
+import { currentYear, isYear } from './resolver.ts';
 
 type V = string | string[];
 const list = (v: V | undefined): string[] => (v === undefined || v === SKIP ? [] : Array.isArray(v) ? v : [v]);
@@ -17,7 +18,7 @@ const uniq = (xs: string[]) => [...new Set(xs)];
 const first = (vals: string[], order: string[]) => order.find((o) => vals.includes(o));
 
 /** Questions that exist only in 2.3.7 (context or clarification); they never reach the frozen engine by themselves. */
-export const NEW_ONLY_237 = ['BJ00', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'FL00', 'QG08', 'QI08', 'MI02', 'MI03', 'BM01', 'SI01', 'Q40B', 'RW01', 'AF01'];
+export const NEW_ONLY_237 = ['BJ00', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10', 'ST02', 'R00', 'FL00', 'QG08', 'QI08', 'MI02', 'MI03', 'BM01', 'SI01', 'Q40B', 'RW01', 'AF01'];
 
 /** Build period: the 2.3.7 groups are refined by the exact year or the clarification, never by an assumed year. */
 export function legacyBuildPeriod(a: Answers): { Q03?: string; BJ01?: string } {
@@ -51,7 +52,12 @@ const works = (allowed: string[]) => (v: V): V => {
   const concrete = vals.filter((y) => y !== 'geen');
   return concrete.length ? concrete : ['geen'];
 };
-const HEAT: Record<string, string> = { luchtlucht: 'warmtepomp', accumulatie: 'elektrisch', luchtverwarming: 'elektrisch', speksteen: 'hout', pellets: 'hout' };
+const HEAT: Record<string, string> = { luchtlucht: 'warmtepomp', accumulatie: 'elektrisch', luchtverwarming: 'elektrisch', speksteen: 'hout', pelletkachel: 'hout', pelletketel: 'hout' };
+/**
+ * EPC year → the existing age estimate. Only whole calendar years are known, so the two boundary years fall in
+ * "5 tot 10 jaar": that estimate carries no statement of its own, and "older than 10 years" is only used when certain.
+ */
+export const legacyEpcAge = (year: number, now = currentYear()) => (now - year <= 4 ? 'lt5' : now - year <= 10 ? '5-10' : 'ouder');
 
 /** One legacy value per changed question. `undefined` leaves the legacy question unanswered. */
 const MAP: Record<string, (v: V, a: Answers) => V | undefined> = {
@@ -63,7 +69,8 @@ const MAP: Record<string, (v: V, a: Answers) => V | undefined> = {
   Q07: rename({ tocht: 'anders' }),
   Q07A: rename({ tocht: 'anders' }),
   ST01: rename({ nietnagegaan: 'onbekend', twijfel: 'onduidelijk', geen: 'nee' }),
-  DI01: rename({ aantoonbaar: 'degelijk', recent: 'degelijk' }),
+  DI01: rename({ gekend: 'degelijk', recent: 'degelijk' }),
+  Q35: (v) => (isYear(v) ? legacyEpcAge(Number(v)) : v),
   Z01: rename({ vast: 'bereikbaar', luik: 'bereikbaar' }),
   // Several observations become the one legacy answer with the strongest existing signal.
   Q18: (v) => { const x = list(v); return x.includes('infiltratie') ? 'infiltratie' : x.some((y) => y === 'voegen' || y === 'afwerking') ? 'voegen' : x.some((y) => ['verwering', 'vochtplekken', 'barsten'].includes(y)) ? 'verwering' : first(x, ['geen', 'onbekend']); },
@@ -87,7 +94,7 @@ const MAP: Record<string, (v: V, a: Answers) => V | undefined> = {
   Q44: rename({ '13-24': '1-3j', '25-36': '1-3j', gt36: 'gt3j', nooit: 'onbekend' }),
   H03: rename({ wand: 'andere', accumulatie: 'andere' }),
   Q40: (v, a) => (v === 'nee' ? 'geen' : v === 'conform' ? 'conform' : v === 'nietconform' ? (a.Q40B === 'beperkt' || a.Q40B === 'inbreuken' ? a.Q40B : 'onbekend') : v === 'onbekend' || v === 'resultaatonbekend' ? 'onbekend' : undefined),
-  V01: rename({ roosters: 'natuurlijk', A: 'natuurlijk', B: 'mechanisch', C: 'mechanisch', Cplus: 'mechanisch', D: 'mechanisch', lokaal: 'geen', andere: 'geen' }),
+  V01: rename({ roosters: 'natuurlijk', A: 'natuurlijk', B: 'mechanisch', C: 'mechanisch', Cplus: 'mechanisch', D: 'mechanisch', lokaal: 'geen', verluchten: 'geen', andere: 'geen' }),
   SL01: rename({ '0-5': '0-15', '6-10': '0-15', '11-15': '0-15', '16-20': '16-25', '21-25': '16-25' }),
   RI01: rename({ septisch_riolering: 'riolering_septisch', septisch_onbekend: 'septisch', septisch_geen: 'niet', iba: 'niet', opvangput: 'niet', gracht: 'niet', andere: 'onbekend' }),
   Q46: works(LEGACY_Q46),
@@ -104,6 +111,8 @@ export function toLegacy(a: Answers): Answers {
     if (m !== undefined) out[q] = m;
   }
   Object.assign(out, legacyBuildPeriod(a));
+  // "Renovated at all?" comes first in 2.3.7; without a thorough renovation the old model has "never thoroughly renovated".
+  if (out.R01 === undefined && typeof a.R00 === 'string') { const r = { los: 'nooit', nee: 'nooit', onbekend: 'onbekend' }[a.R00]; if (r) out.R01 = r; }
   // Glazing replaced on its own was "insulation → glazing" in 2.3.6.
   for (const [q04, q13] of [['Q04', 'Q13'], ['Q04A', 'Q13A']] as const) {
     if (!list(a[q04]).includes('beglazing')) continue;
@@ -115,11 +124,11 @@ export function toLegacy(a: Answers): Answers {
 /** 2.3.7 option ids that carry more detail than their legacy projection; the context layer shows them. */
 export const DETAIL_OPTIONS: Record<string, string[] | '*'> = {
   Q04: ['afdichting'], Q04A: ['afdichting'], Q13: ['zoldervloer', 'binnenzijde', 'binnenmuren', 'kelder'], Q13A: ['binnenmuren'], Q06: ['stedenbouw'],
-  Q07: ['tocht'], Q07A: ['tocht'], DI01: ['recent'], Z01: ['vast', 'luik'], Q18: ['barsten', 'vochtplekken', 'afwerking'], G01: ['hr-onbekend'],
+  Q07: ['tocht'], Q07A: ['tocht'], DI01: ['recent', 'gekend'], Z01: ['vast', 'luik'], Q18: ['barsten', 'vochtplekken', 'afwerking'], G01: ['hr-onbekend'],
   Q20: ['aansluiting', 'glas', 'schrijnwerk'], VL01: ['isolatiechape'], Q24: ['condens', 'schimmel', 'insijpeling'], Q25: ['plafond', 'binnenmuur', 'buurmuur'], Q25A: ['binnenmuur', 'buurmuur'],
-  Q27: ['seizoen'], M01: ['zonderregen'], Q28: ['seizoen'], Q34: ['geenlabel', 'geen'], H01: ['luchtlucht', 'accumulatie', 'luchtverwarming', 'speksteen', 'pellets'],
-  H01B: ['luchtlucht', 'accumulatie', 'luchtverwarming', 'speksteen', 'pellets'], Q42: ['vervanging'], Q44: ['nooit'], H03: ['wand', 'accumulatie'], Q40: ['resultaatonbekend'],
-  V01: ['roosters', 'A', 'B', 'C', 'Cplus', 'D', 'lokaal', 'geen', 'andere'], RI01: ['septisch_geen', 'iba', 'opvangput', 'gracht', 'andere'], Q49: ['week', 'resultaat'],
+  Q27: ['seizoen'], M01: ['zonderregen'], Q28: ['seizoen'], Q34: ['geenlabel', 'geen'], H01: ['luchtlucht', 'accumulatie', 'luchtverwarming', 'speksteen', 'pelletkachel', 'pelletketel'],
+  H01B: ['luchtlucht', 'accumulatie', 'luchtverwarming', 'speksteen', 'pelletkachel', 'pelletketel'], Q42: ['vervanging'], Q44: ['nooit'], H03: ['wand', 'accumulatie'], Q40: ['resultaatonbekend'],
+  V01: ['roosters', 'A', 'B', 'C', 'Cplus', 'D', 'lokaal', 'verluchten', 'geen', 'andere'], RI01: ['septisch_geen', 'iba', 'opvangput', 'gracht', 'andere'], Q49: ['week', 'resultaat'],
 };
 /** Multiple-choice questions that 2.3.6 asked as a single choice: a combination is always shown as detail. */
 export const COLLAPSED = ['Q18', 'Q20', 'Q24', 'Q27', 'Q38'];
@@ -130,6 +139,8 @@ const UP: Record<string, (v: V) => Record<string, V | undefined> | undefined> = 
   // Only "vóór 1945" lies inside one new group; every other old period spans two new groups and is asked again.
   Q03: (v) => (v === 'voor1945' ? { Q03: 'voor1962', BJ00: 'voor1945' } : v === 'onbekend' ? { Q03: 'onbekend' } : undefined),
   BJ01: () => undefined,
+  // "Never thoroughly renovated" does not say whether separate works were done: asked again.
+  R01: (v) => (v === 'nooit' ? undefined : v === 'onbekend' ? { R00: 'onbekend' } : typeof v === 'string' ? { R00: 'grondig', R01: v } : undefined),
   ST01: (v) => { const m = one({ nee: 'geen', ja: 'ja', onduidelijk: 'twijfel', onbekend: 'nietnagegaan' })(v); return m ? { ST01: m } : undefined; },
   DI01: (v) => (v === 'degelijk' ? undefined : { DI01: v }),
   Z01: (v) => (v === 'bereikbaar' ? undefined : { Z01: v }),
