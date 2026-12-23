@@ -41,8 +41,9 @@ Bewuste keuzes waar geen exact equivalent bestaat (alle zonder nieuwe score):
 - IBA, gesloten opvangput en lozing in gracht tellen als "niet aangesloten op de openbare riolering".
 - Alle binnenafwerkingen samen tellen als één bestaand werk "interieur"; badkamer als "sanitair". Werken zonder
   equivalent (bv. tuin, zonnepanelen, uitbreiding) beïnvloeden de aanbeveling niet.
-- Een niet-conform keuringsverslag bij een eigenaar die zelf geen elektrische problemen meldt, werd in 2.3.6 niet
-  gevraagd: het staat uitdrukkelijk in het rapport, maar weegt niet mee in de barometer.
+- Een keuringsverslag dat bestaat (conform of niet conform) telt op elke route mee met de bestaande waarden (0, 4 of 8),
+  ook wanneer de bezoeker zelf geen elektrische problemen meldt (correctieronde 23-12-2026, zie verder). "Geen verslag"
+  of "weet ik niet" op een route waar 2.3.6 de vraag niet stelde, blijft context en wordt geen ontbrekende informatie.
 - Onderhoud van een installatie van 0–5 jaar en het EPC-jaar bij niet-kopers: gevraagd en getoond, niet gewogen.
 - EPC-jaar (Q35): het jaartal zelf staat in de antwoorden en in het rapport. Het oude model krijgt alleen de bestaande
   schatting; de twee grensjaren vallen in "5 tot 10 jaar" en "ouder dan 10 jaar" wordt alleen gebruikt als dat zeker is.
@@ -56,6 +57,28 @@ Bewuste keuzes waar geen exact equivalent bestaat (alle zonder nieuwe score):
 - Pelletkachel en centrale pelletketel tellen beide als het oude "hout of pellets"; de onderhoudsregel voor vaste
   brandstof staat alleen bij de centrale ketel.
 - "Ik verlucht alleen door ramen of deuren te openen" telt als het oude "geen duidelijk systeem".
+
+## Correctieronde 23 december 2026 (acceptatierapport, 21 testgevallen)
+
+Oorzaak van L1/L2, E1/E2 en A1: de bevroren compositie bepaalt opnieuw welke vragen van toepassing zijn, met de
+voorwaarden van 2.3.6. Een antwoord dat 2.3.7 op een nieuwe route vroeg, viel daardoor weg vóór de beoordeling.
+
+- `v237/visibility241.ts` houdt precies die antwoorden zichtbaar tijdens één synchrone compositie en herstelt de
+  bevroren vragen daarna (ook bij een fout): Q40 wanneer er een verslag is, Q45, RI01, AS01 en AS02. `engine.ts` blijft
+  ongewijzigd; gewichten, drempels en productregels zijn dezelfde (`qs-rules-2.3.4`).
+- Gevolg: een actieve lekkage geeft op elke route SAFE-04, technieken 9 en het aandachtspunt sanitair; een niet-conform
+  verslag telt met 4 (beperkte opmerkingen) of 8 (belangrijke inbreuken), nooit als acute blokkade.
+- Bewust niet gewogen (vraagt een inhoudelijke beslissing): Q29 naast vochtplekken, Q44 bij een installatie van 0–5 jaar
+  en VL02 buiten de oude voorwaarden. Schimmel naast vochtplekken staat wel in de tekst van het bouwdeel Vocht en in de
+  prioriteit, zonder tweede aandachtspunt.
+- Documentenkaarten (`v237/personal241.ts`): beschikbaar verslag met onbekend resultaat wordt nagelezen, niet opgevraagd;
+  tegenstrijdige EPC- of asbestantwoorden worden "Nog te verifiëren"; bij het asbestattest staan beschikbaarheid, gemelde
+  inhoud en "DIMAC heeft dit attest niet ingezien" naast elkaar.
+- Hervatten: de inhaalstand wordt bewaard (`src/lib/quickscanSession.ts`), zodat herladen tijdens de extra afvoervragen
+  de al beantwoorde vragen niet opnieuw toont.
+- PDF: `render241.ts` zet `keepHeadings` aan in de 2.4.0-opmaak. Een titel, de adviestitel en de prijs staan alleen op een
+  pagina wanneer het werkelijk gemeten eerste blok eronder past. Zonder die optie is de 2.4.0-uitvoer byte-identiek.
+- Tests: `test/quickscan-241-corrections.test.js` met `test/fixtures/quickscan-241-cases.json`.
 
 ## Tekstcorrecties in rapport 2.4.1 (`v237/content241.ts`)
 

@@ -11,5 +11,5 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   if (r.reportVersion !== "qs-report-2.4.1") throw new Error("Unsupported 2.4.1 snapshot");
   const context = (r as QuickscanReport23 & { v241?: Context241 }).v241;
   if (!context) throw new Error("2.4.1 snapshot without context extension");
-  return render240({ ...structuredClone(r), reportVersion: "qs-report-2.4.0" }, meta, deps, { ...opts, context: { topics: context.topics, details: context.details } });
+  return render240({ ...structuredClone(r), reportVersion: "qs-report-2.4.0" }, meta, deps, { ...opts, keepHeadings: true, context: { topics: context.topics, details: context.details } });
 }

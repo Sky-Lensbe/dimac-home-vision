@@ -43,7 +43,14 @@ export function reportPdfModel(r: QuickscanReport23, meta: ReportMeta, deps: Pdf
 
 /** Optional report-only context blocks (2.4.1) drawn after the building parts; absent for 2.4.0, whose output is unchanged. */
 export interface PdfContextBlocks { topics: { title: string; icon: string; text: string; source?: { label: string; url: string } }[]; details: { label: string; value: string }[] }
-export interface PdfLoadOptions { load?: (url: string) => Promise<ArrayBuffer>; arrayBuffer?: boolean; strictAssets?: boolean; context?: PdfContextBlocks }
+export interface PdfLoadOptions {
+  load?: (url: string) => Promise<ArrayBuffer>; arrayBuffer?: boolean; strictAssets?: boolean; context?: PdfContextBlocks;
+  /**
+   * 2.4.1: a heading is only placed when the real first block under it starts on the same page (measured, never a
+   * fixed estimate or a page number). Off by default, so the 2.4.0 output stays byte-for-byte what it was.
+   */
+  keepHeadings?: boolean;
+}
 const defaultLoad = async (url: string) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -424,6 +431,9 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     for(const t of body.filter(Boolean)){for(const p of paragraphs238(t)){flowText(p,M,CW,size,BODY,false,1.3);y+=1;}}
     y+=1;
   };
+  /** Height textBlock needs to start: its title and the first lines of its body (same measurement as textBlock). */
+  const textNeed = (title: string, first: string, size = 9) => measure(title,CW,"sans",true,8.8)+6+Math.min(3*lh(size),measure(first,CW,"sans",false,size))+2;
+  const strict = opts.keepHeadings === true;
   const chapter = (eb: string, title: string, firstH: number) => {
     const titleH = measure(title, CW, "serif", false, 18);
     const headingH = 14 + titleH;
@@ -496,14 +506,16 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     const sub = (t: string, firstH: number) => { y += 3; keepWithNext(10, firstH); font("serif", false, 15, INK); doc.text(t, M, y + 5); y += 10; };
     for (const k of plan.order) {
       if (k === "priorities" && plan.priorities.length) { sub(PLAN_TITLES.priorities, cardNeed(plan.priorities[0].title, [{ text: plan.priorities[0].text }], 1)); plan.priorities.forEach((a, i) => flowCard(a.title, [{ text: a.text }], a.icon as IconId, i + 1)); }
-      if (k === "future" && plan.future.length) { sub(PLAN_TITLES.future, 20); for (const ph of plan.future) textBlock(ph.title, [ph.why, ...ph.items.map((t) => `– ${t}`)]); }
+      if (k === "future" && plan.future.length) { sub(PLAN_TITLES.future, strict ? textNeed(plan.future[0].title, plan.future[0].why) : 20); for (const ph of plan.future) textBlock(ph.title, [ph.why, ...ph.items.map((t) => `– ${t}`)]); }
       if (k === "documents" && (plan.documents.length || docList.length)) {
-        sub(PLAN_TITLES.documents, 25);
-        for (const d of plan.documents) textBlock(d.title, [d.text]);
         const dw = (CW - 5) / 2;
+        const pairH = (i: number) => Math.max(...docList.slice(i, i + 2).map((d) => 16 + measure(d.label, dw - 22, "sans", true, 9) + (d.contentLabel ? 4 : 0) + (d.note ? measure(d.note, dw - 12, "sans", false, 8.5) : 0)));
+        // The heading stays with the first explanation or, without one, with the whole first row of document cards.
+        sub(PLAN_TITLES.documents, !strict ? 25 : plan.documents.length ? textNeed(plan.documents[0].title, plan.documents[0].text) : pairH(0) + 3);
+        for (const d of plan.documents) textBlock(d.title, [d.text]);
         for (let i = 0; i < docList.length; i += 2) {
           const pair = docList.slice(i, i + 2);
-          const h = Math.max(...pair.map((d) => 16 + measure(d.label, dw - 22, "sans", true, 9) + (d.contentLabel ? 4 : 0) + (d.note ? measure(d.note, dw - 12, "sans", false, 8.5) : 0)));
+          const h = pairH(i);
           ensure(h + 3);
           pair.forEach((d, j) => {
             const dx = M + j * (dw + 5);
@@ -552,16 +564,25 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     const coreHeight=21+th+blockHeight(r.v236?.adviceLabel??"Waarom deze dienst?",[rec.motivation])+(rec.gains||rec.benefits.length?blockHeight("Concrete meerwaarde",[rec.gains,...rec.benefits.map(b=>`– ${b}`)].filter(Boolean)):0)+(rec.price!==null?15:0)+(model.ctaUrl?15:0)+15;
     void coreHeight;
     void totalHeight;void limitsHeight;
-    y += 5; keepWithNext(13, (rec.safetyFirst ? 22 : 0) + th + 12);
+    const SAFETY_FIRST = "Volg eerst het veiligheidsadvies bovenaan dit rapport. Een Woningscan vervangt geen onmiddellijke veiligheidsmaatregel.";
+    // The advice title never stands without the start of its explanation, and the chapter line never without the title.
+    const titleNeed = th + 8 + textNeed(r.v236?.adviceLabel ?? "Waarom deze dienst?", rec.motivation);
+    y += 5;
+    if (strict) keepExact(13, (rec.safetyFirst ? blockHeight("Veiligheid eerst", [SAFETY_FIRST]) + 6 : 0) + titleNeed);
+    else keepWithNext(13, (rec.safetyFirst ? 22 : 0) + th + 12);
     doc.setDrawColor(...ORANGE); doc.setLineWidth(0.6); doc.line(M, y, W - M, y);
     chapterNo++; eyebrow(`${num(chapterNo)} · ${CH[7]}`, M, y + 8); y += 13;
-    if (rec.safetyFirst) textBlock("Veiligheid eerst", ["Volg eerst het veiligheidsadvies bovenaan dit rapport. Een Woningscan vervangt geen onmiddellijke veiligheidsmaatregel."]);
-    ensure(th + 8); font("serif", false, 22, INK); y += para(rec.title, M, y + 5, CW, 22) + 3;
+    if (rec.safetyFirst) textBlock("Veiligheid eerst", [SAFETY_FIRST]);
+    // Clear space between the safety advice and the product advice.
+    if (strict && rec.safetyFirst) y += 4;
+    ensure(strict ? titleNeed : th + 8); font("serif", false, 22, INK); y += para(rec.title, M, y + 5, CW, 22) + 3;
     textBlock(r.v236?.adviceLabel ?? "Waarom deze dienst?", [rec.motivation]);
     if (rec.gains || rec.benefits.length) textBlock("Concrete meerwaarde", [rec.gains, ...rec.benefits.map((b) => `– ${b}`)].filter(Boolean));
 
     if (rec.price !== null && model.priceLabel) {
-      ensure(20); font("serif", false, 22, INK); doc.text(model.priceLabel, M, y + 8);
+      // The price never stands alone at the foot of a page: it stays with its availability note and the first link.
+      const firstLink = model.ctaUrl ? rec.ctaLabel : rec.infoLabel;
+      ensure(strict ? 15 + (rec.availability === "coming_soon" ? 10 : 0) + measure(firstLink, CW - 12, "sans", true, 10) + 10 : 20); font("serif", false, 22, INK); doc.text(model.priceLabel, M, y + 8);
       const pw = doc.getTextWidth(model.priceLabel); font("sans", false, 9, MUTED); doc.text(VAT_LABEL, M + pw + 4, y + 8); y += 15;
       if (rec.availability === "coming_soon") { font("sans", true, 9, ORANGE); doc.text("Binnenkort beschikbaar", M, y + 3); y += 10; }
     }
@@ -582,7 +603,7 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   // 09 Over dit rapport: compact and visually subordinate; it fills the remaining space instead of opening a page.
   chapterNo++;
   { const t = `${num(chapterNo)} · ${CH[8].toUpperCase()}`; font("sans", false, 6.6, MUTED); const ls = lines(r.limits, CW); const step = lh(6.6, 1.25);
-    if (y + 6 + ls.length * step > BOTTOM && y > TOP) { const free = Math.floor((BOTTOM - y - 6) / step); if (free < 3) newPage(); }
+    if (y + 6 + ls.length * step > BOTTOM && y > TOP) { const free = Math.floor((BOTTOM - y - 6) / step); if (free < (strict ? 5 : 3)) newPage(); }
     y += 2; font("sans", true, 6.6, MUTED); doc.text(t, M, y + 2.5, { charSpace: 0.5 }); y += 3.5;
     flowText(r.limits, M, CW, 6.6, MUTED, false, 1.25); void REPORT_INFORMATION_TITLE; }
 

@@ -85,9 +85,8 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
   if (a.Q40 !== undefined && legacy.Q40 === undefined) add(['Q40', 'Q40B'], 'CTX-KEURING', 'Keuringsverslag van de elektrische installatie', 'bolt', [
     has(a, 'Q40', 'conform') ? 'U beschikt over een recent, conform keuringsverslag.'
       : has(a, 'Q40', 'nietconform') ? `U beschikt over een keuringsverslag dat niet conform is${has(a, 'Q40B', 'inbreuken') ? ', met belangrijke inbreuken' : has(a, 'Q40B', 'beperkt') ? ', met beperkte opmerkingen' : '; de ernst van de opmerkingen is niet gekend'}. Laat de opmerkingen wegwerken door een vakbekwaam elektricien en laat de installatie daarna opnieuw keuren door een erkend controleorganisme.`
-      : has(a, 'Q40', 'resultaatonbekend') ? 'Er is een keuringsverslag, maar u kent het resultaat niet. Vraag het verslag op en lees de opmerkingen na.'
+      : has(a, 'Q40', 'resultaatonbekend') ? 'Er is volgens u een keuringsverslag, maar u kent het resultaat niet. Lees het resultaat en de opmerkingen na of laat het verslag beoordelen.'
       : 'Er is geen recent keuringsverslag gekend. Dat betekent niet dat de installatie onveilig is.',
-    has(a, 'Q40', 'nietconform') && 'Omdat u zelf geen problemen met de elektriciteit meldt, weegt dit verslag niet mee in de renovatiebarometer.',
   ]);
   if (a.Q44 !== undefined && a.Q44 !== 'nvt') {
     const rules = Object.entries(HEATING_MAINTENANCE.central).filter(([id]) => has(a, 'H01', id)).map(([, rule]) => HEATING_MAINTENANCE[rule]);

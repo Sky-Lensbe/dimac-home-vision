@@ -61,7 +61,8 @@ async def settle(page):
     await page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))')
 
 async def display(el, report):
-    await el.evaluate('async(e,r)=>{e.report=r;e.meta=r.meta;e.stage="report";e.deliveryStatus="unconfirmed";e.requestRender();await e.rendered}', report)
+    # The report presentation is a lazily loaded module: wait for it before a report is placed in the element.
+    await el.evaluate('async(e,r)=>{await e.loadReportView();e.report=r;e.meta=r.meta;e.stage="report";e.deliveryStatus="unconfirmed";e.requestRender();await e.rendered}', report)
 
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)

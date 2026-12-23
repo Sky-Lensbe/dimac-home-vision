@@ -160,7 +160,10 @@ test('asbestos stays reachable for an owner of a 1991–2000 building and is wri
   const a = walk237((q, opts) => ({ Q01: 'eigenaar', Q02: 'open', Q03: '1979-2000', BJ00: '1996', AS01: 'gekend', AS02: 'werken' }[q.id] ?? neutral(q, opts)));
   assert.equal(a.AS01, 'gekend');
   const r = composeReport241(a);
-  assert.match(r.v241.topics.find((t) => t.id === 'CTX-ASBEST').text, /asbesthoudende toepassingen/);
+  // 2.4.1 correction (A1): the answer now reaches the model itself instead of a separate context block.
+  assert.equal(r.answers.AS01, 'gekend');
+  assert.match(prose(r), /asbesthoudende toepassingen/);
+  assert.equal(r.v233.documents.find((d) => d.id === 'DOC-ASBEST').contentLabel, 'Asbestmaterialen gekend volgens uw antwoord');
   const later = walk237((q, opts) => ({ Q01: 'eigenaar', Q02: 'open', Q03: '2001-2020', BJ00: 'voor2011' }[q.id] ?? neutral(q, opts)));
   assert.equal(later.AS01, undefined, 'not asked for an owner of a building from 2001 on');
 });
@@ -642,7 +645,7 @@ test('report 2.4.1: skilled electrician for repairs, recognised inspection body 
     assert.equal(/buitenmuren is\b/.test(prose(r)), false);
     assert.match(prose(r), /De buitenmuren zijn geïsoleerd\./);
   }
-  assert.match(owner.v241.topics.find((t) => t.id === 'CTX-KEURING').text, /vakbekwaam elektricien.*opnieuw keuren door een erkend controleorganisme/);
+  assert.match(owner.v233.documents.find((d) => d.id === 'DOC-KEURING').note, /vakbekwaam elektricien.*opnieuw keuren door een erkend controleorganisme/);
   assert.match(prose(buyer), /vakbekwaam elektricien/);
   assert.equal(decisions(buyer), decisions(composeReport240(buyer.answers)), 'prose only');
   assert.match(JSON.stringify(composeReport240(buyer.answers)), /erkend elektricien/, 'historical 2.4.0 wording is not rewritten');
@@ -768,8 +771,10 @@ test('report 2.4.1, owner with a conforming inspection report and four planned w
   assert.equal(card.note, 'U meldt een recent keuringsverslag met een conform resultaat. DIMAC heeft dit verslag niet ingezien.');
   for (const from of ['v23', 'v232']) assert.deepEqual([doc(r, 'DOC-KEURING', from).statusLabel, doc(r, 'DOC-KEURING', from).note], ['Beschikbaar', card.note]);
   assert.doesNotMatch(JSON.stringify([r.v23.documents, r.v232.documents, r.v233.documents].map((ds) => ds.find((d) => d.id === 'DOC-KEURING'))), /ontbrekend|verifiëren|Onbekend/);
-  assert.equal(r.v241.topics.find((t) => t.id === 'CTX-KEURING').text, 'U beschikt over een recent, conform keuringsverslag.');
-  assert.equal(r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'Er zijn geen gekende problemen met de elektriciteit en u meldt een recent, conform keuringsverslag.');
+  // 2.4.1 correction (E1–E3): an existing report always reaches the model, so the separate context block is no longer needed.
+  assert.equal(r.answers.Q40, 'conform');
+  assert.equal(r.v241.topics.find((t) => t.id === 'CTX-KEURING'), undefined);
+  assert.equal(r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'Er zijn geen gekende problemen met de elektriciteit en u meldt een recent, conform keuringsverslag. Het verslag bevestigt de toestand op het moment van de keuring; lees het na op opmerkingen en geldigheidsduur.');
   // A known label is not a known report.
   const epc = doc(r, 'DOC-EPC');
   assert.deepEqual([epc.statusLabel, epc.contentLabel], ['Nog te verifiëren', 'Alleen het label is gekend']);
@@ -835,7 +840,12 @@ test('report 2.4.1, inspection report: available conform, not conform with sever
       seen.add(`${d.statusLabel}|${d.contentLabel}`);
       // Same card in every stored list, and the frozen decisions are untouched.
       for (const from of ['v23', 'v232']) assert.deepEqual([doc(r, 'DOC-KEURING', from).statusLabel, doc(r, 'DOC-KEURING', from).note], [d.statusLabel, d.note], where);
-      assert.equal(decisions(r), decisions(composeReport240(toLegacy(r.v241.answers))), where);
+      // The frozen decisions are untouched, except that a non-conforming report now counts with its existing weight
+      // (4 or 8) on every route (2.4.1 correction E1–E3); that case is checked in quickscan-241-corrections.test.js.
+      const weighted = over.Q40 === 'nietconform' && over.Q40B !== 'onbekend' && Q01 !== 'koper';
+      if (!weighted) assert.equal(decisions(r), decisions(composeReport240(toLegacy(r.v241.answers))), where);
+      else assert.equal(r.domainScores.T, over.Q40B === 'inbreuken' ? 8 : 4, where);
+      assert.equal(r.safety.length, 0, where);
       const all = prose(r);
       // Never a suggestion of conformity when the result is not known or not conform, and never a claim that DIMAC checked it.
       if (over.Q40 !== 'conform') assert.doesNotMatch(JSON.stringify([d, r.v240.parts.find((p) => p.id === 'elektriciteit')]), /conform resultaat|gunstig|, conform keuringsverslag/, where);
@@ -847,7 +857,7 @@ test('report 2.4.1, inspection report: available conform, not conform with sever
     assert.equal(seen.size, 7, 'seven distinct cards');
   }
   // The building part no longer contradicts the card for an owner without reported problems.
-  assert.equal(card({ Q40: 'nietconform', Q40B: 'inbreuken' }).r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'U meldt zelf geen problemen met de elektriciteit, maar het keuringsverslag is volgens u niet conform, met belangrijke inbreuken. De opvolging staat bij het keuringsverslag.');
+  assert.equal(card({ Q40: 'nietconform', Q40B: 'inbreuken' }).r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'U meldt zelf geen problemen met de elektriciteit. Het keuringsverslag vermeldt volgens u belangrijke inbreuken.');
   assert.equal(card({ Q40: 'nee' }).r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'Er zijn geen gekende problemen met de elektriciteit.');
   // A buyer who has the report but not its result is told to read it, not to ask for it.
   const buyer = card({ Q01: 'koper', Q40: 'resultaatonbekend', Q46: ['elektriciteit'] }).r;

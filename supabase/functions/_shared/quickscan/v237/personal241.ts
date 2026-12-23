@@ -8,6 +8,7 @@
 import { QUESTION_MAP, SKIP, isApartment, type Answers } from '../engine.ts';
 import { Q237 } from './questions237.ts';
 import { isYear } from './resolver.ts';
+import { MOIST } from '../knowledge/library240.ts';
 
 const list = (a: Answers, q: string): string[] => { const v = a[q]; return v === undefined || v === SKIP ? [] : Array.isArray(v) ? v : [v]; };
 const has = (a: Answers, q: string, ...ids: string[]) => list(a, q).some((y) => ids.includes(y));
@@ -17,6 +18,7 @@ const joinNl = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, 
 // ---------- documents ----------
 type Status = 'beschikbaar' | 'niet-beschikbaar' | 'onbekend' | 'verifieren';
 const STATUS_LABEL: Record<Status, string> = { beschikbaar: 'Beschikbaar', 'niet-beschikbaar': 'Niet beschikbaar', onbekend: 'Onbekend', verifieren: 'Nog te verifiëren' };
+/** `note: null` keeps the note of the frozen card (for example the legal context of the asbestos certificate). */
 export interface DocFacts241 { status: Status; content: 'gekend' | 'niet-gecontroleerd' | 'aandachtspunt' | null; contentLabel: string | null; note: string | null }
 
 const NOT_SEEN = 'DIMAC heeft dit verslag niet ingezien.';
@@ -31,7 +33,7 @@ export function inspectionDoc241(a: Answers): DocFacts241 | null {
     return { status: 'beschikbaar', content: 'aandachtspunt', contentLabel: severity ? `Niet conform: ${severity}` : 'Niet conform, ernst niet gekend',
       note: `U meldt een keuringsverslag dat niet conform is${severity ? `, met ${severity}` : '; hoe ernstig de opmerkingen zijn, is niet gekend'}. ${FOLLOW_UP} ${NOT_SEEN}` };
   }
-  if (has(a, 'Q40', 'resultaatonbekend')) return { status: 'beschikbaar', content: 'niet-gecontroleerd', contentLabel: 'Resultaat nog na te lezen', note: 'Er is volgens u een keuringsverslag, maar u kent het resultaat niet. Vraag het verslag op en lees het resultaat en de opmerkingen na.' };
+  if (has(a, 'Q40', 'resultaatonbekend')) return { status: 'beschikbaar', content: 'niet-gecontroleerd', contentLabel: 'Resultaat nog na te lezen', note: `Er is volgens u een keuringsverslag, maar u kent het resultaat niet. Lees het resultaat en de opmerkingen na of laat het verslag beoordelen. ${NOT_SEEN}` };
   // A report listed among the available documents, without a recent one: nothing is known about its date or result.
   if (has(a, 'Q40', 'nee', 'onbekend') && has(a, 'Q06', 'keuring')) return { status: 'verifieren', content: null, contentLabel: null, note: 'U duidt een elektrische keuring aan bij de beschikbare documenten, maar meldt geen recent keuringsverslag. Ga de datum van dat verslag na.' };
   if (has(a, 'Q40', 'nee')) return { status: 'niet-beschikbaar', content: null, contentLabel: null, note: `Er is volgens u geen recent keuringsverslag. ${NO_DEFECT}` };
@@ -50,17 +52,37 @@ export function epcDoc241(a: Answers): DocFacts241 | null {
       : { status: 'verifieren', content: null, contentLabel: 'Alleen het label is gekend', note: `U kent het label (${label}). Of u ook over het volledige verslag beschikt, is niet bevestigd. ${full}` };
   }
   if (has(a, 'Q34', 'geenlabel')) return { status: listed ? 'beschikbaar' : 'verifieren', content: null, contentLabel: 'Ouder EPC zonder label', note: 'U meldt een ouder EPC dat alleen een kengetal vermeldt, geen label.' };
-  if (has(a, 'Q34', 'geen') && !listed) return { status: 'niet-beschikbaar', content: null, contentLabel: null, note: 'Er is volgens u geen EPC beschikbaar.' };
+  // Contradicting answers: neither is presented as a fact.
+  if (has(a, 'Q34', 'geen') && listed) return { status: 'verifieren', content: null, contentLabel: 'Tegenstrijdige antwoorden', note: 'U duidt het EPC aan bij de beschikbare documenten, maar antwoordt bij het EPC-label dat er geen EPC beschikbaar is. Ga na of er een geldig EPC is en noteer het label.' };
+  if (has(a, 'Q34', 'geen')) return { status: 'niet-beschikbaar', content: null, contentLabel: null, note: 'Er is volgens u geen EPC beschikbaar.' };
+  if (has(a, 'Q34', 'onbekend') && listed) return { status: 'beschikbaar', content: 'niet-gecontroleerd', contentLabel: 'Label nog na te lezen', note: 'U duidt het EPC aan bij de beschikbare documenten, maar kent het label niet. Lees het label en de aanbevelingen na in het verslag.' };
   return null;
 }
 
-const DOCS: Record<string, (a: Answers) => DocFacts241 | null> = { 'DOC-KEURING': inspectionDoc241, 'DOC-EPC': epcDoc241 };
-/** Rewrites only the two cards above; `rich` keeps the content fields of the 2.3.3 shape, older shapes get status and note. */
+const ATTEST_NOT_SEEN = 'DIMAC heeft dit attest niet ingezien.';
+/**
+ * Asbestos certificate: whether it is available, what it states according to the visitor, and that DIMAC did not
+ * verify it are three separate things. Only an existing card is rewritten; whether the card applies stays frozen.
+ */
+export function asbestosDoc241(a: Answers): DocFacts241 | null {
+  const listed = has(a, 'Q06', 'asbest');
+  if (has(a, 'AS01', 'attest_geen')) return { status: 'beschikbaar', content: 'gekend', contentLabel: 'Geen asbestmaterialen vermeld volgens uw antwoord', note: `U meldt een asbestattest waarin geen asbestmaterialen vermeld staan. Een attest zonder vermelde materialen is geen absolute garantie dat het gebouw asbestvrij is. ${ATTEST_NOT_SEEN}` };
+  if (has(a, 'AS01', 'attest_toepassingen')) return { status: 'beschikbaar', content: 'aandachtspunt', contentLabel: 'Asbestmaterialen vermeld volgens uw antwoord', note: `U meldt een asbestattest waarin asbestmaterialen vermeld staan. Laat ze passend beoordelen vóór ingrijpende werken. ${ATTEST_NOT_SEEN}` };
+  if (has(a, 'AS01', 'gekend')) return { status: listed ? 'verifieren' : 'niet-beschikbaar', content: 'aandachtspunt', contentLabel: 'Asbestmaterialen gekend volgens uw antwoord', note: `U meldt gekende asbestmaterialen${listed ? ' en duidt een asbestattest aan bij de beschikbare documenten; ga na of dat attest geldig is' : ', zonder attest'}. Laat ze passend beoordelen vóór ingrijpende werken.` };
+  if (has(a, 'AS01', 'geen_attest', 'onbekend') && listed) return { status: 'verifieren', content: null, contentLabel: 'Tegenstrijdige antwoorden', note: 'U duidt een asbestattest aan bij de beschikbare documenten, maar meldt bij de asbestvraag geen attest. Ga na of er een geldig asbestattest is.' };
+  if (has(a, 'AS01', 'geen_attest')) return { status: 'niet-beschikbaar', content: null, contentLabel: null, note: null };
+  if (has(a, 'AS01', 'onbekend')) return { status: 'onbekend', content: null, contentLabel: null, note: null };
+  if (listed) return { status: 'beschikbaar', content: 'niet-gecontroleerd', contentLabel: 'Inhoud nog na te lezen', note: `U duidt een asbestattest aan bij de beschikbare documenten. Lees na welke materialen het vermeldt. ${ATTEST_NOT_SEEN}` };
+  return null;
+}
+
+const DOCS: Record<string, (a: Answers) => DocFacts241 | null> = { 'DOC-KEURING': inspectionDoc241, 'DOC-EPC': epcDoc241, 'DOC-ASBEST': asbestosDoc241 };
+/** Rewrites only the three cards above; `rich` keeps the content fields of the 2.3.3 shape, older shapes get status and note. */
 function documents<T extends { id: string }>(docs: T[] | undefined, a: Answers, rich: boolean): T[] | undefined {
   return docs?.map((d) => {
     const f = DOCS[d.id]?.(a);
     if (!f) return d;
-    return { ...d, status: f.status, statusLabel: STATUS_LABEL[f.status], note: f.note, ...(rich ? { content: f.content, contentLabel: f.contentLabel } : {}) };
+    return { ...d, status: f.status, statusLabel: STATUS_LABEL[f.status], note: f.note ?? (d as { note?: string | null }).note ?? null, ...(rich ? { content: f.content, contentLabel: f.contentLabel } : {}) };
   });
 }
 
@@ -168,6 +190,27 @@ export function futurePhases241(a: Answers, base: Phase241[]): Phase241[] {
   }).filter((p): p is Phase241 => p !== null);
 }
 
+// ---------- combined moisture reports ----------
+const MOLD_EXTENT: Record<string, string> = { plaatselijk: ' op één plaats', meerdere: ' op verschillende plaatsen in dezelfde ruimte', ruimtes: ' in meerdere ruimtes' };
+/**
+ * The old model has one moisture answer; with stains or water coming in next to mould or condensation it keeps the
+ * heaviest one. The mould or condensation the visitor also reported is written into the moisture block and its
+ * priority, once, without a second attention point and without touching the score.
+ */
+export function combinedMoisture241(a: Answers): { text: string; action: string } | null {
+  if (!has(a, 'Q24', 'vochtplekken', 'insijpeling')) return null;
+  const mould = has(a, 'Q24', 'schimmel') && !has(a, 'Q29', 'geen');
+  // "No visible mould, only condensation" (Q29) is reported as condensation, never as mould.
+  const condensation = has(a, 'Q24', 'condens') || (has(a, 'Q24', 'schimmel') && has(a, 'Q29', 'geen'));
+  if (!mould && !condensation) return null;
+  const extent = mould && typeof a.Q29 === 'string' ? MOLD_EXTENT[a.Q29] ?? '' : '';
+  const what = mould && condensation ? `schimmel${extent} en condens` : mould ? `schimmel${extent}` : 'condens';
+  return {
+    text: `U meldt daarnaast ${what}. ${mould ? `${MOIST.moldEffect} ` : ''}Bekijk daarom ook de ventilatie en de koude oppervlakken, samen met het onderzoek naar de vochtbron.`,
+    action: `Neem de gemelde ${mould ? 'schimmel' : 'condens'} en de ventilatie mee in dat onderzoek.`,
+  };
+}
+
 // ---------- applied to the composed report ----------
 type AnyReport = { v23?: any; v232?: any; v233?: any; v240?: any };
 export function personal241<T extends AnyReport>(report: T, a: Answers): T {
@@ -179,5 +222,13 @@ export function personal241<T extends AnyReport>(report: T, a: Answers): T {
   const phases = futurePhases241(a, (r.v232?.phases ?? []) as Phase241[]);
   if (r.v232?.phases) r.v232.phases = phases;
   if (r.v240?.plan) r.v240.plan = { ...r.v240.plan, future: phases.map(({ title, why, items }) => ({ title, why, items })) };
+  const moisture = combinedMoisture241(a);
+  const part = moisture && (r.v240?.parts as { id: string; text: string }[] | undefined)?.find((p) => p.id === 'vocht');
+  if (moisture && part && !part.text.includes('U meldt daarnaast')) {
+    // The explanation of mould is given once: it is left out here when the frozen text already contains it.
+    part.text = `${part.text} ${part.text.includes(MOIST.moldEffect) ? moisture.text.replace(`${MOIST.moldEffect} `, '') : moisture.text}`;
+    const priority = (r.v240?.plan?.priorities as { title: string; text: string }[] | undefined)?.find((p) => /vocht/i.test(p.title));
+    if (priority) priority.text = `${priority.text} ${moisture.action}`;
+  }
   return r as T;
 }

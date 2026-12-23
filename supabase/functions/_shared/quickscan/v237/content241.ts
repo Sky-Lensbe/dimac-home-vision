@@ -39,6 +39,11 @@ function rules(a: Answers, legacy: Answers): Rule[] {
       [lit('Laat actieve waterinfiltratie tijdig controleren'), 'Laat de waterinfiltratie tijdig controleren'],
     );
   }
+  // Places 2.3.6 did not know were projected on "another place": the report names what the visitor chose.
+  const placeQ = a.Q25A !== undefined ? 'Q25A' : 'Q25';
+  const chosen = Array.isArray(a[placeQ]) ? (a[placeQ] as string[]) : [];
+  const named = [chosen.includes('plafond') && 'aan de plafonds', chosen.includes('binnenmuur') && 'aan de binnenmuren', chosen.includes('buurmuur') && (placeQ === 'Q25A' ? 'aan de muur naast een ander appartement' : 'aan de muur naast de buurwoning')].filter(Boolean) as string[];
+  if (named.length && !chosen.includes('anders')) out.push([lit('op een andere plaats'), named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} en ${named[named.length - 1]}`]);
   out.push([/^Scheuren en vervormingen$/g, 'Scheuren en verzakkingen']);
   // The system the visitor chose is named as such; nothing is assumed about filters and no diagnosis is put in their mouth.
   const system = typeof a.V01 === 'string' && ['A', 'B', 'C', 'Cplus', 'D'].includes(a.V01) ? `het ventilatiesysteem (systeem ${a.V01 === 'Cplus' ? 'C+' : a.V01})` : null;
@@ -53,8 +58,14 @@ function rules(a: Answers, legacy: Answers): Rule[] {
   );
   // Inspection report: the old model kept it only next to reported problems and knew no "report without known result".
   const severity = a.Q40B === 'inbreuken' ? ', met belangrijke inbreuken' : a.Q40B === 'beperkt' ? ', met beperkte opmerkingen' : '';
-  if (legacy.Q41 === 'geen' && a.Q40 === 'conform') out.push([/^Er zijn geen gekende problemen met de elektriciteit\.$/g, 'Er zijn geen gekende problemen met de elektriciteit en u meldt een recent, conform keuringsverslag.']);
-  if (legacy.Q41 === 'geen' && a.Q40 === 'nietconform') out.push([/^Er zijn geen gekende problemen met de elektriciteit\.$/g, `U meldt zelf geen problemen met de elektriciteit, maar het keuringsverslag is volgens u niet conform${severity}. De opvolging staat bij het keuringsverslag.`]);
+  // The visitor's own observation and the findings of the report are kept apart; DIMAC did not read the report.
+  if (a.Q40 === 'conform') out.push([lit('en er is een gunstig keuringsverslag'), 'en u meldt een recent, conform keuringsverslag']);
+  if (a.Q40 === 'nietconform') {
+    if (legacy.Q41 === 'geen') out.push([/^Er zijn geen gekende problemen met de elektriciteit\./g, 'U meldt zelf geen problemen met de elektriciteit.']);
+    out.push([lit('Het keuringsverslag vermeldt '), 'Het keuringsverslag vermeldt volgens u ']);
+    if (!severity && legacy.Q41 === 'geen') out.push([/^U meldt zelf geen problemen met de elektriciteit\.(?=\s|$)/g, 'U meldt zelf geen problemen met de elektriciteit, maar het keuringsverslag is volgens u niet conform.']);
+  }
+  if (a.Q40 === 'resultaatonbekend') out.push([lit('Over het elektrische keuringsverslag ontbreken nog gegevens.'), 'Het resultaat van het elektrische keuringsverslag is nog niet nagelezen.']);
   if (a.Q40 === 'resultaatonbekend' || (a.Q40 === 'nietconform' && !severity)) {
     const what = a.Q40 === 'resultaatonbekend' ? 'het resultaat van het keuringsverslag van de elektrische installatie' : 'de ernst van de opmerkingen in het niet-conforme keuringsverslag van de elektrische installatie';
     out.push(

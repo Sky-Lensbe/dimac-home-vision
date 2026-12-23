@@ -11,6 +11,7 @@ import { toLegacy } from './normalize237.ts';
 import { context241, facts241, profile241 } from './context237.ts';
 import { prose241 } from './content241.ts';
 import { personal241 } from './personal241.ts';
+import { askedIds241, withAsked } from './visibility241.ts';
 
 export const REPORT_VERSION_241 = 'qs-report-2.4.1';
 
@@ -22,7 +23,8 @@ export function composeReport241(answers: Answers) {
   const legacy = toLegacy(a);
   // Decisions come from the frozen composition; prose241 only rewrites visible sentences.
   // personal241 then writes the document cards, the planned-works sentence and the future plan from the real answers.
-  const base = personal241(prose241(composeReport240(legacy), a, legacy), a);
+  // Answers 2.3.7 asked on a route the old conditions did not know stay visible for the frozen composition (visibility241.ts).
+  const base = personal241(prose241(withAsked(askedIds241(a, legacy), () => composeReport240(legacy)), a, legacy), a);
   const answerLabels = Object.fromEntries(Object.entries(a).map(([q, v]) => [q, { q: Q237.questionText(Q237.map[q], a), a: Q237.label(q, v, a) }]));
   return {
     ...base,

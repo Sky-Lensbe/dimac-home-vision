@@ -3,7 +3,7 @@ import { supabase } from "../../integrations/supabase/client";
 import { track } from "../../lib/analytics";
 import { CATEGORIES, QUESTION_VERSION, SAFETY_TEXT, SKIP, buildReport, safetyFlags, type Answers, type QuickscanReport } from "../../lib/quickscan";
 import { LIVE_QUESTIONNAIRE, TEST_SESSION_KEY, isTestVersion, type WizardQuestion as Question, type WizardQuestionnaire } from "../../lib/questionnaire";
-import { readSaved, SESSION_KEY, type Saved } from "../../lib/quickscanSession";
+import { readSaved, resumesCatchUp, SESSION_KEY, type Saved } from "../../lib/quickscanSession";
 import { downloadBlob } from "../../lib/downloadBlob";
 import { openReportPdf } from "../../lib/openReportPdf";
 import type { ReportMeta } from "../../lib/quickscanPdf";
@@ -84,6 +84,8 @@ class DimacQuickscan extends QuickscanElement {
       const list = this.questions;
       this.currentId = list.find((question) => question.id === saved.currentId)?.id
         ?? list[Math.min(saved.index ?? 0, Math.max(0, list.length - 1))]?.id ?? null;
+      // A reload during catch-up continues with the open earlier questions, never with the answered later ones.
+      this.catchUp = resumesCatchUp(saved, list.map((question) => question.id), this.bank.activeAnswers(this.answers), this.currentId);
       this.stage = "questions";
       this.startedAt = saved.startedAt || Date.now();
       this.setRobots(true);
@@ -107,6 +109,7 @@ class DimacQuickscan extends QuickscanElement {
       answers: this.acuteSafety.blocked ? this.answers : this.bank.activeAnswers(this.answers),
       index: Math.max(0, this.questionIndex),
       currentId: this.currentId,
+      catchUp: this.catchUp,
       startedAt: this.startedAt,
     }));
   }
@@ -449,7 +452,7 @@ class DimacQuickscan extends QuickscanElement {
           ${q.input === "decimal" ? html`<label class="field year-field"><span>Afmeting in meter</span><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="bv. 6,5" .value=${lengthValue || draft} @input=${(event: Event) => this.setLength(q, (event.currentTarget as HTMLInputElement).value.trim())} /><small class=${typedInvalid ? "is-invalid" : ""} role=${typedInvalid ? "alert" : "note"}>${typedInvalid ? "Vul een getal in tussen 0,1 en 200, bijvoorbeeld 6 of 6,5." : "In meter, bijvoorbeeld 6 of 6,5. Of kies hieronder."}</small></label>` : ""}
           ${q.groups ? q.groups.map((group) => { const items = options.filter((option) => group.ids.includes(option.id)); return items.length ? html`<fieldset class="answer-group"><legend>${group.title}</legend><div class="answer-grid" role="group" aria-label=${group.title}>${repeat(items, (option) => option.id, optionButton)}</div></fieldset>` : ""; })
             : html`<div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${qn.questionText(q, answers)}>${repeat(options, (option) => option.id, optionButton)}</div>`}
-          <div class="quickscan-step__actions"><button class="button quickscan-step__back" ?disabled=${acute.blocked} @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" ?disabled=${acute.blocked} @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${acute.blocked || answers[q.id] === undefined || answers[q.id] === SKIP} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
+          <div class="quickscan-step__actions"><button class="button quickscan-step__back" ?disabled=${acute.blocked} @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" ?disabled=${acute.blocked} @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${acute.blocked || answers[q.id] === undefined || (answers[q.id] === SKIP && !(q.optional && !q.safety))} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
           ${q.optional && !q.safety ? html`<p class="quickscan-step__optional">Optionele vraag. Overslaan telt als ontbrekende informatie.</p>` : ""}
           <p class="quickscan-step__note">Het aantal vragen past zich aan uw antwoorden aan.</p>
         </div></section>
