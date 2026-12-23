@@ -22,6 +22,7 @@ Lovable rolt een Edge Function uit zodra een bestand uit haar importketen wijzig
 `quickscan-submit` en `contact-submit` (40 bestanden, waaronder engine, catalog, legal, mail en report) staat met een
 SHA-256 in `test/fixtures/quickscan-active-chain-hashes.json`. De test faalt bij elke wijziging of nieuwe import.
 De productiescores blijven die van `qs-rules-2.3.4`; de normale route stuurt `qs-questions-2.3.6` en krijgt rapport 2.3.9.
+De testversie (vragen 2.3.7, rapport 2.4.1) rekent sinds de finale correctieronde met `qs-rules-2.3.5` (zie verder).
 
 ## Hoe scores gelijk blijven
 
@@ -44,7 +45,8 @@ Bewuste keuzes waar geen exact equivalent bestaat (alle zonder nieuwe score):
 - Een keuringsverslag dat bestaat (conform of niet conform) telt op elke route mee met de bestaande waarden (0, 4 of 8),
   ook wanneer de bezoeker zelf geen elektrische problemen meldt (correctieronde 23-12-2026, zie verder). "Geen verslag"
   of "weet ik niet" op een route waar 2.3.6 de vraag niet stelde, blijft context en wordt geen ontbrekende informatie.
-- Onderhoud van een installatie van 0–5 jaar en het EPC-jaar bij niet-kopers: gevraagd en getoond, niet gewogen.
+- Het EPC-jaar bij niet-kopers: gevraagd en getoond, niet gewogen. Onderhoud van een installatie van 0–5 jaar wordt sinds
+  de finale correctieronde wel beoordeeld (zie verder).
 - EPC-jaar (Q35): het jaartal zelf staat in de antwoorden en in het rapport. Het oude model krijgt alleen de bestaande
   schatting; de twee grensjaren vallen in "5 tot 10 jaar" en "ouder dan 10 jaar" wordt alleen gebruikt als dat zeker is.
   Toekomstige jaren worden geweigerd, ook voor het bouwjaar en het jaar van een bijgebouw.
@@ -68,9 +70,8 @@ voorwaarden van 2.3.6. Een antwoord dat 2.3.7 op een nieuwe route vroeg, viel da
   ongewijzigd; gewichten, drempels en productregels zijn dezelfde (`qs-rules-2.3.4`).
 - Gevolg: een actieve lekkage geeft op elke route SAFE-04, technieken 9 en het aandachtspunt sanitair; een niet-conform
   verslag telt met 4 (beperkte opmerkingen) of 8 (belangrijke inbreuken), nooit als acute blokkade.
-- Bewust niet gewogen (vraagt een inhoudelijke beslissing): Q29 naast vochtplekken, Q44 bij een installatie van 0–5 jaar
-  en VL02 buiten de oude voorwaarden. Schimmel naast vochtplekken staat wel in de tekst van het bouwdeel Vocht en in de
-  prioriteit, zonder tweede aandachtspunt.
+- Toen bewust niet gewogen: Q29 naast vochtplekken, Q44 bij een installatie van 0–5 jaar en VL02 buiten de oude
+  voorwaarden. Deze drie zijn op 23-12-2026 goedgekeurd en verwerkt in de finale correctieronde hieronder.
 - Documentenkaarten (`v237/personal241.ts`): beschikbaar verslag met onbekend resultaat wordt nagelezen, niet opgevraagd;
   tegenstrijdige EPC- of asbestantwoorden worden "Nog te verifiëren"; bij het asbestattest staan beschikbaarheid, gemelde
   inhoud en "DIMAC heeft dit attest niet ingezien" naast elkaar.
@@ -79,6 +80,76 @@ voorwaarden van 2.3.6. Een antwoord dat 2.3.7 op een nieuwe route vroeg, viel da
 - PDF: `render241.ts` zet `keepHeadings` aan in de 2.4.0-opmaak. Een titel, de adviestitel en de prijs staan alleen op een
   pagina wanneer het werkelijk gemeten eerste blok eronder past. Zonder die optie is de 2.4.0-uitvoer byte-identiek.
 - Tests: `test/quickscan-241-corrections.test.js` met `test/fixtures/quickscan-241-cases.json`.
+
+## Finale correctieronde 23 december 2026: schimmelomvang, onderhoud verwarming, vloerisolatie
+
+Goedgekeurd voor de testversie. Productie blijft op `qs-rules-2.3.4`; `engine.ts` en de hele actieve keten zijn niet gewijzigd.
+
+**Regelversie.** Rapport 2.4.1 draagt nu `qs-rules-2.3.5` (`v237/rules235.ts`). Reden: voor het onderhoud verandert welke
+waarde het rekenmodel krijgt, dus dat is een regelwijziging. Voor schimmelomvang en vloerisolatie wordt alleen de doorgifte
+van een bestaand antwoord met zijn bestaande gewicht hersteld; die twee hadden op zich geen nieuwe regelversie gevraagd.
+Gewichten, drempels, categorieën, productregels, prijzen en drone zijn die van 2.3.4. De testversie en de voorbereide
+serveradapter (`submit237.ts`) roepen dezelfde `composeReport241` aan en delen dus dezelfde beslislogica.
+
+**Schimmelomvang (Q29).** Oorzaak: het oude model heeft één vochtantwoord en toonde de omvangvraag alleen bij "condens of
+schimmel"; naast vochtplekken of insijpeling viel de omvang weg. Nu blijft Q29 in het model (`visibility241.ts`) met de
+bestaande gradaties: één plaats 3, verschillende plaatsen in dezelfde ruimte 6, meerdere ruimtes 8, onbekend en "alleen
+condens" geen gewicht. Het vochtdomein neemt het hoogste signaal, nooit een som, dus hetzelfde vochtprobleem telt niet
+dubbel en een combinatie scoort nooit lager dan de zwaarste melding afzonderlijk. Er blijft één vochtaandachtspunt; de
+schimmel en haar omvang staan in dat punt, in de conclusie, in het bouwdeel Vocht en in de prioriteit, telkens één keer.
+Q29 valt in het oude model onder een budget voor vervolgvragen; het zichtbaar houden kan geen andere vochtvraag verdringen
+(vier vragen per route, budget minstens vier) en dat is getest.
+
+**Onderhoud verwarming (Q44).** Bestaande schaal (0, 1, 3 of onbekend):
+
+| Antwoord | Waarde | Voorwaarde |
+| --- | --- | --- |
+| Afgelopen 12 maanden | 0 | altijd |
+| 13 tot 24 maanden | 0 | centraal gastoestel en geen toestel met jaarlijkse regel (stookolie, pelletketel) aangeduid |
+| 13 tot 24 maanden | 1 | alle andere gevallen |
+| 25 tot 36 maanden | 1 | altijd |
+| Meer dan 36 maanden | 3 | altijd, ook bij een installatie van 0–5 jaar |
+| Nooit | geen gewicht, neutraal | één installatie van 0–5 jaar |
+| Nooit | 3 | de hoofdinstallatie waarover het gaat is ouder dan vijf jaar |
+| Nooit | onbekend (onzekerheid) | leeftijd onbekend, of een tweede toestel waarvan de leeftijd niet gekend is |
+| Weet ik niet | onbekend (onzekerheid) | altijd, met verificatieadvies (onderhoudsattesten, Woningpas) |
+| Niet van toepassing | geen gewicht | altijd |
+
+Storingen (Q42) blijven een afzonderlijk technisch gebrek met hun bestaande gewicht. Gaslucht of een CO-alarm blokkeert het
+rapport vóór elke beoordeling. Rechtstreekse elektrische verwarming krijgt de onderhoudsvraag niet.
+
+Geraadpleegde officiële bronnen (gecontroleerd op 23-12-2026, vastgelegd in `v237/legal237.ts`):
+
+- Vlaanderen.be, "Verplicht onderhoud van uw cv-installatie": centrale stooktoestellen op gas tweejaarlijks, op stookolie of
+  vaste brandstof jaarlijks; alleen voor centrale verwarming; de technicus registreert het onderhoud van een gas- of
+  stookolieketel en het verschijnt in de Woningpas.
+- Lijsten van erkende technici (VEKA, versie 23-12-2026): tweejaarlijks onderhoud gas en jaarlijks onderhoud stookolie "vanaf 20 kW".
+- Vlaanderen.be, "Verplichte keuring van een nieuwe of gewijzigde cv-installatie": keuring vóór de eerste ingebruikname.
+- Vlaanderen.be, "Onderhoud van kachels, haarden, geisers, doorstromers, elektrische verwarmingstoestellen": geen wettelijke
+  plicht voor afzonderlijke toestellen en elektrische verwarming; onderhoud volgens de fabrikant wordt aangeraden.
+- Vlaanderen.be (VEKA), "Regelgeving inzake het gebruik van F-gassen": voor warmtepompen gelden de regels voor
+  koelinstallaties (erkend koeltechnicus, lekcontroles afhankelijk van het koelmiddel), niet de stooktoestelregels.
+
+Beperkingen: de Quickscan vraagt geen vermogen (20 kW), geen exacte datum van ingebruikname en geen koelmiddelinhoud, en het
+antwoord geldt voor "de installatie" als geheel. Het rapport zegt daarom nooit dat een wettelijke termijn overschreden is;
+het toont de regel, het antwoord en een advies om na te kijken. Verbeterpunt voor later (geen nieuwe vraag in deze ronde):
+onderhoud per toestel en het vermogen of type ketel vragen.
+
+**Vloerisolatie (VL02).** Oorzaak: vragenlijst 2.3.7 stelt de vraag ook bij een recente vloeropbouw, het oude model verborg
+ze daar. Nu bereikt elk expliciet antwoord het model met de bestaande gewichten: geïsoleerd 0, gedeeltelijk 2, niet 4,
+onbekend onzekerheid, niet van toepassing geen gewicht. Een recente vloeropbouw of een isolatiechape zonder expliciet
+antwoord krijgt een contextblok dat zegt dat dit geen bewijs van isolatie is. Het energiedomein neemt het hoogste signaal,
+dus geen dubbele bestraffing naast dak, muren of glas. Het bestaande aandachtspunt en de bestaande combinaties met
+vloerwerken en vloerverwarming werken nu ook bij een recente vloeropbouw. Appartementen en woningen vanaf 1991 krijgen de
+vloervragen niet (ongewijzigde voorwaarde).
+
+**Andere antwoorden die het model niet bereiken (geen nieuwe regel zonder toestemming).** Bijgebouwen (B01),
+stedenbouwkundige aandachtspunten (ST01), EPC-jaar bij niet-kopers (Q35), jaar van isolatiewerken (Q09) en de
+hoofdverwarming buiten de oude voorwaarden (H01B) hebben in de regels geen gewicht en staan als context in het rapport.
+"Geen verslag" of "weet ik niet" bij de elektrische keuring blijft context wanneer de bezoeker zelf geen probleem meldt.
+De volledige lijst per vraag staat in de vragenmatrix van de oplevering.
+
+Tests: `test/quickscan-235-rules.test.js` (16 tests, waaronder 900 routes die alle 115 vragen bereiken).
 
 ## Tekstcorrecties in rapport 2.4.1 (`v237/content241.ts`)
 

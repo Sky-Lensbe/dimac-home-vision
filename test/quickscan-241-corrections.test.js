@@ -331,7 +331,9 @@ function transitions({ drawn, pages }) {
 }
 
 test('PDF 2.4.1: no title or price at the foot of a page without its content, in the two confirmed cases and the delivered ones', async () => {
-  const cases = { THEMES: FX.layout.THEMES, LEAK: FX.layout.LEAK, ...Object.fromEntries(['TC01', 'TC03', 'TC04', 'VME45', 'W23', 'L1', 'L2', 'E3', 'A1', 'M1'].map((id) => [id, CASE[id].answers])) };
+  // CLOSING: the closing chapter title stood alone at the foot of page 6 (found in the final correction round).
+  const CLOSING = fill({ Q01: 'eigenaar', Q02: 'halfopen', Q03: 'vanaf2021', Q34: 'b', DI01: 'recent', MI01: 'ja', G01: 'driedubbel', H01: ['gas'], H02: '11-20', Q42: 'storingen', Q44: '25-36' });
+  const cases = { THEMES: FX.layout.THEMES, LEAK: FX.layout.LEAK, CLOSING, ...Object.fromEntries(['TC01', 'TC03', 'TC04', 'VME45', 'W23', 'L1', 'L2', 'E3', 'A1', 'M1'].map((id) => [id, CASE[id].answers])) };
   const pages = {};
   for (const [id, answers] of Object.entries(cases)) {
     const r = composeReport241(answers);

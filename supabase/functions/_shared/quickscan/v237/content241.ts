@@ -4,7 +4,6 @@
  * sentences change, so web and PDF read the same corrected snapshot. Older report versions do not use this file.
  */
 import { safetyFlags, type Answers } from '../engine.ts';
-import { HEAT } from '../knowledge/library240.ts';
 import { maintenance235 } from './rules235.ts';
 
 type Rule = [RegExp, string];
@@ -86,9 +85,10 @@ function rules(a: Answers, legacy: Answers): Rule[] {
   );
   // Maintenance (rules 2.3.5): the sentence names the period the visitor chose, not the coarser value of the old model.
   const m = maintenance235(a);
+  // The frozen text is stored whole and split over a block and its next step, so the phrase itself is replaced.
   const period = m && ({ '13-24': '13 tot 24 maanden geleden', '25-36': '25 tot 36 maanden geleden' } as Record<string, string>)[m.answer];
-  if (m && period && m.model) out.push([lit(HEAT.maint[m.model]), `Het laatste gekende onderhoud van de verwarmingsinstallatie dateert van ${period}${m.basis === 'binnen-termijn' ? '.' : '; ga na welke onderhoudsfrequentie voor uw installatietype geldt.'}`]);
-  if (m?.basis === 'nooit-achterstand') out.push([lit(HEAT.maint.gt3j), 'De verwarmingsinstallatie werd volgens u nog nooit onderhouden. Ga na welke onderhoudsfrequentie voor uw installatietype verplicht of aanbevolen is; achterstallig onderhoud kan verbruik en storingsgevoeligheid verhogen.']);
+  if (period) out.push([lit(m!.basis === 'binnen-termijn' ? 'dateert van de afgelopen twaalf maanden' : 'dateert van één tot drie jaar geleden'), `dateert van ${period}`]);
+  if (m?.basis === 'nooit-achterstand') out.push([lit('Het laatste gekende onderhoud van de verwarmingsinstallatie dateert van meer dan drie jaar geleden.'), 'De verwarmingsinstallatie werd volgens u nog nooit onderhouden.']);
   return out;
 }
 

@@ -604,6 +604,8 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   chapterNo++;
   { const t = `${num(chapterNo)} · ${CH[8].toUpperCase()}`; font("sans", false, 6.6, MUTED); const ls = lines(r.limits, CW); const step = lh(6.6, 1.25);
     if (y + 6 + ls.length * step > BOTTOM && y > TOP) { const free = Math.floor((BOTTOM - y - 6) / step); if (free < (strict ? 5 : 3)) newPage(); }
+    // keepHeadings: the same arithmetic as flowText after the title, so the title never stays behind without its first lines.
+    if (strict && y > TOP && Math.floor((BOTTOM - (y + 5.5) - 2) / step) < Math.min(3, ls.length)) newPage();
     y += 2; font("sans", true, 6.6, MUTED); doc.text(t, M, y + 2.5, { charSpace: 0.5 }); y += 3.5;
     flowText(r.limits, M, CW, 6.6, MUTED, false, 1.25); void REPORT_INFORMATION_TITLE; }
 

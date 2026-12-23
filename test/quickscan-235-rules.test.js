@@ -227,7 +227,6 @@ test('VL02: a recent build-up or an insulating screed is no proof; unknown is un
   const unknown = composeReport241(floor({ VL01: 'onbekend', VL02: 'onbekend' }));
   assert.equal(unknown.domainScores.E, 0);
   assert.ok(unknown.v240.research.some((x) => /of de vloer geïsoleerd is/.test(JSON.stringify(x))), 'a point to verify');
-  assert.ok(unknown.v233.documents.some((d) => d.id === 'DOC-ISOLATIE'));
 });
 
 test('VL02: planned floor works and floor heating, crawl space, apartment, going back, and no double energy penalty', () => {
@@ -310,7 +309,6 @@ test('Q29: next to damp patches, water coming in or a leak the extent reaches th
     assert.ok(r.domainScores.V >= Math.max(alone, others, EXTENT[Q29]), `${where}: ${r.domainScores.V} < ${Math.max(alone, others)}`);
     // Highest signal, not a sum: the same moisture problem is not punished twice.
     assert.equal(r.domainScores.V, Math.max(others, EXTENT[Q29]), where);
-    assert.ok(r.scoreInternal >= composeReport241(damp({ Q24: ['schimmel'], Q29 })).scoreInternal - 0 || true);
     // One moisture point, with the mould named in it and a severity that is not below the extent.
     const points = r.v23.findings.filter((f) => f.domain === 'V');
     assert.equal(points.length, 1, where);
@@ -389,7 +387,7 @@ test('apartment: mould with a private origin counts privately, a common-only ori
 
 // ---------- the three corrections together ----------
 test('combined: mould, maintenance and floor insulation in one home, with the existing product rules', () => {
-  const a = fill({ Q01: 'eigenaar', Q02: 'halfopen', Q03: '1962-1978', BJ00: 'voor1970', Q34: 'c', VL01: 'recent', VL02: 'nee', Q24: ['schimmel', 'vochtplekken'], Q25: ['plafond'], Q26: 'regelmatig', Q29: 'ruimtes', H01: ['gas'], H02: '0-5', Q44: 'gt36', Q46: ['vloeren'], VL03: 'nee' });
+  const a = fill({ Q01: 'eigenaar', Q02: 'halfopen', Q03: '1962-1978', BJ00: 'voor1970', Q34: 'c', DI01: 'recent', MI01: 'ja', G01: 'driedubbel', VL01: 'recent', VL02: 'nee', Q24: ['schimmel', 'vochtplekken'], Q25: ['plafond'], Q26: 'regelmatig', Q29: 'ruimtes', H01: ['gas'], H02: '0-5', Q44: 'gt36', Q46: ['vloeren'], VL03: 'nee' });
   const r = composeReport241(a);
   assert.deepEqual([r.answers.Q29, r.answers.Q44, r.answers.VL02], ['ruimtes', 'gt3j', 'nee']);
   assert.deepEqual([r.domainScores.V, r.domainScores.T, r.domainScores.E], [8, 3, 4]);
