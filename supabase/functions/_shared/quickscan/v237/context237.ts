@@ -147,3 +147,18 @@ export function facts241(a: Answers, base: { label: string; value: string }[]) {
     return f;
   });
 }
+
+const PROFILE_QUESTION: Record<string, (apt: boolean) => string> = {
+  'Situatie': () => 'Q01', 'Woningtype': () => 'Q02', 'Geschatte bewoonbare oppervlakte': (apt) => (apt ? 'O02' : 'O01'), 'Laatste grondige renovatie': () => 'R01',
+  'Gekende renovaties': () => 'Q04', 'Gekende renovaties binnen het appartement': () => 'Q04A', 'Kelder of kruipruimte': () => 'K01', 'Zolder': () => 'Z01',
+  'Geplande werken': () => 'Q46', 'Geplande werken binnen het appartement': () => 'Q46A',
+};
+/** Stored profile with the wording the visitor saw in 2.3.7 (display only). */
+export function profile241(a: Answers, base: { label: string; value: string }[]) {
+  const year = YEAR_DETAIL(a), apt = isApartment(a);
+  return base.map((p) => {
+    if (p.label === 'Bouwperiode') return year ? { label: 'Bouwjaar', value: year } : { label: p.label, value: lab(a, 'Q03') };
+    const q = PROFILE_QUESTION[p.label]?.(apt);
+    return q ? { label: p.label, value: lab(a, q) } : p;
+  });
+}

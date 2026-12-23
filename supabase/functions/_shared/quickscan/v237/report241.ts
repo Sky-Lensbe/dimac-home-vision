@@ -8,7 +8,7 @@ import { composeReport240 } from '../report240.ts';
 import { assertNoAcuteSafety } from '../safety239.ts';
 import { Q237, QUESTION_VERSION_237 } from './questions237.ts';
 import { toLegacy } from './normalize237.ts';
-import { context241, facts241 } from './context237.ts';
+import { context241, facts241, profile241 } from './context237.ts';
 
 export const REPORT_VERSION_241 = 'qs-report-2.4.1';
 
@@ -25,6 +25,7 @@ export function composeReport241(answers: Answers) {
     questionVersion: QUESTION_VERSION_237,
     // Labels as shown to the visitor; `answers` stays the normalised model the frozen renderers read.
     answerLabels,
+    profile: profile241(a, base.profile),
     v23: { ...base.v23, facts: facts241(a, base.v23.facts) },
     v241: context241(a, base.answers),
   };

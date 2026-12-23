@@ -1,5 +1,15 @@
 # Roadmap
 
+## Quickscan verbeterpunten zaakvoerster — 23 december 2026
+- [x] Vragenlijst `qs-questions-2.3.7` (17 thema's) als geïsoleerde module; normalisatie naar het bevroren 2.3.6-model
+- [x] Rapport `qs-report-2.4.1` online en als PDF op basis van de voorbereide 2.4.0, met contextlaag
+- [x] Testversie op `/woningscan/quickscan/?versie=nieuw` (lokaal, geen persoonsgegevens, aparte sessie)
+- [x] Inactieve serveradapter en toepasbare activeringspatch, getest op een kopie; actieve importketen bewaakt met hashes
+- [x] Redactionele presentatielaag voor de Quickscan-kaart op de pakketpagina (prijzen blijven in de catalogus)
+- [x] Tests, typecheck, build, budgetten; Chromium, Firefox en WebKit, desktop en mobiel
+- [ ] Inhoudelijke goedkeuring van de testversie door de zaakvoerster — wacht op David
+- [ ] Normale route omschakelen, publiceren en `quickscan-submit` uitrollen — pas na afzonderlijke goedkeuring
+
 ## Asset- en resourcestandaard — 16 december 2026
 - [x] Herstelpunt `a189491` vóór wijzigingen
 - [x] Zware afbeeldingen geoptimaliseerd (WebP/AVIF), weesbestanden uit productie, originelen in `masters/`

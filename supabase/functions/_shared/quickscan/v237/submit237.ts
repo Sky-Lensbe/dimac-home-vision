@@ -18,7 +18,7 @@ export function validateAnswers237(value: unknown): { ok: true; answers: Answers
     const q = Q237.map[key];
     if (!q) return { ok: false };
     if (typeof answer === 'string') { if (answer.length > 40) return { ok: false }; }
-    else if (!Array.isArray(answer) || !q.multi || answer.length > q.options.length || new Set(answer).size !== answer.length
+    else if (!Array.isArray(answer) || !q.multi || answer.length > (q.optionsFor ? 40 : q.options.length) || new Set(answer).size !== answer.length
       || !answer.every((item: unknown) => typeof item === 'string' && item.length <= 40)) return { ok: false };
     answers[key] = answer as string | string[];
   }

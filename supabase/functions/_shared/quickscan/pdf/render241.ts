@@ -7,7 +7,7 @@ import type { QuickscanReport23 } from "../report.ts";
 import type { Context241 } from "../v237/context237.ts";
 
 export type { PdfDependencies, PdfLoadOptions, ReportMeta };
-export function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, deps: PdfDependencies, opts: PdfLoadOptions = {}): Promise<Blob> {
+export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, deps: PdfDependencies, opts: PdfLoadOptions = {}): Promise<Blob> {
   if (r.reportVersion !== "qs-report-2.4.1") throw new Error("Unsupported 2.4.1 snapshot");
   const context = (r as QuickscanReport23 & { v241?: Context241 }).v241;
   if (!context) throw new Error("2.4.1 snapshot without context extension");

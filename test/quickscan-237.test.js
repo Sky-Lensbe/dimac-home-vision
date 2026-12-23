@@ -74,11 +74,11 @@ function rng(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 166452
 const ACUTE = { Q41: ['rook'], Q42: ['gas'], Q43: ['ja'] };
 function randomWalk(seed, force = {}) {
   const r = rng(seed);
-  return walk237((q, opts) => {
+  return walk237((q, opts, active) => {
     if (force[q.id] !== undefined) return force[q.id];
     if (q.optional && !q.safety && r() < 0.15) return SKIP;
     const allowed = opts.filter((o) => !(ACUTE[q.id] ?? []).includes(o.id));
-    if (q.input === 'year' && r() < 0.5) { const [min, max] = q.yearRange ? q.yearRange(force.__a ?? {}) : [1900, 2020]; return String(Math.min(max, Math.max(min, 1900 + Math.floor(r() * 125)))); }
+    if (q.input === 'year' && r() < 0.5) { const [min, max] = q.yearRange ? q.yearRange(active) : [1900, 2020]; return String(Math.min(Math.min(max, 2026), Math.max(min, 1900 + Math.floor(r() * 125)))); }
     if (!q.multi) return allowed[Math.floor(r() * allowed.length)].id;
     const first = allowed[Math.floor(r() * allowed.length)];
     if (first.exclusive) return [first.id];
@@ -293,7 +293,7 @@ test('smoke, sparks or a burning smell block immediately, whatever the inspectio
   }
 });
 test('gas smell or a CO alarm block in every existing combination, also collective and in a complete questionnaire', () => {
-  for (const extra of [{ Q42: 'gas' }, { Q43: 'ja' }, { Q42: 'gas', H01: ['collectief'], Q02: 'appartement' }, { Q43: 'ja', H01: ['geen'] }, { Q41: 'rook', Q43: 'ja' }]) {
+  for (const extra of [{ Q42: 'gas', H01: ['gas'] }, { Q43: 'ja' }, { Q42: 'gas', H01: ['collectief'], Q02: 'appartement' }, { Q43: 'ja', H01: ['geen'] }, { Q41: 'rook', Q43: 'ja' }]) {
     const complete = walk237((q, opts) => ({ Q01: 'koper', Q02: 'open', ...extra }[q.id] ?? neutral(q, opts)));
     for (const answers of [{ ...extra }, complete, { ...complete, Q41: complete.Q41, ...extra }]) {
       assert.equal(resolveAcuteSafety(answers).blocked, true);
@@ -445,7 +445,7 @@ test('the Quickscan card copy is presentation only: price, id, availability and 
 test('the test version is local only: separate session, no submit call, no personal data', () => {
   const wizard = readFileSync(path.join(root, 'src/frontend/elements/quickscan.ts'), 'utf8');
   const preview = readFileSync(path.join(root, 'src/lib/quickscanTest237.ts'), 'utf8');
-  assert.equal(/supabase|fetch\(|functions\.invoke/.test(preview), false);
+  assert.equal(/integrations\/supabase|fetch\(|functions\.invoke|sessionStorage|localStorage/.test(preview), false);
   assert.match(wizard, /async submitLead\(event: SubmitEvent\) \{\s*event\.preventDefault\(\);\s*if \(this\.testVersion\) return;/);
   assert.match(wizard, /questionVersion: QUESTION_VERSION/, 'the normal route keeps sending the live question version');
   assert.match(wizard, /get sessionKey\(\) \{ return this\.testVersion \? TEST_SESSION_KEY : SESSION_KEY; \}/);

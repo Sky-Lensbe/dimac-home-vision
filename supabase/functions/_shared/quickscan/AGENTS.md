@@ -24,3 +24,7 @@
 
 - PDF adapters share immutable brand assets; bundled fonts/art and historical renderer layouts stay frozen.
 - Version 2.3.4 browser and PDF presentation share `presentation234.ts`, which clones stored prose without recalculation; historical versions bypass it so editorial changes never mutate snapshots or decisions.
+
+- The next questionnaire and its report live in `v237/` (bank, resolver, normalisation, context layer, inactive `submit237.ts`) and `pdf/render241.ts`; no deployed function may import them until `docs/quickscan-2.3.7-activering.patch` is applied with approval, because Lovable deploys a function when its import chain changes. `test/fixtures/quickscan-active-chain-hashes.json` guards that chain.
+- A new questionnaire version projects its answers onto the frozen answer model (`toLegacy`) instead of editing `engine.ts`; anything the old model cannot express is report-only context, so equivalent input keeps identical decisions and no answer disappears.
+
