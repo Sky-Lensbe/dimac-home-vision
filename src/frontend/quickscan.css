@@ -435,3 +435,24 @@
 .report-240 .report-phases-240 { padding-left: 1.2rem; display: grid; gap: .8rem; }
 .report-240 .report-about { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line, #e2e2e6); max-width: 70ch; }
 .report-240 .report-about .report-small { font-size: .78rem; line-height: 1.5; color: var(--muted, #76787e); }
+
+/* Testversie (?versie=nieuw): duidelijk gemarkeerd, zonder de bestaande vormgeving te wijzigen. */
+.test-version { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0; border-bottom: 1px solid var(--line); padding: 10px 20px; background: var(--warm); color: #424448; font-size: 13px; line-height: 20px; }
+.test-version strong { border: 1px solid var(--accent); padding: 0 8px; border-radius: 999px; color: var(--accent); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.test-version a { color: inherit; text-decoration: underline; }
+.year-field { display: grid; gap: 6px; max-width: 260px; margin-top: 24px; }
+.year-field input { min-height: 48px; border: 1px solid var(--line); padding: 10px 14px; border-radius: var(--radius-control); font: inherit; font-size: 16px; }
+.year-field small { color: var(--muted); font-size: 13px; line-height: 18px; }
+.answer-group { margin: 24px 0 0; border: 0; padding: 0; min-width: 0; }
+.answer-group legend { padding: 0; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.answer-group .answer-grid { margin-top: 10px; gap: 8px; }
+.answer-group .answer { min-height: 48px; padding: 12px 16px; }
+.quickscan-step__help a { color: inherit; text-decoration: underline; }
+.report-context { margin-top: 2.5rem; }
+.report-context__details { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.report-context__details summary { cursor: pointer; font-weight: 600; }
+.report-context__details dl { display: grid; gap: .75rem; margin: 1rem 0 0; }
+.report-context__details dt { color: var(--muted); font-size: .85rem; }
+.report-context__details dd { margin: 0; }
+@media print { .test-version { display: none; } }
+.test-version ~ .quickscan-intro, .test-version ~ .quickscan-step { margin-top: 0; }

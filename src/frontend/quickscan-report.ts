@@ -13,6 +13,7 @@ import { ACUTE_NEXT_STEP_235, type SafetyInstruction } from "../../supabase/func
 import { reportView237 } from "./quickscan-report237";
 import { reportView239 } from "./quickscan-report239";
 import { reportView240 } from "./quickscan-report240";
+import { reportView241 } from "./quickscan-report241";
 import { reportView238 } from "./quickscan-report238";
 
 function art(shapes: Shape[], viewBox: string, className: string) {
@@ -152,6 +153,7 @@ function legacyReport(report: QuickscanReport) {
 }
 
 export function reportView(report: QuickscanReport, reportNumber: string) {
+  if (report.reportVersion === "qs-report-2.4.1") return reportView241(report, reportNumber);
   if (report.reportVersion === "qs-report-2.4.0") return reportView240(report, reportNumber);
   if (report.reportVersion === "qs-report-2.3.9") return reportView239(report, reportNumber);
   if (report.reportVersion === "qs-report-2.3.8") return reportView238(report, reportNumber);

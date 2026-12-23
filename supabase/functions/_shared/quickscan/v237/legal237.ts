@@ -8,7 +8,7 @@ export const HEATING_MAINTENANCE = {
   source: { label: 'Vlaanderen.be — Verplicht onderhoud van uw cv-installatie', url: 'https://www.vlaanderen.be/verplicht-onderhoud-van-uw-cv-installatie-centrale-verwarming' },
   gas: 'Voor een centraal stooktoestel op gas vanaf 20 kW is in Vlaanderen om de twee jaar een onderhoud verplicht.',
   mazout: 'Voor een centraal stooktoestel op stookolie (mazout) vanaf 20 kW is in Vlaanderen een jaarlijks onderhoud verplicht.',
-  solid: 'Voor een centraal stooktoestel op vaste brandstof (hout, pellets) is in Vlaanderen een jaarlijks onderhoud verplicht.',
+  solid: 'Voor een centraal stooktoestel op vaste brandstof, zoals een pelletketel, is in Vlaanderen een jaarlijks onderhoud verplicht.',
   scope: 'Deze regels gelden voor centrale verwarming, niet voor afzonderlijke kachels.',
 };
 export const FLOOD_REPORT = {

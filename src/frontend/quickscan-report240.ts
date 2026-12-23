@@ -22,13 +22,15 @@ function art(shapes: Shape[], viewBox: string, className: string) {
     : svg`<path d=${svgPath(s)} stroke-width=${s.w ?? 1.4} stroke-dasharray=${s.dash ? "2 2" : ""} class=${s.accent ? "report-art-accent" : ""} fill=${s.fill ? "currentColor" : "none"}></path>`)}</svg>`;
 }
 const icon = (id: IconId) => art(ICONS[id], "0 0 24 24", "report-icon");
+export const reportIcon240 = (id: string) => icon(id as IconId);
 const chapter = (n: number, title: string, intro?: string) => html`<div class="report-section-heading report-chapter"><div><p class="eyebrow">${String(n).padStart(2, "0")}</p><h2>${title}</h2></div>${intro ? html`<p>${intro}</p>` : ""}</div>`;
 function diagram(nodes: { icon: IconId; label: string; caption: string }[]) {
   return html`<dimac-report-diagram class="report-diagram report-diagram--${nodes.length}"><svg aria-hidden="true">${nodes.slice(1).map(() => svg`<line stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 4"></line>`)}</svg>
     ${nodes.map((n) => html`<div class="report-diagram__node"><span>${icon(n.icon)}</span><strong>${n.label}</strong><small>${n.caption}</small></div>`)}</dimac-report-diagram>`;
 }
 
-export function reportView240(snapshot: QuickscanReport, reportNumber: string) {
+/** `afterParts` is an optional report-only slot (used by 2.4.1); without it the 2.4.0 output is unchanged. */
+export function reportView240(snapshot: QuickscanReport, reportNumber: string, afterParts: unknown = "") {
   const stored = snapshot as QuickscanReport23 & { v240?: Content240 };
   if (stored.v235?.acute.length) return html`<p role="alert">Dit rapport is niet beschikbaar wegens een acute veiligheidsblokkade.</p>`;
   const report = { ...presentReport238({ ...structuredClone(stored), reportVersion: "qs-report-2.3.8" }), v240: stored.v240 } as QuickscanReport23 & { v240: Content240 };
@@ -55,6 +57,7 @@ export function reportView240(snapshot: QuickscanReport, reportNumber: string) {
 
       ${chapter(next(), CH[2], "Per bouwdeel: wat uw antwoorden betekenen en wat u best verduidelijkt.")}
       <ul class="report-items report-domains report-parts">${c.parts.map((p) => html`<li data-part=${p.id}>${icon(p.icon as IconId)}<div class="report-item-content"><strong>${p.title}</strong>${prose(p.text)}${p.next ? html`<p class="report-small report-next"><strong>Volgende stap:</strong> ${p.next}</p>` : ""}</div>${p.statusLabel ? html`<span class="report-status report-status--${p.status}">${p.statusLabel}</span>` : ""}</li>`)}</ul>
+      ${afterParts}
 
       ${v.connections.length ? html`${chapter(next(), CH[3])}<div class="report-box report-box--warm report-connections">${v.connections.map((k) => html`<article class="report-connection"><strong>${k.title}</strong>${diagram(k.nodes)}<div>${prose(k.text)}</div></article>`)}</div>` : ""}
 

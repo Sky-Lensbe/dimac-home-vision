@@ -1,0 +1,87 @@
+diff -u -r a/supabase/functions/_shared/quickscan/send-report.ts b/supabase/functions/_shared/quickscan/send-report.ts
+--- a/supabase/functions/_shared/quickscan/send-report.ts	2026-12-23 08:48:07.577344565 +0000
++++ b/supabase/functions/_shared/quickscan/send-report.ts	2026-12-23 08:48:07.600344566 +0000
+@@ -1,4 +1,5 @@
+ import { renderSnapshotPdf as render239 } from "./pdf/render239.ts";
++import { renderSnapshotPdf as render241 } from "./pdf/render241.ts";
+ import { BRAND, brandAssetUrl } from "../brand/assets.js";
+ import { renderSnapshotPdf as render236 } from "./pdf/render236.ts";
+ import { renderSnapshotPdf as render237 } from "./pdf/render237.ts";
+@@ -38,7 +39,7 @@
+     vatLabel: "incl. 21% btw",
+   };
+   // 2.3.4-rapporten krijgen de nieuwe premium renderer; 2.3.3 behoudt haar eigen renderpad.
+-  const render = snapshot?.reportVersion === "qs-report-2.3.9" ? render239 : snapshot?.reportVersion === "qs-report-2.3.8" ? render238 : snapshot?.reportVersion === "qs-report-2.3.7" ? render237 : snapshot?.reportVersion === "qs-report-2.3.6" ? render236 : snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
++  const render = snapshot?.reportVersion === "qs-report-2.4.1" ? render241 : snapshot?.reportVersion === "qs-report-2.3.9" ? render239 : snapshot?.reportVersion === "qs-report-2.3.8" ? render238 : snapshot?.reportVersion === "qs-report-2.3.7" ? render237 : snapshot?.reportVersion === "qs-report-2.3.6" ? render236 : snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
+   const pdf = await render(snapshot, meta, deps as never, { strictAssets: true, load: async (name: string) => {
+     if (name === BRAND.pdf.url) {
+       const response = await fetch(brandAssetUrl(BRAND.pdf));
+diff -u -r a/supabase/functions/quickscan-submit/index.ts b/supabase/functions/quickscan-submit/index.ts
+--- a/supabase/functions/quickscan-submit/index.ts	2026-12-23 08:48:07.575344565 +0000
++++ b/supabase/functions/quickscan-submit/index.ts	2026-12-23 08:48:07.600344566 +0000
+@@ -5,6 +5,7 @@
+ // 2.3.9 prepared for approval; do not deploy before frontend compatibility verification.
+ import { composeReport239 as composeReport } from "../_shared/quickscan/report239.ts";
+ import { resolveAcuteSafety, SAFETY_ERROR_CODE } from "../_shared/quickscan/safety239.ts";
++import { isSubmission237, prepareSubmission237, sameAnswers237 } from "../_shared/quickscan/v237/submit237.ts";
+ import { MAIL_MODE, mayReceiveReportMail, resolveRecipients } from "../_shared/quickscan/mail-policy.ts";
+ import { sendReportMail } from "../_shared/quickscan/send-report.ts";
+ import { sendMail, MAIL_SENDER } from "../_shared/mail.ts";
+@@ -36,9 +37,12 @@
+   if (Date.now() - d.startedAt < 20_000) return json({ error: "De vragenlijst werd te snel ingevuld. Probeer opnieuw." }, 400);
+ 
+   const answers = d.answers;
++  // 2.3.7: versiegebonden validatie, acute blokkade, volledigheid en rapport 2.4.1, vóór elke opslag of mail.
++  const next = isSubmission237(d.questionVersion) ? prepareSubmission237(answers) : null;
++  if (next && !next.ok) return json(next.body, next.status);
+   const safety = resolveAcuteSafety(answers);
+   if (safety.blocked) return json({ code: SAFETY_ERROR_CODE, error: safety.status, safety }, 409);
+-  const session = classifySubmission(answers, d.startedAt, d.questionVersion);
++  const session = next ? { ok: true, questionVersion: next.questionVersion } : classifySubmission(answers, d.startedAt, d.questionVersion);
+   if (!session.ok) return json({ error: "Niet alle vragen zijn beantwoord." }, 400);
+ 
+   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+@@ -58,9 +62,10 @@
+   };
+ 
+   const questionVersion = session.questionVersion;
+-  const report = { ...composeReport(answers), questionVersion };
++  const report = next ? next.report : { ...composeReport(answers), questionVersion };
+   const a = report.answers;
+-  const reportNumber = await reportNumberFor(d.email, d.startedAt, a);
++  // 2.3.7: het rapportnummer volgt de werkelijk ingevulde antwoorden, niet alleen het genormaliseerde model.
++  const reportNumber = await reportNumberFor(d.email, d.startedAt, next ? next.answers : a);
+   const deliveryStatus = mayReceiveReportMail(d.email) ? "pending" : "niet_geconfigureerd";
+ 
+   // Herhaalde indiening: geef het reeds opgeslagen rapport terug, zonder nieuwe records of rate-limitverbruik.
+@@ -68,7 +73,7 @@
+   if (existing) {
+     const stored = await storedFor(reportNumber);
+     // Het rapportnummer alleen bewijst geen eigenaarschap: alleen exact dezelfde aanvraag krijgt het opgeslagen rapport terug.
+-    if (!sameSubmission(existing, stored?.email, d.email, a)) return json({ error: CONFLICT_ERROR }, 409);
++    if (!sameSubmission(existing, stored?.email, d.email, a) || (next && !sameAnswers237(existing, next.answers))) return json({ error: CONFLICT_ERROR }, 409);
+     // Eén begrensde herstelpoging voor een onderbroken verzending; dezelfde idempotentiesleutel voorkomt dubbele mail.
+     if (stored?.delivery_status === "pending" && mayReceiveReportMail(d.email)) {
+       const existingMeta = existing.meta ?? { reportNumber, name: `${d.firstName} ${d.lastName}`, municipality: d.municipality, date: new Date().toISOString() };
+@@ -107,7 +112,7 @@
+       construction_period: (a.Q03 as string) ?? null, decision_timing: (a.Q49 as string) ?? null,
+       marketing_consent: d.marketingConsent, consent_version: CONSENT_VERSION, consent_timestamp: d.marketingConsent ? now : null,
+     },
+-    responses: responsesFor(a, questionVersion),
++    responses: next ? next.responses : responsesFor(a, questionVersion),
+     report: {
+       report_number: reportNumber, rule_version: report.ruleVersion, report_version: report.reportVersion,
+       barometer_score_internal: report.scoreInternal, barometer_category: report.category.id, information_coverage: report.unknown.level,
+diff -u -r a/supabase/functions/quickscan-submit/validation.ts b/supabase/functions/quickscan-submit/validation.ts
+--- a/supabase/functions/quickscan-submit/validation.ts	2026-12-23 08:48:07.575344565 +0000
++++ b/supabase/functions/quickscan-submit/validation.ts	2026-12-23 08:48:07.600344566 +0000
+@@ -26,7 +26,8 @@
+   for (const [key, answer] of Object.entries(value.answers)) {
+     if (typeof answer === "string") {
+       if (answer.length > 40) return invalid("answers");
+-    } else if (!Array.isArray(answer) || answer.length > 12
++    // 2.3.7: de planvraag heeft meer dan twaalf keuzes; de limiet per vraag bewaakt de versieadapter (submit237.ts).
++    } else if (!Array.isArray(answer) || answer.length > (value.questionVersion === "qs-questions-2.3.7" ? 40 : 12)
+       || !answer.every((item: unknown): item is string => typeof item === "string" && item.length <= 40)) {
+       return invalid("answers");
+     }

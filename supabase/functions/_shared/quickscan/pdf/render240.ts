@@ -41,7 +41,9 @@ export function reportPdfModel(r: QuickscanReport23, meta: ReportMeta, deps: Pdf
   };
 }
 
-export interface PdfLoadOptions { load?: (url: string) => Promise<ArrayBuffer>; arrayBuffer?: boolean; strictAssets?: boolean }
+/** Optional report-only context blocks (2.4.1) drawn after the building parts; absent for 2.4.0, whose output is unchanged. */
+export interface PdfContextBlocks { topics: { title: string; icon: string; text: string; source?: { label: string; url: string } }[]; details: { label: string; value: string }[] }
+export interface PdfLoadOptions { load?: (url: string) => Promise<ArrayBuffer>; arrayBuffer?: boolean; strictAssets?: boolean; context?: PdfContextBlocks }
 const defaultLoad = async (url: string) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -364,6 +366,15 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   font("serif", false, 22, INK); doc.text(CH[2] + ".", M, y + 15);
   y += 22;
   for (const p of c240.parts) flowCard(p.title, partRuns(p), p.icon as IconId, undefined, false, p.statusLabel ? { label: p.statusLabel, style: STATUS[p.status as DomainStatus] } : undefined);
+  if (opts.context && (opts.context.topics.length || opts.context.details.length)) {
+    const blocks = [
+      ...opts.context.topics.map((t) => ({ title: t.title, icon: t.icon as IconId, runs: [{ text: t.text }, ...(t.source ? [{ text: `Bron: ${t.source.label} — ${t.source.url}`, size: 7.6, color: MUTED }] : [])] as Run[] })),
+      ...(opts.context.details.length ? [{ title: "Overige antwoorden in dit rapport", icon: "doc" as IconId, runs: opts.context.details.map((d) => ({ text: `${d.label} ${d.value}`, size: 8.5 })) as Run[] }] : []),
+    ];
+    y += 4; keepExact(11, cardNeed(blocks[0].title, blocks[0].runs));
+    font("serif", false, 15, INK); doc.text("Aanvullende gegevens uit uw antwoorden", M, y + 6); y += 11;
+    for (const b of blocks) flowCard(b.title, b.runs, b.icon);
+  }
   let chapterNo = 3;
 
   if (v.connections.length) {

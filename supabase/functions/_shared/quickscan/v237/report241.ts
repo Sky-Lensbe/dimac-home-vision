@@ -1,0 +1,32 @@
+/**
+ * Report 2.4.1 for questionnaire 2.3.7: acute admission first, then the frozen 2.4.0 composition on the normalised
+ * 2.3.6 answers (identical scores, category, safety, product, reason code, price and drone for equivalent input),
+ * then the report-only context layer. Not imported by the active server chain.
+ */
+import type { Answers } from '../engine.ts';
+import { composeReport240 } from '../report240.ts';
+import { assertNoAcuteSafety } from '../safety239.ts';
+import { Q237, QUESTION_VERSION_237 } from './questions237.ts';
+import { toLegacy } from './normalize237.ts';
+import { context241, facts241 } from './context237.ts';
+
+export const REPORT_VERSION_241 = 'qs-report-2.4.1';
+
+export function composeReport241(answers: Answers) {
+  // Raw answers first: no prerequisite or hidden question can bypass the acute block.
+  assertNoAcuteSafety(answers);
+  const a = Q237.activeAnswers(answers);
+  assertNoAcuteSafety(a);
+  const base = composeReport240(toLegacy(a));
+  const answerLabels = Object.fromEntries(Object.entries(a).map(([q, v]) => [q, { q: Q237.questionText(Q237.map[q], a), a: Q237.label(q, v, a) }]));
+  return {
+    ...base,
+    reportVersion: REPORT_VERSION_241,
+    questionVersion: QUESTION_VERSION_237,
+    // Labels as shown to the visitor; `answers` stays the normalised model the frozen renderers read.
+    answerLabels,
+    v23: { ...base.v23, facts: facts241(a, base.v23.facts) },
+    v241: context241(a, base.answers),
+  };
+}
+export type QuickscanReport241 = ReturnType<typeof composeReport241>;

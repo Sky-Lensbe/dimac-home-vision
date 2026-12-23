@@ -1,14 +1,14 @@
 import { ALLOW_INDEXING, COMPANY } from "../../lib/constants";
 import { supabase } from "../../integrations/supabase/client";
 import { track } from "../../lib/analytics";
-import { CATEGORIES, QUESTION_MAP, QUESTION_VERSION, SAFETY_TEXT, SKIP, STEP_TITLES, activeAnswers, buildReport, questionOptions, questionText, safetyFlags, stepTitle, visibleQuestions, type Answers, type QuickscanReport, type Question } from "../../lib/quickscan";
-import { readSaved, SESSION_KEY } from "../../lib/quickscanSession";
+import { CATEGORIES, QUESTION_VERSION, SAFETY_TEXT, SKIP, buildReport, safetyFlags, type Answers, type QuickscanReport } from "../../lib/quickscan";
+import { LIVE_QUESTIONNAIRE, TEST_SESSION_KEY, isTestVersion, type WizardQuestion as Question, type WizardQuestionnaire } from "../../lib/questionnaire";
+import { readSaved, SESSION_KEY, type Saved } from "../../lib/quickscanSession";
 import { downloadBlob } from "../../lib/downloadBlob";
 import { openReportPdf } from "../../lib/openReportPdf";
 import type { ReportMeta } from "../../lib/quickscanPdf";
 import type { QuickscanReport23 } from "../../lib/quickscanReport";
 import { QuickscanElement, customElement, html, repeat } from "../shared";
-import { reportView } from "../quickscan-report";
 import { rateLimitMessage } from "../../lib/rateLimitMessage";
 import { resolveAcuteSafety, SAFETY_ERROR_CODE } from "../../../supabase/functions/_shared/quickscan/safety239";
 import { safetyBlock } from "../safety";
@@ -34,9 +34,21 @@ class DimacQuickscan extends QuickscanElement {
   pdfMessage = "";
   pdfError = "";
   recommendationObserver?: IntersectionObserver;
+  /** Test version (?versie=nieuw): next questionnaire and report, local only, separate session, no personal data. */
+  testVersion = typeof location !== "undefined" && isTestVersion(location.search);
+  qn: WizardQuestionnaire = LIVE_QUESTIONNAIRE;
+  /** The live bank unless the test version has been loaded. */
+  get bank(): WizardQuestionnaire { return this.qn ?? LIVE_QUESTIONNAIRE; }
+  ready = !this.testVersion;
+  testError = "";
+  /** The report presentation is loaded when a report is shown, so the questionnaire itself stays light. */
+  reportView: typeof import("../quickscan-report").reportView | null = null;
+  async loadReportView() { this.reportView ??= (await import("../quickscan-report")).reportView; }
+  get sessionKey() { return this.testVersion ? TEST_SESSION_KEY : SESSION_KEY; }
+  track(...args: Parameters<typeof track>) { if (!this.testVersion) track(...args); }
 
   get questions(): Question[] {
-    return visibleQuestions(activeAnswers(this.answers));
+    return this.bank.visibleQuestions(this.bank.activeAnswers(this.answers));
   }
 
   get acuteSafety() { return resolveAcuteSafety(this.answers); }
@@ -47,10 +59,24 @@ class DimacQuickscan extends QuickscanElement {
 
   firstRender() {
     this.setRobots(false);
-    track("quickscan_view", { page_type: "quickscan" });
-    const saved = readSaved(sessionStorage);
+    this.track("quickscan_view", { page_type: "quickscan" });
+    if (this.testVersion) { void this.loadTestVersion(); return; }
+    this.resume(readSaved(sessionStorage));
+  }
+
+  async loadTestVersion() {
+    const { QUESTIONNAIRE_237 } = await import("../../lib/quickscanTest237");
+    this.qn = QUESTIONNAIRE_237;
+    this.ready = true;
+    let saved: Saved | null = null;
+    try { saved = JSON.parse(sessionStorage.getItem(TEST_SESSION_KEY) ?? "null"); } catch { saved = null; }
+    this.resume(saved);
+    this.requestRender();
+  }
+
+  resume(saved: Saved | null) {
     if (saved && saved.stage !== "intro" && saved.stage !== "report") {
-      this.answers = resolveAcuteSafety(saved.answers ?? {}).blocked ? saved.answers : activeAnswers(saved.answers ?? {});
+      this.answers = resolveAcuteSafety(saved.answers ?? {}).blocked ? saved.answers : this.bank.activeAnswers(saved.answers ?? {});
       const list = this.questions;
       this.currentId = list.find((question) => question.id === saved.currentId)?.id
         ?? list[Math.min(saved.index ?? 0, Math.max(0, list.length - 1))]?.id ?? null;
@@ -72,9 +98,9 @@ class DimacQuickscan extends QuickscanElement {
   }
 
   persist() {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+    sessionStorage.setItem(this.sessionKey, JSON.stringify({
       stage: this.stage,
-      answers: this.acuteSafety.blocked ? this.answers : activeAnswers(this.answers),
+      answers: this.acuteSafety.blocked ? this.answers : this.bank.activeAnswers(this.answers),
       index: Math.max(0, this.questionIndex),
       currentId: this.currentId,
       startedAt: this.startedAt,
@@ -91,7 +117,7 @@ class DimacQuickscan extends QuickscanElement {
     this.setRobots(true);
     this.persist();
     this.requestRender();
-    track("quickscan_start");
+    this.track("quickscan_start");
   };
 
   restart = () => {
@@ -103,7 +129,7 @@ class DimacQuickscan extends QuickscanElement {
     this.report = null;
     this.meta = null;
     this.stage = "intro";
-    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(this.sessionKey);
     this.setRobots(false);
     this.requestRender();
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -116,11 +142,11 @@ class DimacQuickscan extends QuickscanElement {
   };
 
   selectAnswer = (q: Question, value: string) => {
-    const current = this.acuteSafety.blocked ? this.answers : activeAnswers(this.answers);
+    const current = this.acuteSafety.blocked ? this.answers : this.bank.activeAnswers(this.answers);
     if (!q.multi) {
       this.answers = { ...current, [q.id]: value };
     } else {
-      const options = questionOptions(q, current);
+      const options = this.bank.questionOptions(q, current);
       const selected = Array.isArray(current[q.id]) ? current[q.id] as string[] : [];
       const exclusive = options.find((option) => option.id === value)?.exclusive;
       const next = selected.includes(value)
@@ -138,7 +164,7 @@ class DimacQuickscan extends QuickscanElement {
     if (this.acuteSafety.blocked) return;
     const q = this.questions[this.questionIndex];
     if (!q || !q.optional || q.safety) return;
-    this.answers = { ...activeAnswers(this.answers), [q.id]: SKIP };
+    this.answers = { ...this.bank.activeAnswers(this.answers), [q.id]: SKIP };
     this.advance();
   };
 
@@ -146,8 +172,8 @@ class DimacQuickscan extends QuickscanElement {
     if (this.acuteSafety.blocked) return;
     const q = this.questions[this.questionIndex];
     if (!q) return;
-    const answers = activeAnswers(this.answers);
-    const after = visibleQuestions(answers);
+    const answers = this.bank.activeAnswers(this.answers);
+    const after = this.bank.visibleQuestions(answers);
     const position = after.findIndex((item) => item.id === q.id);
     const nextOpen = (from: number) => after.findIndex((item, index) => index >= from && answers[item.id] === undefined);
     if (this.catchUp) {
@@ -159,7 +185,7 @@ class DimacQuickscan extends QuickscanElement {
         this.setRobots(true);
       }
     } else if (position + 1 < after.length) {
-      if (after[position + 1].step !== q.step) track("quickscan_step_complete", { item_id: String(q.step) });
+      if (after[position + 1].step !== q.step) this.track("quickscan_step_complete", { item_id: String(q.step) });
       this.currentId = after[position + 1].id;
     } else {
       const firstMissing = nextOpen(0);
@@ -171,11 +197,45 @@ class DimacQuickscan extends QuickscanElement {
         this.setRobots(true);
       }
     }
-    if (this.stage === "preview") track("quickscan_result_preview");
+    if (this.stage === "preview" && this.testVersion) { void this.showTestReport(); return; }
+    if (this.stage === "preview") this.track("quickscan_result_preview");
     this.persist();
     this.requestRender();
     window.scrollTo({ top: 0, behavior: "instant" });
   };
+
+  /** Year field: a valid year within the allowed range is the answer; anything else clears a previously typed year. */
+  setYear = (q: Question, raw: string) => {
+    const current = this.acuteSafety.blocked ? this.answers : this.bank.activeAnswers(this.answers);
+    const [min, max] = q.yearRange ? q.yearRange(current) : [1500, 2100];
+    const next = { ...current };
+    if (/^\d{4}$/.test(raw) && Number(raw) >= min && Number(raw) <= max) next[q.id] = raw;
+    else if (typeof next[q.id] === "string" && /^\d{4}$/.test(next[q.id] as string)) delete next[q.id];
+    this.answers = next;
+    this.persist();
+    this.requestRender();
+  };
+
+  /** Test version: the prepared server path runs locally; nothing is sent, stored or mailed. */
+  async showTestReport() {
+    const { composeTestReport } = await import("../../lib/quickscanTest237");
+    const result = composeTestReport(this.bank.activeAnswers(this.answers));
+    if (!result.ok) {
+      this.stage = "questions";
+      this.testError = result.status === 409 ? "" : "Niet alle vragen zijn beantwoord. Vul de openstaande vragen in.";
+      this.currentId = this.questions.find((item) => this.bank.activeAnswers(this.answers)[item.id] === undefined)?.id ?? this.currentId;
+    } else {
+      this.testError = "";
+      await this.loadReportView();
+      this.report = result.report as never;
+      this.meta = result.meta;
+      this.stage = "report";
+      sessionStorage.removeItem(this.sessionKey);
+    }
+    this.setRobots(true);
+    this.requestRender();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   back = () => {
     if (this.acuteSafety.blocked) return;
@@ -185,7 +245,7 @@ class DimacQuickscan extends QuickscanElement {
       this.answers = {};
       this.currentId = null;
       this.catchUp = false;
-      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(this.sessionKey);
       this.setRobots(false);
     } else this.currentId = this.questions[pos - 1].id;
     this.persist();
@@ -194,6 +254,7 @@ class DimacQuickscan extends QuickscanElement {
 
   async submitLead(event: SubmitEvent) {
     event.preventDefault();
+    if (this.testVersion) return;
     if (this.acuteSafety.blocked) { this.stage = "questions"; this.requestRender(); return; }
     const form = event.currentTarget as HTMLFormElement;
     const values = Object.fromEntries(new FormData(form).entries());
@@ -205,12 +266,12 @@ class DimacQuickscan extends QuickscanElement {
       if (submitLabel) submitLabel.textContent = "Rapport wordt opgemaakt…";
     }
     if (status) status.textContent = "";
-    track("quickscan_lead_submit_attempt");
+    this.track("quickscan_lead_submit_attempt");
     try {
       const { data, error } = await supabase.functions.invoke("quickscan-submit", {
         body: {
           ...values,
-          answers: activeAnswers(this.answers),
+          answers: this.bank.activeAnswers(this.answers),
           marketingConsent: form.querySelector<HTMLInputElement>('[name="marketingConsent"]')?.checked ?? false,
           startedAt: this.startedAt,
           questionVersion: QUESTION_VERSION,
@@ -228,26 +289,27 @@ class DimacQuickscan extends QuickscanElement {
         }
       }
       if (error || !data?.ok) throw new Error(data?.error ?? "Er ging iets mis. Probeer het later opnieuw.");
+      await this.loadReportView();
       this.report = data.report;
       this.meta = data.report.meta;
       this.deliveryStatus = data.deliveryStatus ?? "unconfirmed";
       this.stage = "report";
       this.setRobots(true);
-      sessionStorage.removeItem(SESSION_KEY);
-      track("quickscan_lead_saved");
-      track("quickscan_report_generated");
-      track("quickscan_report_view");
+      sessionStorage.removeItem(this.sessionKey);
+      this.track("quickscan_lead_saved");
+      this.track("quickscan_report_generated");
+      this.track("quickscan_report_view");
       this.requestRender();
       await this.rendered;
       if (this.report?.v23) {
         const recommendation = this.report.v23.recommendation;
         const payload = { item_id: recommendation.productId ?? "none", reason_code: recommendation.reasonCode };
-        track("quickscan_recommendation_shown", payload);
+        this.track("quickscan_recommendation_shown", payload);
         const element = this.shadowRoot?.querySelector(".report-recommendation");
         if (element && typeof IntersectionObserver !== "undefined") {
           this.recommendationObserver = new IntersectionObserver((entries, observer) => {
             if (entries.some((entry) => entry.isIntersecting)) {
-              track("quickscan_recommendation_view", payload);
+              this.track("quickscan_recommendation_view", payload);
               observer.disconnect();
             }
           }, { threshold: 0.4 });
@@ -292,11 +354,11 @@ class DimacQuickscan extends QuickscanElement {
         this.pdfMessage = result === "downloaded"
           ? "Uw PDF is gedownload. Open het bestand om af te drukken."
           : "Uw PDF is geopend in een nieuw tabblad.";
-        if (result === "downloaded") track("quickscan_report_download");
+        if (result === "downloaded") this.track("quickscan_report_download");
       } else {
         downloadBlob(await build(), filename);
         this.pdfMessage = "";
-        track("quickscan_report_download");
+        this.track("quickscan_report_download");
       }
     } catch (error) {
       console.error("Quickscan PDF download failed.", error);
@@ -315,8 +377,22 @@ class DimacQuickscan extends QuickscanElement {
     if (acute.blocked && !(this.stage === "report" && this.report)) this.stage = "questions";
     const questions = this.questions;
     const q = questions[this.questionIndex];
-    const answers = activeAnswers(this.answers);
-    const report = this.stage === "preview" || this.stage === "form" ? buildReport(answers) : null;
+    const answers = this.bank.activeAnswers(this.answers);
+    const report = !this.testVersion && (this.stage === "preview" || this.stage === "form") ? buildReport(answers) : null;
+    const test = this.testVersion;
+    const qn = this.bank;
+    const help = q ? qn.questionHelp(q, answers) : undefined;
+    const source = q?.source?.(answers);
+    const options = q ? qn.questionOptions(q, answers) : [];
+    const optionButton = (option: { id: string; label: string }) => {
+      const value = answers[q!.id];
+      const selected = Array.isArray(value) ? value.includes(option.id) : value === option.id;
+      return html`<button type="button" role=${q!.multi ? "checkbox" : "radio"} class="answer ${selected ? "is-selected" : ""}" aria-checked=${String(selected)} @click=${() => this.select(option.id)}><span>${option.label}</span>${selected ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}</button>`;
+    };
+    const yearValue = q && typeof answers[q.id] === "string" && /^\d{4}$/.test(answers[q.id] as string) ? answers[q.id] as string : "";
+    const yearRange = q?.input === "year" ? (q.yearRange ? q.yearRange(answers) : [1500, 2100]) : null;
+    const testBanner = test ? html`<aside class="test-version" role="note"><strong>Testversie</strong><span>Nieuwe vragenlijst en nieuw rapport, nog niet in gebruik. U vult geen persoonsgegevens in; er wordt niets opgeslagen of verzonden. <a href="/woningscan/quickscan">Naar de gewone Quickscan</a></span></aside>` : "";
+    if (test && !this.ready) return html`${testBanner}<section class="quickscan-intro"><div class="container container--narrow"><p role="status">De testversie wordt geladen…</p></div></section>`;
     const savedReport = this.report;
     const reportMeta = this.meta;
     const deliveryMessage = this.deliveryStatus === "delivered"
@@ -329,9 +405,9 @@ class DimacQuickscan extends QuickscanElement {
             ? "E-mail is niet geconfigureerd voor deze aanvraag. Uw rapport blijft hieronder beschikbaar."
             : "E-mailaflevering kon niet worden bevestigd. Uw rapport blijft hieronder beschikbaar.";
     return html`
-      
+      ${testBanner}
       ${this.stage === "intro" ? html`
-        <section class="quickscan-intro"><div class="container container--narrow"><span class="eyebrow">Gratis DIMAC Quickscan</span><h1>Hoe staat uw woning ervoor?</h1><p class="lead">Ontdek welke onderdelen van uw woning extra aandacht verdienen.</p><div class="quickscan-intro__copy"><p>Een woning kopen of renoveren? Niet elk aandachtspunt is meteen zichtbaar en niet elke veroudering betekent dat iets vervangen moet worden.</p><p>Beantwoord enkele gerichte vragen over uw woning en ontdek waar mogelijke renovatieprioriteiten liggen.</p><p>U ontvangt een persoonlijke renovatiebarometer en praktische aanbevelingen, afgestemd op uw antwoorden.</p></div><button class="button" @click=${this.start}>Start mijn gratis Quickscan <span>→</span></button><small>Gratis · Circa 5 minuten · Persoonlijk rapport</small><small>Voor het volledige rapport vragen we na de vragenlijst uw naam, e-mailadres en gemeente. De invultijd is indicatief.</small></div></section>
+        <section class="quickscan-intro"><div class="container container--narrow"><span class="eyebrow">Gratis DIMAC Quickscan</span><h1>Hoe staat uw woning ervoor?</h1><p class="lead">Ontdek welke onderdelen van uw woning extra aandacht verdienen.</p><div class="quickscan-intro__copy"><p>Een woning kopen of renoveren? Niet elk aandachtspunt is meteen zichtbaar en niet elke veroudering betekent dat iets vervangen moet worden.</p><p>Beantwoord enkele gerichte vragen over uw woning en ontdek waar mogelijke renovatieprioriteiten liggen.</p><p>U ontvangt een persoonlijke renovatiebarometer en praktische aanbevelingen, afgestemd op uw antwoorden.</p></div><button class="button" @click=${this.start}>${test ? "Start de testversie" : "Start mijn gratis Quickscan"} <span>→</span></button><small>Gratis · Circa 5 minuten · Persoonlijk rapport</small><small>${test ? "In deze testversie ziet u het testresultaat meteen, zonder contactgegevens. De invultijd is indicatief." : "Voor het volledige rapport vragen we na de vragenlijst uw naam, e-mailadres en gemeente. De invultijd is indicatief."}</small></div></section>
         <section class="quickscan-benefits"><div class="container quickscan-benefits__grid">${[
           ["Inzicht in uw woning", "Een eerste indicatie van mogelijke renovatieaandachtspunten."],
           ["Persoonlijke renovatiebarometer", "Een helder overzicht van de signalen die u zelf aangeeft."],
@@ -341,17 +417,16 @@ class DimacQuickscan extends QuickscanElement {
       ` : ""}
       ${this.stage === "questions" && q ? html`
         <section class="quickscan-step"><div class="container container--narrow">
-          <ol class="step-indicator" aria-label="Voortgang">${STEP_TITLES.map((title, index) => html`<li class=${q.step === index + 1 ? "is-current" : q.step > index + 1 ? "is-done" : ""} aria-current=${q.step === index + 1 ? "step" : "false"}><span></span><small>${title}</small></li>`)}</ol>
+          <ol class="step-indicator" aria-label="Voortgang">${qn.stepTitles.map((title, index) => html`<li class=${q.step === index + 1 ? "is-current" : q.step > index + 1 ? "is-done" : ""} aria-current=${q.step === index + 1 ? "step" : "false"}><span></span><small>${title}</small></li>`)}</ol>
           ${this.catchUp ? html`<p class="notice" role="status">Door uw latere antwoorden zijn enkele eerdere vragen nu relevant. Beantwoord ze nog, daarna ziet u uw resultaat.</p>` : ""}
-          <p class="quickscan-step__label">Stap ${q.step} van 4 — ${stepTitle(q.step, answers)}</p><h1>${questionText(q, answers)}</h1>${q.help ? html`<p class="quickscan-step__help">${q.help}</p>` : ""}
+          ${this.testError ? html`<p class="notice notice--warning" role="alert">${this.testError}</p>` : ""}
+          <p class="quickscan-step__label">Stap ${q.step} van 4 — ${qn.stepTitle(q.step, answers)}</p><h1>${qn.questionText(q, answers)}</h1>${help ? html`<p class="quickscan-step__help">${help}${source ? html` <a href=${source.url} target="_blank" rel="noopener noreferrer">Bron: ${source.label}</a>` : ""}</p>` : ""}
           ${safetyBlock(this.answers)}
-          ${acute.blocked ? ["Q41", "Q42", "Q43"].map(id => QUESTION_MAP[id]).filter(item => item && item.id !== q?.id && this.answers[item.id] !== undefined).map(item => html`<div class="acute-correction"><h3>${questionText(item, answers)}</h3><div class="answer-grid" role="radiogroup" aria-label=${questionText(item, answers)}>${questionOptions(item, answers).map(option => html`<button type="button" class="answer ${this.answers[item.id] === option.id ? "is-selected" : ""}" role="radio" aria-checked=${String(this.answers[item.id] === option.id)} @click=${() => this.selectAnswer(item, option.id)}>${option.label}</button>`)}</div></div>`) : ""}
+          ${acute.blocked ? ["Q41", "Q42", "Q43"].map(id => qn.map[id]).filter(item => item && item.id !== q?.id && this.answers[item.id] !== undefined).map(item => html`<div class="acute-correction"><h3>${qn.questionText(item, answers)}</h3><div class="answer-grid" role="radiogroup" aria-label=${qn.questionText(item, answers)}>${qn.questionOptions(item, answers).map(option => html`<button type="button" class="answer ${this.answers[item.id] === option.id ? "is-selected" : ""}" role="radio" aria-checked=${String(this.answers[item.id] === option.id)} @click=${() => this.selectAnswer(item, option.id)}>${option.label}</button>`)}</div></div>`) : ""}
           ${!acute.blocked ? wizardSafety(safetyFlags(answers)) : ""}
-          <div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${questionText(q, answers)}>${repeat(questionOptions(q, answers), (option) => option.id, (option) => {
-            const value = answers[q.id];
-            const selected = Array.isArray(value) ? value.includes(option.id) : value === option.id;
-            return html`<button type="button" role=${q.multi ? "checkbox" : "radio"} class="answer ${selected ? "is-selected" : ""}" aria-checked=${String(selected)} @click=${() => this.select(option.id)}><span>${option.label}</span>${selected ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>` : ""}</button>`;
-          })}</div>
+          ${yearRange ? html`<label class="field year-field"><span>Jaartal</span><input type="number" inputmode="numeric" min=${yearRange[0]} max=${yearRange[1]} step="1" placeholder="bv. ${Math.min(yearRange[1], Math.max(yearRange[0], 1975))}" .value=${yearValue} @input=${(event: Event) => this.setYear(q, (event.currentTarget as HTMLInputElement).value.trim())} /><small>Tussen ${yearRange[0]} en ${yearRange[1] >= 2100 ? "vandaag" : yearRange[1]}, of kies hieronder.</small></label>` : ""}
+          ${q.groups ? q.groups.map((group) => { const items = options.filter((option) => group.ids.includes(option.id)); return items.length ? html`<fieldset class="answer-group"><legend>${group.title}</legend><div class="answer-grid" role="group" aria-label=${group.title}>${repeat(items, (option) => option.id, optionButton)}</div></fieldset>` : ""; })
+            : html`<div class="answer-grid" role=${q.multi ? "group" : "radiogroup"} aria-label=${qn.questionText(q, answers)}>${repeat(options, (option) => option.id, optionButton)}</div>`}
           <div class="quickscan-step__actions"><button class="button quickscan-step__back" ?disabled=${acute.blocked} @click=${this.back}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Vorige</button><div>${q.optional && !q.safety ? html`<button class="button button--outline" ?disabled=${acute.blocked} @click=${this.skip}>Overslaan</button>` : ""}<button class="button" ?disabled=${acute.blocked || answers[q.id] === undefined || answers[q.id] === SKIP} @click=${this.advance}>Volgende<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button></div></div>
           ${q.optional && !q.safety ? html`<p class="quickscan-step__optional">Optionele vraag. Overslaan telt als ontbrekende informatie.</p>` : ""}
           <p class="quickscan-step__note">Het aantal vragen past zich aan uw antwoorden aan.</p>
@@ -363,7 +438,7 @@ class DimacQuickscan extends QuickscanElement {
           <div class="barometer"><div class="report-barometer__scale" role="img" aria-label=${`Renovatiebarometer: ${report.category.label}`}>${CATEGORIES.map((category, index) => html`<div class=${report.level === index ? "is-current" : ""}><span></span><small>${category.label}</small></div>`)}</div><h2>${report.category.label}</h2><p>${report.category.text}</p><p class="barometer__note">De barometer geeft de signalen weer die u zelf opgeeft, niet een bewezen renovatienoodzaak.</p></div>
           <div class="quickscan-preview__summary"><p class="quickscan-preview__headline">${report.preview.headline}</p><p>${report.preview.nuance}</p></div>
           <p class="quickscan-preview__description">Uw volledige woninganalyse bevat een overzicht van de relevante aandachtspunten, ontbrekende informatie en praktische renovatieaanbevelingen.</p>
-          <div class="button-row quickscan-preview__actions"><button class="button quickscan-action--large" @click=${() => { this.stage = "form"; this.requestRender(); track("quickscan_lead_form_view"); }}>Ontvang mijn volledige gratis rapport<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button><button class="button quickscan-action--ghost" @click=${() => { this.stage = "questions"; this.currentId = questions[questions.length - 1]?.id ?? null; this.requestRender(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Antwoorden aanpassen</button></div>
+          <div class="button-row quickscan-preview__actions"><button class="button quickscan-action--large" @click=${() => { this.stage = "form"; this.requestRender(); this.track("quickscan_lead_form_view"); }}>Ontvang mijn volledige gratis rapport<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg></button><button class="button quickscan-action--ghost" @click=${() => { this.stage = "questions"; this.currentId = questions[questions.length - 1]?.id ?? null; this.requestRender(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"></path></svg>Antwoorden aanpassen</button></div>
         </div></section>
       ` : ""}
       ${this.stage === "form" ? html`
@@ -380,10 +455,10 @@ class DimacQuickscan extends QuickscanElement {
         </div></section>
       ` : ""}
       ${this.stage === "report" && savedReport && reportMeta ? html`
-        <section class="section quickscan-result quickscan-report"><div class="container container--report"><span class="eyebrow">DIMAC Quickscan · Rapport ${reportMeta.reportNumber}</span><h1>Uw woningrapport is klaar.</h1><p class="quickscan-report__meta">${reportMeta.name} · ${reportMeta.municipality} · ${new Date(reportMeta.date).toLocaleDateString("nl-BE")}</p>
-          <p class="quickscan-report__delivery" role="status">${deliveryMessage}</p>
+        <section class="section quickscan-result quickscan-report"><div class="container container--report"><span class="eyebrow">DIMAC Quickscan · ${test ? "Testresultaat" : `Rapport ${reportMeta.reportNumber}`}</span><h1>${test ? "Uw testresultaat is klaar." : "Uw woningrapport is klaar."}</h1><p class="quickscan-report__meta">${test ? "Fictief rapport op basis van uw testantwoorden" : `${reportMeta.name} · ${reportMeta.municipality}`} · ${new Date(reportMeta.date).toLocaleDateString("nl-BE")}</p>
+          <p class="quickscan-report__delivery" role="status">${test ? "Dit testresultaat is niet opgeslagen en niet per e-mail verzonden." : deliveryMessage}</p>
           <div class="button-row no-print"><button class="button" ?disabled=${this.pdfBusy} @click=${() => this.downloadPdf()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Download mijn PDF</button><button class="button button--outline" ?disabled=${this.pdfBusy} @click=${() => this.openPdf()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"></path></svg>PDF openen en afdrukken</button><button class="button quickscan-action--ghost" ?disabled=${this.pdfBusy} @click=${this.restart}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Nieuwe Quickscan</button></div><p class="form-status" data-pdf-status role="status">${this.pdfMessage}</p><p class="form-status form-status--error" data-pdf-error role="alert">${this.pdfError}</p>
-          <div class="report-view">${reportView(savedReport, reportMeta.reportNumber)}</div>
+          <div class="report-view">${this.reportView ? this.reportView(savedReport, reportMeta.reportNumber) : ""}</div>
         </div></section>
       ` : ""}
     `;

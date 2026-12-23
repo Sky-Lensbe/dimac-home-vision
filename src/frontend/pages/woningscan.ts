@@ -1,4 +1,5 @@
 import { DRONE_OPTION, ONLINE_PRODUCTS, PHYSICAL_PRODUCTS, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getProduct, parseScanParams, type ScanProduct } from "../../data/woningscan";
+import { presentProduct } from "../../data/quickscanCopy";
 import { track } from "../../lib/analytics";
 import "../elements/request-form";
 import "../elements/scan-situations";
@@ -21,7 +22,8 @@ function updateScanChoice(event: Event, field: "packageId" | "drone", value?: st
   if (field === "packageId") form?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function scanProductCard(product: ScanProduct) {
+function scanProductCard(source: ScanProduct) {
+  const product = presentProduct(source);
   return html`
     <article class="product-card product-card--large" id=${product.id}>
       <div class="product-card__top"><span class="eyebrow">${product.shortTitle}</span><small>${product.delivery === "online" ? "Online" : "Ter plaatse"}</small></div>

@@ -34,6 +34,9 @@ const virtualPrefix = "\0dimac-page:";
 const constantsPath = path.resolve("src/lib/constants.ts");
 export default {
   input: Object.fromEntries(pages.map((page) => [page.name, `${virtualPrefix}${page.name}`])),
+  // A lazily loaded chunk may import from a page entry. Without this, Rollup moves the page into a separate chunk
+  // behind a facade, import.meta.url no longer matches the page's script tag and the page never starts.
+  preserveEntrySignatures: "allow-extension",
   // TypeScript's decorator helpers reference top-level `this`, which is undefined in ES modules.
   moduleContext: (id) => id.endsWith(".ts") ? "(void 0)" : undefined,
   external: (id, importer) => Boolean(importer && /[/\\]node_modules[/\\]jspdf[/\\]/.test(importer)

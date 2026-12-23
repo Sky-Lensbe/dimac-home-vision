@@ -126,7 +126,7 @@ export const COLLAPSED = ['Q18', 'Q20', 'Q24', 'Q27', 'Q38'];
 
 // ---------- 2.3.6 → 2.3.7 (open sessions) ----------
 const one = (table: Record<string, V>) => (v: V): V | undefined => (typeof v === 'string' ? table[v] : undefined);
-const UP: Record<string, (v: V) => Answers | undefined> = {
+const UP: Record<string, (v: V) => Record<string, V | undefined> | undefined> = {
   // Only "vóór 1945" lies inside one new group; every other old period spans two new groups and is asked again.
   Q03: (v) => (v === 'voor1945' ? { Q03: 'voor1962', BJ00: 'voor1945' } : v === 'onbekend' ? { Q03: 'onbekend' } : undefined),
   BJ01: () => undefined,
@@ -158,7 +158,7 @@ export function upgradeFrom236(a: Answers): Answers {
   for (const [q, v] of Object.entries(a ?? {})) {
     if (heatingAmbiguous && HEATING_AGAIN.includes(q)) continue;
     if (v === SKIP || !UP[q]) { out[q] = v; continue; }
-    Object.assign(out, UP[q](v) ?? {});
+    for (const [k, val] of Object.entries(UP[q](v) ?? {})) if (val !== undefined) out[k] = val;
   }
   // 2.3.6 recorded glazing-only replacement under the insulation works; 2.3.7 asks it with the renovated parts.
   for (const [q04, q13] of [['Q04', 'Q13'], ['Q04A', 'Q13A']] as const) {

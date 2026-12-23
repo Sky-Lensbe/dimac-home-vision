@@ -73,7 +73,7 @@ const planGroups = (apartment: boolean) => [
 ];
 const outbuildingDetail = (a: Answers) => has(a, 'B01', 'ja') && (has(a, 'B02', 'beoordelen', 'uitbreiden', 'beide') || has(a, 'Q46', 'uitbreiding', 'garage'));
 const maintenanceHelp = (a: Answers) => {
-  const parts = [has(a, 'H01', 'gas') ? HEATING_MAINTENANCE.gas : '', has(a, 'H01', 'mazout') ? HEATING_MAINTENANCE.mazout : '', has(a, 'H01', 'pellets', 'hout', 'speksteen') ? HEATING_MAINTENANCE.solid : ''].filter(Boolean);
+  const parts = [has(a, 'H01', 'gas') ? HEATING_MAINTENANCE.gas : '', has(a, 'H01', 'mazout') ? HEATING_MAINTENANCE.mazout : '', has(a, 'H01', 'pellets') ? HEATING_MAINTENANCE.solid : ''].filter(Boolean);
   return parts.length ? `${parts.join(' ')} ${HEATING_MAINTENANCE.scope}` : undefined;
 };
 const sewerShown = (a: Answers) => shown('RI01')(a) || (house(a) && has(a, 'Q46', 'riolering', 'regenwater'));
