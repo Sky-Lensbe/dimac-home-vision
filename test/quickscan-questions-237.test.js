@@ -721,3 +721,227 @@ test('the request form submits as its own element, so type, package and start ti
   const form = readFileSync(path.join(root, 'src/frontend/elements/request-form.ts'), 'utf8');
   assert.match(form, /@submit=\$\{\(event: SubmitEvent\) => this\.submit\(event\)\}/, 'an unbound handler would run on the form element and send every request as a contact message');
 });
+
+// ---------- report 2.4.1: document cards, conclusion and action plan from the real answers ----------
+import { inspectionDoc241, epcDoc241, plannedSentence241, futurePhases241 } from '../supabase/functions/_shared/quickscan/v237/personal241.ts';
+
+/** Renders the real PDF and records every string it draws, with its position, so text and overflow can be checked. */
+async function pdfWithText(report) {
+  const drawn = [];
+  function Recording(options) {
+    const doc = new jsPDF(options); const text = doc.text.bind(doc);
+    doc.text = (t, x, y, o) => { for (const s of Array.isArray(t) ? t : [t]) drawn.push({ s: String(s), x, width: doc.getTextWidth(String(s)), align: o?.align }); return text(t, x, y, o); };
+    return doc;
+  }
+  const bytes = new Uint8Array(await render241(report, META, { ...deps, jsPDF: Recording }, { arrayBuffer: true, strictAssets: true, load }));
+  return { ...pdfText(bytes), drawn, text: drawn.map((d) => d.s).join(' ').replace(/\s+/g, ' ') };
+}
+const squash = (s) => s.replace(/\s+/g, ' ').trim();
+/** No drawn line runs past the right margin of the A4 page (210 mm wide, 18 mm margin). */
+const assertNoOverflow = (pdf) => { for (const d of pdf.drawn) if (!d.align) assert.ok(d.x + d.width <= 193, `tekst loopt buiten de pagina: "${d.s}" (${(d.x + d.width).toFixed(1)} mm)`); };
+const NEW_HOME = { Q01: 'eigenaar', Q02: 'halfopen', Q03: 'vanaf2021', BJ00: '2023', O01: '150-199', Q34: 'b', B01: 'ja', B02: 'beoordelen', B03: ['garage', 'duiventil'], DI01: 'recent', MI01: 'ja', G01: 'hr-dubbel',
+  H01: ['warmtepomp'], H02: '0-5', Q40: 'conform', Q41: 'geen', Q30: 'haar', V01: 'C', Q39: 'normaal', Q46: ['asbest', 'zonnepanelen', 'schilder', 'zolder'], Q48: 'ja' };
+const doc = (r, id, from = 'v233') => r[from].documents.find((d) => d.id === id);
+const future = (r) => r.v240.plan.future.flatMap((p) => p.items).join(' ');
+const AMBIGUOUS = /undefined|\bnull\b|\[object|NaN|\{\{|TODO|placeholder/;
+/** Every text a visitor can read in the snapshot (stored answers and ids excluded). */
+const visible = (r) => { const out = []; const walk = (v, k) => { if (typeof v === 'string') { if (!['id', 'icon', 'status', 'content', 'domain', 'code'].includes(k)) out.push(v); } else if (Array.isArray(v)) v.forEach((x) => walk(x, k)); else if (v && typeof v === 'object') for (const [key, x] of Object.entries(v)) if (!['answers', 'answerLabels', 'context'].includes(key)) walk(x, key); }; walk(r, ''); return out.join(' \n '); };
+
+test('report 2.4.1, owner with a conforming inspection report and four planned works: card, conclusion and plan agree', async () => {
+  const a = fill(NEW_HOME);
+  assert.deepEqual([a.Q40, a.Q41, a.V01, a.Q39, a.Q30, a.Q48], ['conform', 'geen', 'C', 'normaal', 'haar', 'ja']);
+  assert.equal(toLegacy(a).Q40, 'conform');
+  const r = composeReport241(a), old = composeReport240(toLegacy(a));
+  assert.equal(old.answers.Q40, undefined, 'the old model drops the report nobody asked about there');
+
+  // Decisions, priorities, advice, budget indication and drone are exactly those of the frozen composition.
+  assert.equal(decisions(r), decisions(old));
+  assert.deepEqual(r.v240.plan.priorities.map((p) => p.title), old.v240.plan.priorities.map((p) => p.title));
+  assert.deepEqual([r.v23.recommendation.productId, r.v23.recommendation.reasonCode, r.v23.recommendation.price, r.v23.recommendation.secondary, r.drone], [old.v23.recommendation.productId, old.v23.recommendation.reasonCode, old.v23.recommendation.price, old.v23.recommendation.secondary, old.drone]);
+  assert.deepEqual(r.v23.recommendation, old.v23.recommendation, 'the advice is stored unchanged');
+  assert.deepEqual([r.v23.recommendation.productId, r.v23.recommendation.availability, r.v23.recommendation.ctaLabel, r.v23.recommendation.price], ['online-budgetindicator', 'coming_soon', 'Binnenkort beschikbaar', 39.99]);
+  assert.deepEqual(r.safety, old.safety);
+
+  // 1) Document card from the real Q40 answer, the same in every stored document list.
+  const card = doc(r, 'DOC-KEURING');
+  assert.deepEqual([card.status, card.statusLabel, card.contentLabel], ['beschikbaar', 'Beschikbaar', 'Conform volgens uw antwoord']);
+  assert.equal(card.note, 'U meldt een recent keuringsverslag met een conform resultaat. DIMAC heeft dit verslag niet ingezien.');
+  for (const from of ['v23', 'v232']) assert.deepEqual([doc(r, 'DOC-KEURING', from).statusLabel, doc(r, 'DOC-KEURING', from).note], ['Beschikbaar', card.note]);
+  assert.doesNotMatch(JSON.stringify([r.v23.documents, r.v232.documents, r.v233.documents].map((ds) => ds.find((d) => d.id === 'DOC-KEURING'))), /ontbrekend|verifiëren|Onbekend/);
+  assert.equal(r.v241.topics.find((t) => t.id === 'CTX-KEURING').text, 'U beschikt over een recent, conform keuringsverslag.');
+  assert.equal(r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'Er zijn geen gekende problemen met de elektriciteit en u meldt een recent, conform keuringsverslag.');
+  // A known label is not a known report.
+  const epc = doc(r, 'DOC-EPC');
+  assert.deepEqual([epc.statusLabel, epc.contentLabel], ['Nog te verifiëren', 'Alleen het label is gekend']);
+  assert.match(epc.note, /^U kent het label \(B\)\. Of u ook over het volledige verslag beschikt, is niet bevestigd\./);
+  assert.doesNotMatch(JSON.stringify(r.v233.documents), /Inhoud gekend/);
+
+  // 2) Conclusion and action plan name the four works really chosen, in a sensible order.
+  assert.match(r.v233.conclusion, /U overweegt asbestverwijdering, zonnepanelen en thuisbatterij, zolderinrichting en schilder- en behangwerken\./);
+  assert.doesNotMatch(r.v233.conclusion, /interieur/);
+  assert.match(r.v233.conclusion, /U wilt inzicht krijgen in de mogelijke kosten\./);
+  assert.deepEqual(r.v240.plan.future.map((p) => p.title), ['Onderzoek en voorbereiding', 'Technische installaties', 'Indeling en binnenafwerking']);
+  assert.deepEqual(r.v240.plan.future.map((p) => p.items), [
+    ['Laat vóór de geplande asbestverwijdering door een bevoegde deskundige nagaan welke materialen onderzocht moeten worden en hoe ze veilig verwijderd kunnen worden. Of en waar er asbest aanwezig is, volgt niet uit uw antwoorden.'],
+    ['Bereid de zonnepanelen en thuisbatterij voor: laat nagaan of het dak en de elektrische installatie daarvoor geschikt zijn.'],
+    ['Plan de zolderinrichting na de werken aan dak, isolatie en technieken die daarvoor nodig zijn, zodat de afwerking niet opnieuw geopend moet worden.', 'Voer de schilder- en behangwerken uit als laatste afwerking.'],
+  ]);
+  assert.deepEqual(r.v232.phases.map((p) => p.items), r.v240.plan.future.map((p) => p.items), 'both stored plans agree');
+  assert.doesNotMatch(future(r), /interieurafwerking|zelf verwijder|verwijder(t)? u/i);
+  const plans = r.v241.topics.find((t) => t.id === 'CTX-PLANNEN').text;
+  assert.equal(plans, 'U overweegt: asbestverwijdering, zonnepanelen en thuisbatterij, zolderinrichting en schilder- en behangwerken. Een zinvolle volgorde voor deze werken vindt u in uw praktische actieplan.');
+  assert.doesNotMatch(prose(r), /Het aantal gekozen werken|bepaalt de aanbeveling/);
+
+  // Ventilation system C is named as system C; nothing about filters, no diagnosis by the visitor.
+  const vent = r.v240.parts.find((p) => p.id === 'ventilatie').text;
+  assert.equal(vent, 'U meldt geen gekende problemen met de werking van het ventilatiesysteem (systeem C). Regelmatig onderhoud volgens de voorschriften van de fabrikant helpt om dat zo te houden.');
+  assert.match(r.v241.topics.find((t) => t.id === 'CTX-VENTILATIE').text, /systeem C: verse lucht via roosters/);
+  assert.doesNotMatch(prose(r), /filters|mechanische ventilatie|werkt volgens u zonder problemen/);
+  // New title; the stable hairline cracks stay a limited signal.
+  assert.equal(r.v240.parts.find((p) => p.id === 'constructie').title, 'Scheuren en verzakkingen');
+  assert.doesNotMatch(JSON.stringify([r.v240.parts.map((p) => p.title), r.v23.domains.map((d) => d.title)]), /vervormingen/);
+  assert.doesNotMatch(visible(r), AMBIGUOUS);
+
+  // The PDF is drawn from the same snapshot: the extracted text holds the same card, conclusion and plan.
+  const pdf = await pdfWithText(r);
+  assert.equal(pdf.head, '%PDF');
+  assert.ok(pdf.pages >= 6 && pdf.pages <= 16 && pdf.size < 1_000_000, `${pdf.pages} pages, ${pdf.size} bytes`);
+  for (const expected of [r.v233.conclusion, card.note, card.contentLabel, epc.contentLabel, ...r.v240.plan.future.flatMap((p) => [p.title, ...p.items]), plans, vent, 'Scheuren en verzakkingen'])
+    assert.ok(pdf.text.includes(squash(expected)), `ontbreekt in de PDF: ${expected}`);
+  assert.doesNotMatch(pdf.text, /Een ontbrekend verslag bewijst geen|Inhoud gekend|interieurafwerking|Het aantal gekozen werken|Scheuren en vervormingen|filters/);
+  assert.doesNotMatch(pdf.text, AMBIGUOUS);
+  assertNoOverflow(pdf);
+  // The two short labels on a document card fit inside the card (two cards per row).
+  for (const d of pdf.drawn.filter((x) => [card.contentLabel, epc.contentLabel, card.statusLabel, epc.statusLabel].includes(x.s))) assert.ok(d.width <= 74, `${d.s}: ${d.width.toFixed(1)} mm`);
+});
+
+test('report 2.4.1, inspection report: available conform, not conform with severity, result unknown, missing and unknown stay distinct', () => {
+  const card = (over) => { const r = composeReport241(fill({ ...NEW_HOME, ...over })); return { r, d: doc(r, 'DOC-KEURING') }; };
+  for (const Q01 of ['eigenaar', 'koper', 'interesse']) {
+    const seen = new Set();
+    for (const [over, status, content, note] of [
+      [{ Q40: 'conform' }, 'Beschikbaar', 'Conform volgens uw antwoord', /conform resultaat\. DIMAC heeft dit verslag niet ingezien\./],
+      [{ Q40: 'nietconform', Q40B: 'inbreuken' }, 'Beschikbaar', 'Niet conform: belangrijke inbreuken', /niet conform is, met belangrijke inbreuken\. .*vakbekwaam elektricien.*erkend controleorganisme/],
+      [{ Q40: 'nietconform', Q40B: 'beperkt' }, 'Beschikbaar', 'Niet conform: beperkte opmerkingen', /niet conform is, met beperkte opmerkingen\./],
+      [{ Q40: 'nietconform', Q40B: 'onbekend' }, 'Beschikbaar', 'Niet conform, ernst niet gekend', /hoe ernstig de opmerkingen zijn, is niet gekend/],
+      [{ Q40: 'resultaatonbekend' }, 'Beschikbaar', 'Resultaat nog na te lezen', /u kent het resultaat niet/],
+      [{ Q40: 'nee' }, 'Niet beschikbaar', null, /^Er is volgens u geen recent keuringsverslag\. Een ontbrekend verslag bewijst geen technisch defect\.$/],
+      [{ Q40: 'onbekend' }, 'Onbekend', null, /^U weet niet of er een recent keuringsverslag is\./],
+    ]) {
+      const { r, d } = card({ Q01, ...over });
+      const where = `${Q01} ${JSON.stringify(over)}`;
+      assert.deepEqual([d.statusLabel, d.contentLabel], [status, content], where);
+      assert.match(d.note, note, where);
+      seen.add(`${d.statusLabel}|${d.contentLabel}`);
+      // Same card in every stored list, and the frozen decisions are untouched.
+      for (const from of ['v23', 'v232']) assert.deepEqual([doc(r, 'DOC-KEURING', from).statusLabel, doc(r, 'DOC-KEURING', from).note], [d.statusLabel, d.note], where);
+      assert.equal(decisions(r), decisions(composeReport240(toLegacy(r.v241.answers))), where);
+      const all = prose(r);
+      // Never a suggestion of conformity when the result is not known or not conform, and never a claim that DIMAC checked it.
+      if (over.Q40 !== 'conform') assert.doesNotMatch(JSON.stringify([d, r.v240.parts.find((p) => p.id === 'elektriciteit')]), /conform resultaat|gunstig|, conform keuringsverslag/, where);
+      assert.doesNotMatch(all, /DIMAC heeft (dit|het) verslag (gecontroleerd|nagekeken|geverifieerd)/, where);
+      // A report that exists is never asked for as if it were missing.
+      if (['nietconform', 'resultaatonbekend'].includes(over.Q40)) assert.doesNotMatch(all, /Vraag het elektrische keuringsverslag op|Vraag de elektrische documenten op|of er een recent keuringsverslag van de elektrische installatie is|Een ontbrekend verslag bewijst geen/, where);
+      if (over.Q40 === 'conform') assert.doesNotMatch(all, /Een ontbrekend verslag bewijst geen|geen recent keuringsverslag/, where);
+    }
+    assert.equal(seen.size, 7, 'seven distinct cards');
+  }
+  // The building part no longer contradicts the card for an owner without reported problems.
+  assert.equal(card({ Q40: 'nietconform', Q40B: 'inbreuken' }).r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'U meldt zelf geen problemen met de elektriciteit, maar het keuringsverslag is volgens u niet conform, met belangrijke inbreuken. De opvolging staat bij het keuringsverslag.');
+  assert.equal(card({ Q40: 'nee' }).r.v240.parts.find((p) => p.id === 'elektriciteit').text, 'Er zijn geen gekende problemen met de elektriciteit.');
+  // A buyer who has the report but not its result is told to read it, not to ask for it.
+  const buyer = card({ Q01: 'koper', Q40: 'resultaatonbekend', Q46: ['elektriciteit'] }).r;
+  assert.ok(buyer.v240.plan.documents.some((x) => x.title === 'Lees het elektrische keuringsverslag na'));
+  assert.match(buyer.v240.parts.find((p) => p.id === 'elektriciteit').text, /Nog te verduidelijken is het resultaat van het keuringsverslag van de elektrische installatie\./);
+  // Pure helpers: unanswered stays untouched, a keuring listed among the documents without a recent report is only "to verify".
+  assert.equal(inspectionDoc241({}), null);
+  assert.deepEqual([inspectionDoc241({ Q40: 'nee', Q06: ['keuring'] }).status, inspectionDoc241({ Q40: 'nee', Q06: ['keuring'] }).contentLabel], ['verifieren', null]);
+});
+
+test('report 2.4.1, EPC card: label only, listed report, old EPC without label and no EPC', () => {
+  assert.deepEqual([epcDoc241({ Q34: 'b' }).status, epcDoc241({ Q34: 'b' }).contentLabel], ['verifieren', 'Alleen het label is gekend']);
+  const listed = epcDoc241({ Q34: 'a', Q35: '2021', Q06: ['epc'] });
+  assert.deepEqual([listed.status, listed.contentLabel], ['beschikbaar', 'Label gekend']);
+  assert.match(listed.note, /^U kent het label \(A, uit 2021\) en duidt het EPC aan bij de beschikbare documenten\./);
+  assert.deepEqual([epcDoc241({ Q34: 'geenlabel' }).status, epcDoc241({ Q34: 'geenlabel' }).contentLabel], ['verifieren', 'Ouder EPC zonder label']);
+  assert.equal(epcDoc241({ Q34: 'geen' }).status, 'niet-beschikbaar');
+  assert.equal(epcDoc241({ Q34: 'onbekend' }), null);
+  for (const over of [{}, { Q01: 'koper', Q06: ['epc'], Q35: '2021' }, { Q01: 'interesse', Q34: 'geenlabel' }, { Q34: 'geen' }]) {
+    const r = composeReport241(fill({ ...NEW_HOME, ...over }));
+    assert.doesNotMatch(JSON.stringify(r.v233.documents), /Inhoud gekend/, JSON.stringify(over));
+    assert.equal(doc(r, 'DOC-EPC').statusLabel, doc(r, 'DOC-EPC', 'v232').statusLabel);
+  }
+});
+
+test('report 2.4.1, planned works without an old equivalent, apartments and long lists: named once, grouped, never "no plans"', async () => {
+  const report = (over) => composeReport241(fill({ ...NEW_HOME, ...over }));
+  // A single work the old model does not know: the conclusion and the plan still name it.
+  const solar = report({ Q46: ['zonnepanelen'] });
+  assert.deepEqual(toLegacy(solar.v241.answers).Q46, ['geen']);
+  assert.match(solar.v233.conclusion, /U overweegt zonnepanelen en thuisbatterij\./);
+  assert.deepEqual(solar.v240.plan.future.map((p) => p.title), ['Technische installaties']);
+  assert.equal(solar.profile.find((p) => p.label === 'Geplande werken').value, 'Zonnepanelen en thuisbatterij');
+  assert.doesNotMatch(prose(solar), /geen concrete renovatieplannen|geen plannen/i);
+  // Still to decide, or no plans: no invented works and no plan.
+  for (const Q46 of [['nogtebepalen'], ['geen']]) { const r = report({ Q46 }); assert.doesNotMatch(r.v233.conclusion, /U overweegt/); assert.deepEqual(r.v240.plan.future, []); }
+  assert.doesNotMatch(prose(report({ Q46: ['nogtebepalen'] })), /geen concrete renovatieplannen|geen plannen/i);
+  assert.equal(plannedSentence241({ Q02: 'open', Q46: ['geen'] }), null);
+  // A bathroom is named as a bathroom, a kitchen as a kitchen; a buyer keeps the purchase sentence.
+  const buyer = report({ Q01: 'koper', Q46: ['badkamer', 'keuken'] });
+  assert.match(buyer.v233.conclusion, /mogelijke aankoop voor[^.]*\. U overweegt badkamerrenovatie en keukenrenovatie\./);
+  assert.match(future(buyer), /Plan de badkamerrenovatie vóór de afwerking/);
+  assert.match(future(buyer), /Voer de keukenrenovatie uit na de technische voorbereiding\./);
+  assert.doesNotMatch(future(buyer), /sanitair|interieurafwerking/);
+  // Apartment: only private works (Q46A), the VME advice is untouched.
+  const apt = report({ Q02: 'appartement', Q46A: ['asbest', 'airco', 'schilder'] });
+  assert.match(apt.v233.conclusion, /U overweegt asbestverwijdering, airconditioning en schilder- en behangwerken\./);
+  assert.match(future(apt), /geplande asbestverwijdering.*de airconditioning.*schilder- en behangwerken uit als laatste afwerking/);
+  assert.equal(decisions(apt), decisions(composeReport240(toLegacy(apt.v241.answers))));
+  assert.deepEqual(apt.v23.coOwnership, composeReport240(toLegacy(apt.v241.answers)).v23.coOwnership);
+
+  // All 33 concrete works: grouped by theme, each named exactly once, nothing counted, nothing cut off.
+  const all = Q237.map.Q46.options.map((o) => o.id).filter((id) => !['geen', 'nogtebepalen'].includes(id));
+  assert.equal(all.length, 33);
+  const big = report({ Q46: all });
+  assert.equal(decisions(big), decisions(composeReport240(toLegacy(big.v241.answers))));
+  assert.match(big.v233.conclusion, /U overweegt een volledige totaalrenovatie, met werken in verschillende domeinen: structuur en uitbreiding, buitenschil, technieken, binnenafwerking en buitenaanleg\./);
+  assert.ok(big.v233.conclusion.length < 520, `${big.v233.conclusion.length} tekens`);
+  const topic = big.v241.topics.find((t) => t.id === 'CTX-PLANNEN').text;
+  assert.match(topic, /^U overweegt werken in verschillende domeinen\. Structuur en uitbreiding: /);
+  for (const o of Q237.map.Q46.options.filter((x) => all.includes(x.id))) assert.equal(topic.split(o.label.charAt(0).toLowerCase() + o.label.slice(1)).length - 1, 1, `${o.label} één keer`);
+  assert.deepEqual(big.v240.plan.future.map((p) => p.title), ['Onderzoek en voorbereiding', 'Vocht, buitenschil en isolatie', 'Technische installaties', 'Indeling en binnenafwerking', 'Buitenaanleg']);
+  const items = big.v240.plan.future.flatMap((p) => p.items);
+  assert.equal(new Set(items).size, items.length, 'no action twice');
+  assert.ok(items.length <= 22, `${items.length} acties`);
+  for (const once of ['zonnepanelen', 'schilder- en behangwerken', 'asbestverwijdering', 'zolderinrichting', 'tuin- en omgevingswerken', 'keukenrenovatie']) assert.equal(items.join(' ').split(once).length - 1, 1, once);
+  assert.doesNotMatch(prose(big), /Het aantal gekozen werken|\b33\b werken|interieurafwerking/);
+  assert.equal(futurePhases241({ Q02: 'open', Q46: ['geen'] }, []).length, 0);
+  const pdf = await pdfWithText(big);
+  assert.ok(pdf.pages >= 6 && pdf.pages <= 16 && pdf.size < 1_000_000, `${pdf.pages} pages, ${pdf.size} bytes`);
+  for (const expected of [big.v233.conclusion, topic, ...items]) assert.ok(pdf.text.includes(squash(expected)), `ontbreekt in de PDF: ${expected}`);
+  assertNoOverflow(pdf);
+  assert.doesNotMatch(pdf.text, AMBIGUOUS);
+});
+
+test('report 2.4.1, ordinary cases keep their decisions, priorities and advice; other ventilation systems keep their wording', () => {
+  for (const [name, legacy] of Object.entries(CASES)) {
+    const a = equivalent237(legacy), r = composeReport241(a), old = composeReport240(toLegacy(a));
+    assert.equal(decisions(r), decisions(old), name);
+    assert.deepEqual(r.v240.plan.priorities.map((p) => p.title), old.v240.plan.priorities.map((p) => p.title), name);
+    assert.deepEqual(r.v240.plan.order, old.v240.plan.order, name);
+    assert.deepEqual([r.v23.recommendation.price, r.v23.recommendation.ctaPath, r.v23.recommendation.secondary?.productId ?? null, r.drone], [old.v23.recommendation.price, old.v23.recommendation.ctaPath, old.v23.recommendation.secondary?.productId ?? null, old.drone], name);
+    assert.deepEqual(r.v23.documents.map((d) => d.id), old.v23.documents.map((d) => d.id), name);
+    assert.deepEqual(r.v233.documents.map((d) => d.id), old.v233.documents.map((d) => d.id), name);
+    assert.doesNotMatch(JSON.stringify([r.v240.parts.map((p) => p.title), r.v23.domains.map((d) => d.title)]), /vervormingen/, name);
+    assert.doesNotMatch(visible(r), AMBIGUOUS, name);
+  }
+  const vent = (V01, Q39) => composeReport241(fill({ ...NEW_HOME, V01, Q39 })).v240.parts.find((p) => p.id === 'ventilatie').text;
+  assert.match(vent('D', 'defect'), /^U meldt een gekend probleem of defect aan het ventilatiesysteem \(systeem D\)\./);
+  assert.match(vent('Cplus', 'beperkt'), /^De werking van het ventilatiesysteem \(systeem C\+\) lijkt beperkt of onduidelijk\./);
+  const limited = prose(composeReport241(fill({ ...NEW_HOME, V01: 'Cplus', Q39: 'beperkt' })));
+  assert.match(limited, /Laat het luchtdebiet, de afzuigpunten en de onderhoudstoestand controleren\./);
+  assert.doesNotMatch(limited, /filters|mechanische (ventilatie|systeem)/);
+  assert.match(vent('roosters', 'normaal'), /^De natuurlijke ventilatie werkt volgens u zonder problemen\./);
+  // Stored reports of earlier versions keep their title and wording.
+  assert.equal(composeReport240(CASES.TC01).v240.parts.find((p) => p.id === 'constructie')?.title ?? 'Scheuren en vervormingen', 'Scheuren en vervormingen');
+});

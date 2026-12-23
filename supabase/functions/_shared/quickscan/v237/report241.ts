@@ -10,6 +10,7 @@ import { Q237, QUESTION_VERSION_237 } from './questions237.ts';
 import { toLegacy } from './normalize237.ts';
 import { context241, facts241, profile241 } from './context237.ts';
 import { prose241 } from './content241.ts';
+import { personal241 } from './personal241.ts';
 
 export const REPORT_VERSION_241 = 'qs-report-2.4.1';
 
@@ -20,7 +21,8 @@ export function composeReport241(answers: Answers) {
   assertNoAcuteSafety(a);
   const legacy = toLegacy(a);
   // Decisions come from the frozen composition; prose241 only rewrites visible sentences.
-  const base = prose241(composeReport240(legacy), a, legacy);
+  // personal241 then writes the document cards, the planned-works sentence and the future plan from the real answers.
+  const base = personal241(prose241(composeReport240(legacy), a, legacy), a);
   const answerLabels = Object.fromEntries(Object.entries(a).map(([q, v]) => [q, { q: Q237.questionText(Q237.map[q], a), a: Q237.label(q, v, a) }]));
   return {
     ...base,

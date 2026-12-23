@@ -9,6 +9,7 @@ import { Q237 } from './questions237.ts';
 import { formatLength, isLength, isYear } from './resolver.ts';
 import { COLLAPSED, DETAIL_OPTIONS, NEW_ONLY_237 } from './normalize237.ts';
 import { FLOOD_REPORT, HEATING_MAINTENANCE } from './legal237.ts';
+import { plannedWorks241 } from './personal241.ts';
 
 export interface Topic241 { id: string; title: string; icon: string; text: string; source?: { label: string; url: string } }
 export interface Context241 { version: 'v241'; questionVersion: string; answers: Answers; topics: Topic241[]; details: { id: string; label: string; value: string }[] }
@@ -105,13 +106,12 @@ function topics(a: Answers, legacy: Answers): { topic: Topic241; covers: string[
     'Dit is geen beoordeling van de conformiteit. Plant u sanitaire of buitenwerken, vraag dan bij de gemeente of de rioolbeheerder na welke verplichtingen gelden.',
   ]);
   const planQ = apt ? 'Q46A' : 'Q46';
-  const planned = labels(a, planQ);
-  if (planned.length && !has(a, planQ, 'geen', 'nogtebepalen')) add([planQ, 'AF01'], 'CTX-PLANNEN', 'Uw renovatieplannen', 'plan', [
-    `U overweegt: ${joinNl(planned.map(low))}.`,
+  const plans = plannedWorks241(a);
+  if (plans.ids.length) add([planQ, 'AF01'], 'CTX-PLANNEN', 'Uw renovatieplannen', 'plan', [
+    // Many choices are grouped by theme so the block stays compact; every work is named once.
+    plans.ids.length > 6 ? `U overweegt werken in verschillende domeinen. ${plans.groups.map((g) => `${g.title}: ${joinNl(g.labels)}.`).join(' ')}` : `U overweegt: ${joinNl(plans.labels)}.`,
     has(a, 'AF01', 'sloop') ? 'U overweegt een volledige sloop en heropbouw. Bespreek dat vroeg met een architect en de gemeente; de bestaande toestand weegt dan anders dan bij een renovatie.' : has(a, 'AF01', 'gedeeltelijk') ? 'U overweegt een gedeeltelijke afbraak, bijvoorbeeld van een aanbouw.' : has(a, 'AF01', 'beperkt') ? 'De afbraakwerken blijven volgens u beperkt tot de binnenzijde van de woning.' : '',
-    has(a, planQ, 'afbraak', 'asbest') && 'Laat vóór afbraak- of asbestwerken nagaan of er asbesthoudende materialen aanwezig zijn en schakel waar nodig een bevoegde deskundige in.',
-    has(a, planQ, 'uitbreiding', 'ruwbouw') && 'Voor ruwbouw en uitbreidingen gaat u best vooraf na of een omgevingsvergunning en de medewerking van een architect nodig zijn.',
-    'Het aantal gekozen werken bepaalt de aanbeveling in dit rapport niet; alleen de bouwtechnische signalen doen dat.',
+    'Een zinvolle volgorde voor deze werken vindt u in uw praktische actieplan.',
   ]);
   else if (has(a, planQ, 'nogtebepalen')) add([planQ], 'CTX-PLANNEN', 'Uw renovatieplannen', 'plan', ['Welke werken u wilt uitvoeren, ligt nog niet vast.']);
   return out;

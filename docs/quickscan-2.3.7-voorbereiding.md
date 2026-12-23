@@ -101,3 +101,15 @@ Terugdraaien kan in omgekeerde volgorde: eerst de standaardvragen terug naar 2.3
 staan omdat hij beide versies aanvaardt.
 
 Niet in deze stap: publicatie, uitrol, databankwijzigingen, echte inzendingen of mail.
+
+## Rapport 2.4.1: documentenkaart, conclusie en actieplan uit de echte antwoorden (23-12-2026)
+
+Aanleiding: bij een eigenaar met een conform keuringsverslag en zonder elektrische klachten liet het oude antwoordmodel het verslag vallen, waardoor de documentenkaart "Nog te verifiëren" toonde terwijl het contextblok het verslag bevestigde. Geplande werken zonder oud equivalent (bv. asbestverwijdering, zonnepanelen, zolderinrichting) verdwenen uit de conclusie en het actieplan.
+
+- `v237/personal241.ts` schrijft na de bevroren compositie drie onderdelen uit de werkelijke 2.3.7-antwoorden: de kaarten "Keuringsverslag elektrische installatie" en "EPC" (in `v23`, `v232` en `v233`), de zin over geplande werken in `v233.conclusion`, en de toekomstige fasen (`v232.phases` en `v240.plan.future`). Online en PDF lezen dezelfde snapshot.
+- Keuringsverslag: beschikbaar en conform, niet conform met belangrijke inbreuken, met beperkte opmerkingen of met onbekende ernst, beschikbaar met onbekend resultaat, niet beschikbaar en onbekend zijn zeven verschillende kaarten, ook bij algemene interesse. Het rapport zegt nooit dat DIMAC een verslag heeft ingezien.
+- EPC: een gekend label is geen gekend verslag; "Inhoud gekend" verdwijnt uit het nieuwe rapport.
+- Geplande werken: tot vier werken worden bij naam genoemd, meer worden per thema gegroepeerd; de volgorde is onderzoek, buitenschil, technieken, binnenafwerking, buitenaanleg. Elke gekozen keuze staat één keer in het plan; "Geen plannen" en "Nog te bepalen" geven geen plan.
+- `v237/content241.ts`: het gekozen ventilatiesysteem A, B, C, C+ of D wordt als dat systeem benoemd, zonder veronderstelling over filters; de titel wordt "Scheuren en verzakkingen"; een bestaand verslag wordt niet meer "opgevraagd" alsof het ontbreekt.
+- De zin over het aantal gekozen werken is uit het contextblok geschrapt.
+- Ongewijzigd: scores, categorie, veiligheid, product, reasoncode, prijs, drone, prioriteiten, advies, VME-blok en oudere rapportversies. Getest in `test/quickscan-questions-237.test.js` (vijf nieuwe tests, met de werkelijk getekende PDF-tekst en een controle op tekst buiten de pagina).
