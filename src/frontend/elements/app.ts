@@ -4,6 +4,8 @@ import { findFragment, fragmentId, startNavigation } from "../navigation";
 let page: unknown;
 let sheets: CSSStyleSheet[];
 let pageKey = 0;
+/** False on V11 pages: they render their own header and footer inside the page. */
+let chrome = true;
 let appConstructor: typeof DimacElement | undefined;
 
 function registerApp() {
@@ -45,6 +47,7 @@ function registerApp() {
     }
 
     render() {
+      if (!chrome) return html`<main tabindex="-1">${repeat([pageKey], (key) => key, () => html`${page}`)}</main>`;
       return html`
       <div class="site-shell">
         <dimac-header></dimac-header>
@@ -58,8 +61,9 @@ function registerApp() {
   return DimacApp;
 }
 
-export function mountPage(content: unknown, styles: CSSStyleSheet[]) {
+export function mountPage(content: unknown, styles: CSSStyleSheet[], withChrome = true) {
   page = content;
+  chrome = withChrome;
   sheets = styles;
   pageKey++;
   const root = document.querySelector("dimac-app");

@@ -1,100 +1,177 @@
-import { DRONE_OPTION, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getProduct } from "../../data/woningscan";
-import { track } from "../../lib/analytics";
-import { PublicElement, customElement, html, repeat } from "../shared";
-import { developments, projectCards } from "../project-shared";
+/**
+ * Keuzescherm van het V11-ontwerp: zwart intro, logo in de bol van mat glas, daarna de twee fotokeuzes.
+ * Muis, aanraking, toetsenbord en verminderde beweging volgen het goedgekeurde ontwerp; een keuze leidt naar een
+ * echte pagina op deze host (/renovaties of /woningscan).
+ */
+import { COMPANY } from "../../lib/constants";
+import { customElement, html } from "../shared";
+import { V11Element, brandBall, handoff, icon, infoDialog, paths, reduced, telIcon, v11Sheets, wireInfoDialog } from "../v11/core";
+import { pic } from "../v11/data";
+import { V11_BACKGROUNDS } from "../v11/fonts.js";
 
-export const page = { path: "/", title: "DIMAC | Woningscan Diest, renovatie & vastgoedontwikkeling", description: "Een woning kopen of renoveren? Ontdek de DIMAC Woningscan, totaalrenovaties en vastgoedontwikkeling in regio Diest." };
+export const page = { path: "/", title: "DIMAC — Renoveren of een woningscan?", description: "Wilt u renoveren of inzicht in een woning? DIMAC renoveert woningen in Limburg en Vlaams-Brabant en brengt met de Woningscan in kaart hoe een woning ervoor staat.", style: "v11-home" };
 
-const heroImage = "/assets/hero-living-web.webp";
-const renovationImage = "/assets/total-realisation.webp";
+const planIcon = icon("M3 11 12 3l9 8v10H3zM9 21v-8h6v8M17 7V4h2v5");
+const inspectIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M2 12h20"></path><path d="M8 12V10l4-3 4 3v2m-8 3v1h8v-1"></path></svg>`;
 
 @customElement("dimac-page-home")
-class DimacPageHome extends PublicElement {
+class DimacPageHome extends V11Element {
+  static get styles() { return v11Sheets("v11-home"); }
+  protected readonly background = V11_BACKGROUNDS.home;
+  private readonly opening = !reduced.matches;
+
   render() {
     return html`
-    <section class="home-hero" aria-labelledby="hero-title">
-      <picture><source srcset="/assets/hero-living-desktop.avif" type="image/avif" media="(min-width: 1024px)" /><source srcset="/assets/hero-living.jpg" media="(min-width: 1024px)" /><source srcset="/assets/hero-living-web.avif" type="image/avif" /><img class="home-hero__image" src=${heroImage} alt="" fetchpriority="high" /></picture>
-      <div class="home-hero__shade"></div>
-      <div class="site-wide home-hero__content">
-        <span class="eyebrow">Vastgoedontwikkeling & bouwexpertise</span>
-        <h1 id="hero-title">Vastgoed met potentieel. Ontwikkeld met inzicht.</h1>
-        <p>Een woning kopen of renoveren? Maak onderbouwde keuzes dankzij onze praktijkervaring in vastgoedontwikkeling. Met de Woningscan ontdekt u aandachtspunten, renovatieprioriteiten en de stappen die mogelijk volgen.</p>
-        <div class="button-row"><a class="button" href="/woningscan" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Hero Ontdek de Woningscan" })}>Ontdek de Woningscan <span aria-hidden="true">→</span></a><a class="button button--outline" href="/over" @click=${() => track("cta_click", { page_type: "home", cta_label: "Hero Ontdek DIMAC" })}>Ontdek DIMAC</a></div>
-        <small>Gratis online Quickscan · Woningscan ter plaatse ${formatEuro(getProduct("woningscan")!.price)} ${VAT_LABEL}</small>
-        <a class="home-hero__link" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Hero totaalrenovaties" })}>Een volledige renovatie plannen? Ontdek onze totaalrenovaties ↗</a>
+    <div class="v11root ${this.opening ? "opening" : ""}"><div class="v11">
+      <header>
+        <div class="begin"><a href=${COMPANY.phoneHref} aria-label="Bel DIMAC op ${COMPANY.phone}">${telIcon}<span>${COMPANY.phone}</span></a></div>
+        ${brandBall("DIMAC — naar het keuzescherm")}
+        <nav><button class="begin" data-dialog="over">Over DIMAC</button><button data-dialog="contact">Contact</button></nav>
+      </header>
+      <div id="keuze">
+        <h1 class="sr">Wilt u renoveren of inzicht in een woning?</h1>
+        <a class="half reno" aria-label="Ik wil renoveren. Ontdek renovaties" href=${paths.renovations}>
+          <div class="scene"><img src=${pic("reno")} alt="" fetchpriority="high" draggable="false" /></div>
+          <div class="copy">
+            <h2>Ik wil <em>renoveren</em><b>.</b></h2>
+            <div class="reveal"><div><p>Ik zoek een partner voor gerichte werken of voor mijn volledige renovatie.</p>
+            <span class="glass">${planIcon}Ontdek renovaties</span></div></div>
+          </div>
+        </a>
+        <a class="half scan" aria-label="Ik wil inzicht. Ontdek woningscans" href=${paths.scan}>
+          <div class="scene"><img src=${pic("scan")} alt="" fetchpriority="high" draggable="false" /></div>
+          <div class="copy">
+            <h2>Ik wil <em>inzicht</em><b>.</b></h2>
+            <div class="reveal"><div><p>Ik wil weten hoe mijn eigen woning of een woning die ik wil kopen ervoor staat.</p>
+            <span class="glass">${inspectIcon}Ontdek woningscans</span></div></div>
+          </div>
+        </a>
       </div>
-    </section>
+      ${infoDialog()}
+    </div></div>`;
+  }
 
-    <section class="home-standard" aria-labelledby="start-title"><div class="home-packages__container">
-      <div class="home-packages__heading">
-        <h2 id="start-title">Een woning kopen of renoveren? Start met een Woningscan.</h2>
-        <p>Een woning kan heel wat mogelijkheden bieden. Maar voordat u koopt of verbouwt, wilt u weten waar u aan begint.</p>
-        <p>Welke aandachtspunten zijn zichtbaar? Welke werken hebben prioriteit? En hoe krijgt u meer inzicht in de mogelijke renovatiekosten? De juiste informatie helpt u om betere beslissingen te nemen.</p>
-      </div>
-      <div class="home-paths">
-        <a class="home-path" href="/woningscan?situatie=kopen" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Pad Ik wil een woning kopen" })}><span>Aankoop</span><h3>Ik wil een woning kopen</h3><p>Bij een aankoop kijkt u verder dan de uitstraling en vraagprijs. Een Woningscan helpt u om zichtbare technische aandachtspunten en mogelijke renovatiebehoeften beter te begrijpen.</p><strong>Bekijk de Woningscan voor uw situatie →</strong></a>
-        <a class="home-path" href="/woningscan?situatie=renoveren" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Pad Ik wil mijn woning renoveren" })}><span>Renovatie</span><h3>Ik wil mijn woning renoveren</h3><p>Niet elke renovatie begint met uitbreken. Eerst bepalen welke werken nodig zijn en in welke volgorde ze best gebeuren, kan onnodig dubbel werk helpen vermijden.</p><strong>Bekijk de Woningscan voor uw situatie →</strong></a>
-      </div>
-    </div></section>
+  protected mounted(signal: AbortSignal) {
+    const frame = this.frame, body = this.page, gate = this.need("#keuze"), brand = this.need(".brand");
+    const choices = this.all<HTMLAnchorElement>(".half");
+    const { modal, show } = wireInfoDialog(this, signal);
+    const timers = new Set<number>();
+    const later = (fn: () => void, ms: number) => { const id = window.setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
+    signal.addEventListener("abort", () => timers.forEach((id) => clearTimeout(id)), { once: true });
+    let pending: number | null = null, armed: HTMLAnchorElement | null = null, touchDown = false, focusMode = false, hoverReady = false;
+    let complete = () => {};
 
-    <section class="home-packages" aria-labelledby="pakketten-title">
-      <div class="home-packages__container">
-        <div class="home-packages__heading">
-          <span class="eyebrow">DIMAC Woningscan</span>
-          <h2 id="pakketten-title">Vier manieren om uw woning beter te begrijpen.</h2>
-          <p>Van een gratis eerste analyse tot een uitgebreide inspectie ter plaatse.</p>
-        </div>
-        <div class="home-packages__grid">
-          ${repeat(PRODUCTS, (product) => product.id, (product) => html`
-            <article class="home-package">
-              <div class="home-package__top">
-                <h3>${product.shortTitle}</h3>
-                <span>${product.delivery === "online" ? "Online" : "Ter plaatse"}</span>
-              </div>
-              <p class="home-package__price"><span>${formatPrice(product)}</span>${product.price > 0 ? html`<small>${VAT_LABEL}</small>` : ""}</p>
-              <p class="home-package__summary">${product.summary}</p>
-              ${product.availability === "coming_soon" || !product.ctaTo
-                ? html`<button class="home-packages__button" type="button" disabled aria-disabled="true">Binnenkort beschikbaar</button>`
-                : html`<a class="home-packages__button" href=${product.ctaTo} @click=${() => track("woningscan_click", { page_type: "home", cta_label: product.cta, item_id: product.id })}>${product.cta}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg></a>`}
-            </article>
-          `)}
-        </div>
-        <p class="home-packages__note">Optioneel bij Woningscan en Woningscan Plus: drone-dakscreening (+${formatEuro(DRONE_OPTION.price)} ${VAT_LABEL}). Elke Woningscan is een zelfstandige dienst, zonder verplichting voor latere werken.</p>
-        <div class="home-packages__action">
-          <a class="home-packages__button home-packages__button--large" href="/woningscan#pakketten" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Vergelijk de vier mogelijkheden" })}>Vergelijk de vier mogelijkheden<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg></a>
-        </div>
-      </div>
-    </section>
+    const finish = () => frame.classList.remove("opening");
+    later(() => { hoverReady = true; }, 3020);
+    if (frame.classList.contains("opening")) {
+      const last = this.need("header nav");
+      last.addEventListener("animationend", (event) => { if (event.target === last) finish(); }, { once: true, signal });
+      later(finish, 4100);
+    }
+    this.all("[data-dialog]").forEach((button) => button.addEventListener("click", () => show(button.dataset.dialog === "over"), { signal }));
+    this.all(".glass").forEach((el) => el.addEventListener("pointermove", (event) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--x", `${event.clientX - r.left}px`);
+      el.style.setProperty("--y", `${event.clientY - r.top}px`);
+    }, { signal }));
 
-    <section class="home-standard" aria-labelledby="expertise-title"><div class="home-packages__container">
-      <div class="home-packages__heading"><span class="eyebrow">Onze expertise</span><h2 id="expertise-title">Vastgoedontwikkeling vanuit praktijkervaring.</h2><p>DIMAC ontwikkelt eigen vastgoedprojecten, van nieuwbouw tot grondige transformaties. Die ervaring vormt ook de basis voor onze Woningscans en totaalrenovaties.</p></div>
-      <div class="home-expertise">
-        ${[
-          ["01", "Vastgoedontwikkeling", "Wij herkennen het potentieel van bestaande panden en realiseren eigen vastgoedontwikkelingen met aandacht voor kwaliteit en toekomstwaarde.", "/projecten", "Onze ontwikkelingsaanpak"],
-          ["02", "Totaalrenovaties", "Van technische voorbereiding tot een samenhangende uitvoering. We bekijken een volledige renovatie als één geïntegreerd project.", "/totaalrenovaties", "Ontdek totaalrenovaties"],
-          ["03", "Woningscans", "Dezelfde praktische blik op vastgoed, toegepast op de woning die u wilt kopen of renoveren.", "/woningscan", "Ontdek de Woningscan"],
-        ].map(([number, title, text, href, label]) => html`<article><span>${number}</span><h3>${title}</h3><p>${text}</p><a href=${href} @click=${() => track("cta_click", { page_type: "home", cta_label: label })}>${label} →</a></article>`)}
-      </div>
-    </div></section>
-
-    <section class="home-philosophy" aria-labelledby="filosofie-title"><div class="home-packages__container home-philosophy__grid"><h2 id="filosofie-title">Eerst begrijpen.<br /><em>Dan ontwikkelen.</em></h2><div><p>Bij DIMAC begint vastgoedontwikkeling niet bij bouwen, maar bij begrijpen wat een pand nodig heeft en welke mogelijkheden het biedt.</p><p>Technische analyse, bouwervaring en een doordachte voorbereiding vormen de basis van onze aanpak. Want de juiste keuzes vóór de uitvoering bepalen mee de kwaliteit van het resultaat.</p></div></div></section>
-
-    <section class="home-standard" aria-labelledby="ontwikkeling-title"><div class="home-packages__container">
-      <div class="home-packages__heading"><span class="eyebrow">${developments.length ? "Onze projecten" : "Eigen vastgoedontwikkeling"}</span><h2 id="ontwikkeling-title">Van vastgoedpotentieel naar duurzame meerwaarde.</h2><p>${developments.length ? "Ontdek onze projecten en bekijk onze bouwexpertise in de praktijk." : "DIMAC ontwikkelt vastgoed voor eigen rekening. Zo verloopt een ontwikkeling bij ons."}</p></div>
-      ${developments.length
-        ? projectCards(developments.slice(0, 3))
-        : html`<ol class="steps-grid">${[
-            ["Potentieel beoordelen", "Wij zoeken panden en percelen waar meer mogelijk is dan op het eerste gezicht zichtbaar."],
-            ["Mogelijkheden onderzoeken", "Renoveren, transformeren of nieuw bouwen: we kiezen wat het pand en de plek toelaten."],
-            ["Doordacht voorbereiden", "Technische analyse, planning en de juiste volgorde van werken vóór de uitvoering start."],
-            ["Realiseren", "Uitvoering met aandacht voor techniek, afwerking en duurzame meerwaarde."],
-          ].map(([title, text], index) => html`<li><span>0${index + 1}</span><h3>${title}</h3><p>${text}</p></li>`)}</ol>`}
-      <a class="home-projects-link" href="/projecten" @click=${() => track("cta_click", { page_type: "home", cta_label: developments.length ? "Bekijk onze projecten" : "Ontdek onze ontwikkelingsaanpak" })}>${developments.length ? "Bekijk onze projecten" : "Ontdek onze ontwikkelingsaanpak"} →</a>
-    </div></section>
-
-    <section class="home-renovation"><div class="home-packages__container home-renovation__grid"><div class="home-renovation__image"><img src=${renovationImage} alt="Lichte, gerenoveerde woonruimte" loading="lazy" decoding="async" /></div><div class="home-packages__heading"><span class="eyebrow">Totaalrenovaties</span><h2>Totaalrenovaties met een doordachte aanpak.</h2><p>Een woning volledig vernieuwen vraagt meer dan vakmanschap. Het vraagt overzicht, technische kennis en een goede afstemming tussen de verschillende werken.</p><p>DIMAC combineert zijn ervaring in vastgoedontwikkeling met een gestructureerde aanpak van volledige renovatieprojecten.</p><div class="home-renovation__action"><a class="button button--outline" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Bespreek uw renovatieplannen" })}>Bespreek uw renovatieplannen <span aria-hidden="true">→</span></a></div></div></div></section>
-    <section class="home-closing"><div class="home-packages__container"><h2>De juiste beslissing begint met inzicht.</h2><p>Of u nu een woning overweegt te kopen, een renovatie wilt voorbereiden of een volledige transformatie plant: DIMAC helpt u de mogelijkheden helder te krijgen.</p><div class="button-row"><a class="button" href="/woningscan" @click=${() => track("woningscan_click", { page_type: "home", cta_label: "Slot Ontdek de Woningscan" })}>Ontdek de Woningscan <span aria-hidden="true">→</span></a><a class="button button--outline" href="/totaalrenovaties" @click=${() => track("cta_click", { page_type: "home", cta_label: "Slot renovatie" })}>Bespreek uw renovatieplannen <span aria-hidden="true">→</span></a></div></div></section>
-    `;
+    const select = (el: HTMLAnchorElement | null) => {
+      if (pending || modal.open) return;
+      if (el && el.classList.contains("active")) return;
+      if (el) body.dataset.side = el === choices[0] ? "reno" : "scan";
+      else delete body.dataset.side;
+      choices.forEach((a) => a.classList.toggle("active", a === el));
+    };
+    const reset = () => {
+      if (pending) return;
+      armed = null;
+      select(null);
+    };
+    const cancelMove = () => {
+      if (pending) clearTimeout(pending);
+      pending = null;
+      brand.removeEventListener("transitionend", arrive);
+    };
+    function arrive(event?: TransitionEvent) {
+      if (event && (event.target !== brand || event.propertyName !== "left")) return;
+      if (!pending) return;
+      cancelMove();
+      complete();
+    }
+    const confirmChoice = (el: HTMLAnchorElement) => {
+      if (pending) return;
+      select(el);
+      const side = el === choices[0] ? "reno" : "scan";
+      const commit = () => {
+        pending = null; armed = null;
+        // De volgende pagina neemt het gekozen beeld over en laat het uitvloeien.
+        handoff.choice = reduced.matches ? undefined : { side, when: performance.now() };
+        this.go(el.href);
+      };
+      if (reduced.matches) { commit(); return; }
+      body.classList.add("taking");
+      complete = commit;
+      brand.addEventListener("transitionend", arrive, { signal });
+      pending = later(() => arrive(), 1600);
+    };
+    choices.forEach((a) => {
+      a.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse" || event.buttons || pending || modal.open) return;
+        if (!hoverReady && frame.classList.contains("opening")) return;
+        if (!event.movementX && !event.movementY && a.classList.contains("active")) return;
+        focusMode = false; touchDown = false; armed = null;
+        select(a);
+      }, { signal });
+      a.addEventListener("focus", () => { if (focusMode) { finish(); select(a); } }, { signal });
+      a.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (pending || modal.open) return;
+        finish();
+        const pointer = event as PointerEvent;
+        const touch = event.detail !== 0 && (touchDown || pointer.pointerType === "touch" || pointer.pointerType === "pen");
+        if (touch && armed !== a) { armed = a; select(a); return; }
+        confirmChoice(a);
+      }, { signal });
+    });
+    frame.addEventListener("click", (event) => {
+      if (frame.classList.contains("opening") && !hoverReady && event.detail) {
+        event.preventDefault(); event.stopImmediatePropagation(); finish();
+      }
+    }, { capture: true, signal });
+    frame.addEventListener("pointerdown", (event) => {
+      focusMode = false; touchDown = event.pointerType !== "mouse";
+      if (hoverReady) finish();
+    }, { capture: true, signal });
+    frame.addEventListener("pointermove", (event) => {
+      const target = event.target as Element;
+      if (event.pointerType === "mouse" && target.closest("header") && !target.closest(".brand") && !pending && !modal.open) reset();
+    }, { signal });
+    document.documentElement.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && !focusMode && !modal.open) reset();
+    }, { signal });
+    window.addEventListener("blur", () => { if (!touchDown && !focusMode) reset(); }, { signal });
+    window.addEventListener("keydown", (event) => {
+      if (modal.open) return;
+      finish();
+      if (event.key === "Escape") {
+        if (pending) { cancelMove(); body.classList.remove("taking"); }
+        reset();
+        return;
+      }
+      if (event.key === "Tab") { focusMode = true; if (pending) event.preventDefault(); }
+      if (!pending) {
+        const n = ["ArrowLeft", "ArrowUp"].includes(event.key) ? 0 : ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1;
+        if (n >= 0) { event.preventDefault(); focusMode = true; select(choices[n]); choices[n].focus({ preventScroll: true }); }
+      }
+    }, { signal });
+    frame.addEventListener("focusin", (event) => { if (focusMode && !(event.target as Element).closest(".half") && !modal.open) reset(); }, { signal });
+    brand.addEventListener("click", (event) => { event.preventDefault(); finish(); reset(); }, { signal });
+    // Terug uit de browsergeschiedenis: het scherm mag niet in de overgang blijven hangen.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      cancelMove(); body.classList.remove("taking"); armed = null; select(null);
+    }, { signal });
+    gate.tabIndex = -1;
   }
 }
-

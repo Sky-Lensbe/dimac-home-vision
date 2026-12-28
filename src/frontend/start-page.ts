@@ -1,11 +1,11 @@
 import "./elements/header";
 import "./elements/footer";
 import { mountPage } from "./elements/app";
-import { loadRouteStyles } from "./shared";
+import { isV11, loadRouteStyles, type RouteStyle } from "./shared";
 
 export type PageRoute = {
   render: () => unknown;
-  style: "pages" | "quickscan" | "admin";
+  style: RouteStyle;
   needsForms: boolean;
 };
 
@@ -20,7 +20,7 @@ export function registerPage(url: string, render: () => unknown, style: PageRout
 async function startPage({ render, style, needsForms }: PageRoute) {
   try {
     const sheets = await loadRouteStyles(style, needsForms);
-    mountPage(render(), sheets);
+    mountPage(render(), sheets, !isV11(style));
   } catch (error) {
     console.error("Failed to load the page.", error);
     const root = document.querySelector("dimac-app");

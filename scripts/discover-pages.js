@@ -61,7 +61,7 @@ export function discoverPages(directory = "src/frontend/pages") {
     for (const field of ["needsForms", "noindex"]) {
       if (options[field] !== undefined && typeof options[field] !== "boolean") throw new Error(`Invalid ${field} in ${file}`);
     }
-    if (options.style !== undefined && !["pages", "quickscan", "admin"].includes(options.style)) throw new Error(`Invalid style in ${file}`);
+    if (options.style !== undefined && !["pages", "quickscan", "admin", "v11", "v11-home"].includes(options.style)) throw new Error(`Invalid style in ${file}`);
     if (options.kind !== undefined && !["project-detail", "not-found"].includes(options.kind)) throw new Error(`Invalid kind in ${file}`);
     if (options.kind === "project-detail" && url === "/") throw new Error(`Project page path cannot be the site root in ${file}`);
     pages.push({ name, file, url, ...options, style: options.style ?? "pages", needsForms: options.needsForms ?? false });
