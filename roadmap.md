@@ -1,5 +1,14 @@
 # Roadmap
 
+## DIMAC V11 — draft "Fase 1 · Testomgeving met behoud van Quickscan" — 28 december 2026
+- [x] Fase 1: herstelpunt `docs/dimac-v11-fase-1-herstelpunt.md`
+- [x] Fase 2: V11 ingebouwd: `/` (intro en fotokeuzes), `/renovaties` met 6 categorieën en 38 diensten op eigen adressen, `/woningscan` met de 3D-woning
+- [x] Offerteformulier op de bestaande aanvraagverwerking; aanvraag Woningscan via de bestaande module
+- [x] Beelden en lettertypen los en lokaal (`src/media/v11`) met eigen budgetten; tests, typecheck, build, budgetten, beschermde keten, browsercontrole desktop en mobiel
+- [ ] Bevestigen door DIMAC: zin over verrekenen van de scanprijs op de eindfactuur (staat in het ontwerp, niet in de voorwaarden) — wacht op David
+- [ ] Aanvraagmodule Woningscan in V11-vormgeving (nu bewust de bestaande module) — wacht op keuze David
+- [ ] Draft aanvaarden en publiceren — pas na afzonderlijke toestemming
+
 ## Quickscan verbeterpunten zaakvoerster — 23 december 2026
 - [x] Vragenlijst `qs-questions-2.3.7` (17 thema's) als geïsoleerde module; normalisatie naar het bevroren 2.3.6-model
 - [x] Rapport `qs-report-2.4.1` online en als PDF op basis van de voorbereide 2.4.0, met contextlaag

@@ -23,4 +23,3 @@
 - Legacy delivery preparation uses dependency-injected worker ports and a non-applied SQL proposal under docs; absent provider/database adapters keep it inactive until separately approved configuration and migration. Ambiguous provider outcomes require reconciliation rather than blind retry.
 - Legal pages share `src/frontend/pages/legal.ts` and frontend-only policy constants; prices are read from the existing catalog, and legal display values must never trigger billing, deletion or alter Quickscan decisions.
 - Production media in `src/assets`/`public` follows `docs/asset-resource-standaard.md`: originals stay in unpublished `masters/`, and `scripts/resource-budgets.js` gates `npm test` and `check:budgets` in CI, so a heavy asset cannot stall pages or PDF mail. Keep CDN pointers.
-
