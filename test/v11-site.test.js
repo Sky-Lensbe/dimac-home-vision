@@ -14,6 +14,7 @@ const json = async (file) => JSON.parse(await readFile(path.join(root, file), 'u
 const catalog = await json('src/data/renovaties.json');
 const details = await json('src/frontend/v11/service-pages.json');
 const media = await json('src/data/v11-media.json');
+const homeMedia = await json('src/data/v11-home-media.json');
 const projects = await json('src/projects.json');
 const services = catalog.categories.flatMap((category) => category.services);
 const allowed = new Map(services.map((service) => [service.slug, service.title]));
@@ -60,7 +61,7 @@ test('elk beeld van het ontwerp bestaat: een V11-beeld of een foto van een beves
   }
   // Geen ongebruikte V11-beelden in productie.
   const files = (await readdir(path.join(root, 'src/media/v11'))).filter((file) => file.endsWith('.webp'));
-  assert.deepEqual(files.sort(), Object.values(media).map((url) => path.basename(url)).sort());
+  assert.deepEqual(files.sort(), [...Object.values(media), homeMedia.renoSmall, homeMedia.scanSmall].map((url) => path.basename(url)).sort());
   for (const key of Object.keys(media)) assert.ok(used.has(key), `beeld zonder gebruik: ${key}`);
 });
 

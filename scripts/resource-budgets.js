@@ -13,8 +13,9 @@ export const IMAGE_RULES = [
   { category: "projectkaart 640 px", match: /^src\/assets\/[a-z0-9-]+-640\.webp$/, maxBytes: 130 * KB, maxWidth: 640, maxHeight: 960, alpha: false },
   { category: "webfoto", match: /^src\/assets\/[a-z0-9-]+\.webp$/, maxBytes: 320 * KB, maxWidth: 1600, maxHeight: 1600, alpha: false },
   { category: "PDF-illustratie", match: /^src\/assets\/dimac-(gebouw|woning)\.png$/, maxBytes: 180 * KB, maxWidth: 806, maxHeight: 700, alpha: true },
-  // V11-ontwerp: eigen map (src/media/v11) met eigen regels; de bestaande regels en plafonds blijven ongewijzigd.
-  { category: "V11 keuzebeeld (ook textuur van de voorbeeldwoning)", match: /^src\/media\/v11\/keuze-[a-z]+\.webp$/, maxBytes: 340 * KB, maxWidth: 1122, maxHeight: 1402, alpha: false },
+  // V11-ontwerp: eigen map (src/media/v11) met eigen regels.
+  { category: "V11 mobiel keuzebeeld", match: /^src\/media\/v11\/keuze-[a-z]+-840\.webp$/, maxBytes: 110 * KB, maxWidth: 840, maxHeight: 1050, alpha: false },
+  { category: "V11 keuzebeeld (ook textuur van de voorbeeldwoning)", match: /^src\/media\/v11\/keuze-[a-z]+\.webp$/, maxBytes: 200 * KB, maxWidth: 1122, maxHeight: 1402, alpha: false },
   { category: "V11 sfeerbeeld", match: /^src\/media\/v11\/sfeer-[a-z]+\.webp$/, maxBytes: 320 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
   { category: "V11 dienstbeeld", match: /^src\/media\/v11\/dienst-\d{2}\.webp$/, maxBytes: 95 * KB, maxWidth: 496, maxHeight: 496, alpha: false },
   { category: "favicon", match: /^public\/favicon\.png$/, maxBytes: 10 * KB, maxWidth: 64, maxHeight: 64, alpha: true },
@@ -25,7 +26,7 @@ export const IMAGE_RULES = [
 /** Gemiddeld budget over alle webfoto's samen: houdt de reeks als geheel licht. */
 export const WEB_PHOTO_TOTAL_MAX_BYTES = 3_200 * KB;
 
-/** Alle beelden van het V11-ontwerp samen (keuze-, sfeer- en dienstbeelden). */
+/** Inclusief twee kleinere keuzebeelden, zodat mobiele bezoekers minder hoeven te downloaden. */
 export const V11_MEDIA_TOTAL_MAX_BYTES = 3_300 * KB;
 
 /** Exacte lijst: een nieuw of vervangen lettertype vraagt een bewuste budgetkeuze. */

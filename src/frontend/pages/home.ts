@@ -5,6 +5,7 @@
  */
 import { COMPANY } from "../../lib/constants";
 import { reno, scan } from "../../data/v11-media.json" with { type: "json" };
+import homeMedia from "../../data/v11-home-media.json" with { type: "json" };
 import { customElement, html } from "../shared";
 import { V11Element, brandBall, handoff, icon, infoDialog, paths, reduced, telIcon, v11Sheets, wireInfoDialog } from "../v11/core";
 import { V11_BACKGROUNDS } from "../v11/fonts.js";
@@ -13,6 +14,8 @@ export const page = { path: "/", title: "DIMAC — Renoveren of een woningscan?"
 
 const planIcon = icon("M3 11 12 3l9 8v10H3zM9 21v-8h6v8M17 7V4h2v5");
 const inspectIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M2 12h20"></path><path d="M8 12V10l4-3 4 3v2m-8 3v1h8v-1"></path></svg>`;
+const renoSrcset = `${homeMedia.renoSmall} ${homeMedia.smallWidth}w, ${reno} ${homeMedia.fullWidth}w`;
+const scanSrcset = `${homeMedia.scanSmall} ${homeMedia.smallWidth}w, ${scan} ${homeMedia.fullWidth}w`;
 
 @customElement("dimac-page-home")
 class DimacPageHome extends V11Element {
@@ -31,7 +34,7 @@ class DimacPageHome extends V11Element {
       <div id="keuze">
         <h1 class="sr">Wilt u renoveren of inzicht in een woning?</h1>
         <a class="half reno" aria-label="Ik wil renoveren. Ontdek renovaties" href=${paths.renovations}>
-          <div class="scene"><img src=${reno} alt="" fetchpriority="high" draggable="false" /></div>
+          <div class="scene"><img sizes=${homeMedia.sizes} srcset=${renoSrcset} src=${reno} alt="" fetchpriority="high" draggable="false" /></div>
           <div class="copy">
             <h2>Ik wil <em>renoveren</em><b>.</b></h2>
             <div class="reveal"><div><p>Ik zoek een partner voor gerichte werken of voor mijn volledige renovatie.</p>
@@ -39,7 +42,7 @@ class DimacPageHome extends V11Element {
           </div>
         </a>
         <a class="half scan" aria-label="Ik wil inzicht. Ontdek woningscans" href=${paths.scan}>
-          <div class="scene"><img src=${scan} alt="" fetchpriority="high" draggable="false" /></div>
+          <div class="scene"><img sizes=${homeMedia.sizes} srcset=${scanSrcset} src=${scan} alt="" fetchpriority="high" draggable="false" /></div>
           <div class="copy">
             <h2>Ik wil <em>inzicht</em><b>.</b></h2>
             <div class="reveal"><div><p>Ik wil weten hoe mijn eigen woning of een woning die ik wil kopen ervoor staat.</p>

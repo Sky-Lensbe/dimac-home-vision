@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { discoverPages } from "../scripts/discover-pages.js";
+import { imageInfo } from "./lib/image-info.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const execute = promisify(execFile);
@@ -103,7 +104,20 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
       { "@type": "ListItem", position: 2, name: "Woningscan" },
     ],
   });
-  assert.ok(!(await read("index.html")).includes("data-page-breadcrumbs"));
+  const home = await read("index.html");
+  assert.ok(!home.includes("data-page-breadcrumbs"));
+  const homeMedia = JSON.parse(await readFile(path.join(work, "src/data/v11-home-media.json"), "utf8"));
+  const v11Media = JSON.parse(await readFile(path.join(work, "src/data/v11-media.json"), "utf8"));
+  for (const [key, small] of [["reno", homeMedia.renoSmall], ["scan", homeMedia.scanSmall]]) {
+    const full = v11Media[key];
+    assert.ok(home.includes(`href="${full}" imagesrcset="${small} ${homeMedia.smallWidth}w, ${full} ${homeMedia.fullWidth}w" imagesizes="${homeMedia.sizes}"`));
+    const smallImage = await readFile(path.join(work, "src", small.slice(1)));
+    const fullImage = await readFile(path.join(work, "src", full.slice(1)));
+    assert.equal(imageInfo(smallImage).width, homeMedia.smallWidth);
+    assert.equal(imageInfo(fullImage).width, homeMedia.fullWidth);
+    assert.ok(smallImage.length < fullImage.length, `${small} moet kleiner zijn dan ${full}`);
+  }
+  assert.ok(!woningscan.includes(`imagesizes="${homeMedia.sizes}"`));
   const sitemap = await read("sitemap.xml");
   assert.ok(sitemap.includes("https://example.test/voorbeeld/proef"));
   assert.ok(sitemap.includes("https://example.test/projecten/nieuw"));

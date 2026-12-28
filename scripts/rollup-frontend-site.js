@@ -69,6 +69,8 @@ async function buildSite(discoveredPages, config) {
     .replace(/^Sitemap: .+$/m, () => `Sitemap: ${siteUrl}/sitemap.xml`));
 
   const sharedCss = await readFile("src/frontend/shared.css", "utf8");
+  const v11Media = JSON.parse(await readFile("src/data/v11-media.json", "utf8"));
+  const homeMedia = JSON.parse(await readFile("src/data/v11-home-media.json", "utf8"));
   const manifest = JSON.parse(
     await readFile("dist/frontend/page-manifest.json", "utf8"),
   );
@@ -176,10 +178,8 @@ async function buildSite(discoveredPages, config) {
         `<style id="${V11_BOOT_STYLE_ID}">html,body{background:${V11_BACKGROUNDS[page.name] ?? V11_BACKGROUNDS.renovaties}}</style>`,
       ] : []),
       ...(page.name === "home"
-        ? [
-            '<link rel="preload" href="/media/v11/keuze-renoveren.webp" as="image" type="image/webp" fetchpriority="high" />',
-            '<link rel="preload" href="/media/v11/keuze-woningscan.webp" as="image" type="image/webp" fetchpriority="high" />',
-          ]
+        ? [["reno", homeMedia.renoSmall], ["scan", homeMedia.scanSmall]].map(([key, small]) =>
+            `<link rel="preload" href="${escapeHtml(v11Media[key])}" imagesrcset="${escapeHtml(`${small} ${homeMedia.smallWidth}w, ${v11Media[key]} ${homeMedia.fullWidth}w`)}" imagesizes="${escapeHtml(homeMedia.sizes)}" as="image" type="image/webp" fetchpriority="high" />`)
         : []),
       ...entry.imports.map(
         (href) => `<link rel="modulepreload" href="${escapeHtml(href)}" />`,

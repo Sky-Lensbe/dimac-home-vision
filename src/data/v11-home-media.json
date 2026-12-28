@@ -1,0 +1,7 @@
+{
+  "renoSmall": "/media/v11/keuze-renoveren-840.webp",
+  "scanSmall": "/media/v11/keuze-woningscan-840.webp",
+  "smallWidth": 840,
+  "fullWidth": 1122,
+  "sizes": "(max-width: 760px) max(100vw, 56vh), 100vw"
+}

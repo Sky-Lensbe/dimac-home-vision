@@ -25,6 +25,8 @@ De bindende waarden staan in `scripts/resource-budgets.js`.
 | Masterbestand | `masters/` | origineel | — | — (nooit gepubliceerd) |
 | Startbeeld (hero) | `src/assets/hero-*` | AVIF/WebP, JPEG als terugval | 1920 × 1280 | 200 kB (JPEG 350 kB) |
 | Webfoto | `src/assets/*.webp` | WebP, zonder transparantie | 1600 px | 320 kB, streefwaarde ≤ 150 kB |
+| Mobiel V11-keuzebeeld | `src/media/v11/keuze-*-840.webp` | WebP, zonder transparantie | 840 × 1050 | 110 kB |
+| V11-keuzebeeld op volledige resolutie | `src/media/v11/keuze-*.webp` | WebP, zonder transparantie | 1122 × 1402 | 200 kB |
 | Projectkaart | `src/assets/*-640.webp` | WebP | 640 px breed | 130 kB |
 | Weblogo | CDN-pointer `brand/web` | WebP met transparantie | 512 × 512 | 35 kB |
 | PDF-logo | CDN-pointer `brand/logoPdf` | PNG met transparantie | 512 × 512 | 200 kB |
@@ -39,6 +41,11 @@ PDF ≤ 1 MB, CPU ≤ 6 s in CI (lokaal ± 0,8 s), geheugen ≤ 150 MB.
 
 Build-uitvoer: `dist/assets` ≤ 6 MB, geen bestand > 1 MB, CSS ≤ 45 kB per bestand,
 eerste JavaScript ≤ 150 kB per pagina (Quickscan ≤ 1,3 MB, dashboard ≤ 1,15 MB).
+De twee mobiele V11-varianten en de geoptimaliseerde volledige keuzebeelden blijven
+samen binnen het bestaande V11-beeldbudget van 3,3 MB en `dist/media` van 3,5 MB.
+De volledige resolutie blijft beschikbaar voor scherpere schermen en de woningtextuur.
+De best beschikbare referenties voor deze bestaande V11-beelden staan in `masters/web/v11/`;
+de oorspronkelijke bronfoto's zijn niet beschikbaar.
 
 ## Werkwijze voor een nieuwe of vervangen afbeelding
 
