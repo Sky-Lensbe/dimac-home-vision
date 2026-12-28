@@ -132,6 +132,18 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.ok(!(await read("index.html")).includes("__DIMAC_CONFIG__"));
   assert.match(await read("admin/quickscan/index.html"), /content="noindex, nofollow"/);
   assert.match(await read("robots.txt"), /Allow: \//);
+  await build("false", {
+    DIMAC_SITE_URL: "https://staging.dimac.be",
+  });
+  assert.match(await read("index.html"), /content="noindex, nofollow"/);
+  assert.match(await read("index.html"), /href="https:\/\/staging\.dimac\.be\/"/);
+  assert.match(await read("robots.txt"), /Disallow: \//);
+  assert.match(await read("robots.txt"), /Sitemap: https:\/\/staging\.dimac\.be\/sitemap\.xml/);
+  const stagingBundles = (await readdir(path.join(work, "dist/frontend"))).filter((file) => file.endsWith(".js"));
+  const stagingContents = await Promise.all(stagingBundles.map((file) => read(`frontend/${file}`)));
+  assert.ok(stagingContents.some((content) => content.includes("https://supabase.example.test")));
+  assert.ok(stagingContents.some((content) => content.includes("sb_publishable_test_key")));
+  assert.ok(stagingContents.every((content) => !content.includes("server_only_test_secret")));
   await assert.rejects(build("false", { SUPABASE_PUBLISHABLE_KEY: "private-key" }), /SUPABASE_PUBLISHABLE_KEY/);
 
   await t.test("dubbele en ongeldige projectslugs stoppen de build", async () => {

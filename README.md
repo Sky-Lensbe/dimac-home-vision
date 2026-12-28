@@ -34,6 +34,43 @@ npm run typecheck
 De GitHub Pages-deploy voert beide controles uit vóór de build en publiceert
 niet als een controle of de build mislukt.
 
+### Staging
+
+De workflow **Deploy staging** publiceert automatisch bij een push naar een
+branch en kan ook handmatig worden gestart. Alle branches delen hetzelfde
+stagingadres: na een geslaagde build vervangt de nieuwe versie de vorige. Een
+nieuwe run annuleert een nog lopende stagingrun. Hij publiceert naar
+`https://staging.dimac.be`, via een afzonderlijk Cloudflare Pages-project
+`dimac-home-staging` (Direct Upload, productiebranch `main` binnen dat project).
+Die Cloudflare-branch blijft `main`, ongeacht de GitHub-bronbranch, zodat alle
+deploys op hetzelfde stagingadres terechtkomen. GitHub voert de workflow alleen
+uit als de gepushte branch het workflowbestand bevat; werk bestaande branches
+die dit bestand nog niet hebben eerst bij.
+De productie-deploy blijft ongewijzigd. De staging-build gebruikt eigen canonieke
+URL's, `noindex, nofollow` en een `X-Robots-Tag` op alle antwoorden. Dit is geen
+toegangsbeveiliging; scherm de staginghost en Pages-alias zo nodig af met Cloudflare Access.
+Staging gebruikt hetzelfde Supabase-project en dezelfde Edge Functions als productie.
+Inzendingen worden dus echt opgeslagen en kunnen echte e-mails naar de aanvrager en
+interne ontvangers versturen. Gebruik voor tests alleen gegevens en adressen van
+ontvangers die hiermee instemmen.
+
+Eenmalige inrichting:
+
+1. Maak het Cloudflare Pages-project aan, koppel `staging.dimac.be` via **Custom
+   domains** en laat Cloudflare de DNS-record en het certificaat activeren.
+2. Maak in GitHub de environment `staging` en stel daarin de secrets
+   `CLOUDFLARE_ACCOUNT_ID` en `CLOUDFLARE_API_TOKEN` in. Gebruik een token met
+   uitsluitend de benodigde Cloudflare Pages-rechten. Sta alle branches toe die
+   automatisch mogen deployen en vertrouw de schrijvers ervan: hun code krijgt
+   toegang tot de productiebackend en draait in de deployworkflow. Een verplichte
+   goedkeuring onderbreekt de automatische publicatie.
+3. Controleer dat het bestaande Supabase-project en de Edge Functions operationeel
+   zijn en dat hun `RESEND_API_KEY` echte verzending vanaf `info@dimac.be` toestaat.
+   Zonder werkende mailprovider wordt de verzending als mislukt getoond.
+4. Push naar een branch met de workflow of start **Deploy staging** vanuit GitHub Actions en controleer
+   de HTTPS-site, routes en testformulieren. Voor productie blijft afzonderlijke
+   toestemming nodig.
+
 De formulieren gebruiken momenteel Supabase Edge Functions, die in een
 Deno-compatibele serveromgeving draaien. Een volledige overstap naar Node.js
 vereist een afzonderlijk gehoste Node-server; GitHub Pages kan alleen statische
