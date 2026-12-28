@@ -24,10 +24,21 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Generate Lighthouse reports
+        id: lighthouse
         uses: treosh/lighthouse-ci-action@v13
         with:
           configPath: ./.lighthouserc.json
-          uploadArtifacts: true
+          uploadArtifacts: false
           temporaryPublicStorage: false
       - name: Add Lighthouse overview
-        run: node scripts/lighthouse-summary.js >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          node scripts/lighthouse-summary.js > .lighthouseci/lighthouse-overzicht.md
+          cat .lighthouseci/lighthouse-overzicht.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Lighthouse reports
+        if: ${{ always() && steps.lighthouse.outcome != '' && steps.lighthouse.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-results
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: error

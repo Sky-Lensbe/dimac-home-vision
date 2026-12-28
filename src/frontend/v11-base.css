@@ -209,8 +209,8 @@ header .brand{
  display:block;position:relative;min-height:0;height:var(--height);width:100%;isolation:isolate;overflow:hidden;
 }
 #keuze:after{
- inset:0 auto 0 var(--edge);width:1px;z-index:2;
- background:linear-gradient(#fffa calc(50% - var(--disc) / 2),transparent calc(50% - var(--disc) / 2),transparent calc(50% + var(--disc) / 2),#fffa calc(50% + var(--disc) / 2));
+ inset:0 auto 0 var(--edge);width:5px;z-index:2;transform:translateX(-50%);
+ background:linear-gradient(#fff calc(50% - var(--disc) / 2),transparent calc(50% - var(--disc) / 2),transparent calc(50% + var(--disc) / 2),#fff calc(50% + var(--disc) / 2));
  transition:left var(--slide),top var(--slide),opacity .3s;
 }
 .half{position:absolute;top:0;bottom:0;display:block;padding:0;cursor:pointer;touch-action:manipulation;
@@ -300,8 +300,8 @@ header .brand{
  header .brand{left:50%;top:var(--edge)}
  header .inside{margin-left:calc(var(--small) + 5.2vw)}
  .inside a{font-size:.84rem}
- #keuze:after{inset:var(--edge) 0 auto;height:1px;width:100%;
- background:linear-gradient(90deg,#fffa calc(50% - var(--disc) / 2),transparent calc(50% - var(--disc) / 2),transparent calc(50% + var(--disc) / 2),#fffa calc(50% + var(--disc) / 2))}
+ #keuze:after{inset:var(--edge) 0 auto;height:5px;width:100%;transform:translateY(-50%);
+ background:linear-gradient(90deg,#fff calc(50% - var(--disc) / 2),transparent calc(50% - var(--disc) / 2),transparent calc(50% + var(--disc) / 2),#fff calc(50% + var(--disc) / 2))}
  .scene img{object-position:center 48%}
  .scan .scene img{object-position:center 37%}
  .half:after{background:linear-gradient(180deg,#0a09096b,transparent 35%,rgba(var(--shade),.54) 74%,rgba(var(--shade),.72))}
