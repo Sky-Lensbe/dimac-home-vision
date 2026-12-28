@@ -34,6 +34,17 @@ npm run typecheck
 De GitHub Pages-deploy voert beide controles uit vóór de build en publiceert
 niet als een controle of de build mislukt.
 
+### Lighthouse
+
+De workflow **Lighthouse report** bouwt de site en meet bij elke push en pull
+request, of na een handmatige start, de homepage, totaalrenovaties, Woningscan en
+Quickscan. Elke pagina wordt driemaal gemeten met mobiele emulatie
+(412 × 823 pixels). De HTML- en JSON-rapporten staan
+als `lighthouse-results` bij de GitHub Actions-run, zonder tijdelijke openbare
+opslag. De samenvatting van de run toont per pagina de scores van de
+representatieve meting. Er gelden geen scoredrempels. De site staat standaard
+op `noindex`, wat de SEO-score kan beïnvloeden.
+
 ### Staging
 
 De workflow **Deploy staging** publiceert automatisch bij een push naar een
