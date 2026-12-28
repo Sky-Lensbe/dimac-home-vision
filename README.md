@@ -40,10 +40,18 @@ De workflow **Lighthouse report** bouwt de site en meet bij elke push en pull
 request, of na een handmatige start, de homepage, totaalrenovaties, Woningscan en
 Quickscan. Elke pagina wordt driemaal gemeten met mobiele emulatie
 (412 × 823 pixels). Download bij de GitHub Actions-run het artifact
-`lighthouse-results` voor `lighthouse-overzicht.md` en de volledige HTML- en
-JSON-rapporten, zonder tijdelijke openbare opslag. De samenvatting van de run
-toont dezelfde scores van de representatieve meting per pagina. Er gelden geen
-scoredrempels. De site staat standaard op `noindex`, wat de SEO-score kan beïnvloeden.
+`lighthouse-results` voor het visuele `lighthouse-overzicht.pdf`, een apart
+PDF-rapport per pagina, het Markdown-overzicht en de volledige HTML- en
+JSON-rapporten, zonder tijdelijke openbare opslag. De PDF's zijn geschikt om
+te delen; de paginanummers volgen de volgorde in het overzicht. De samenvatting
+en PDF's tonen ook het verschil met een eerdere
+geslaagde run van dezelfde branch of pull request en gebeurtenis, als die
+dezelfde meetinstellingen, Lighthouse-versie en Chrome-hoofdversie gebruikt.
+De resultaten worden als Actions-cache bewaard; bij de eerste run of na het
+vervallen van de cache is er nog geen vergelijking beschikbaar. Kleine
+verschillen kunnen meetvariatie zijn.
+Er gelden geen scoredrempels. De site staat standaard op `noindex`, wat de
+SEO-score kan beïnvloeden.
 
 ### Staging
 

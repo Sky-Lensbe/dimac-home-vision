@@ -30,10 +30,29 @@ jobs:
           configPath: ./.lighthouserc.json
           uploadArtifacts: false
           temporaryPublicStorage: false
-      - name: Add Lighthouse overview
+      - name: Scope Lighthouse comparison
+        id: scope
+        run: echo "ref_hash=$(printf '%s' "$GITHUB_REF" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Restore previous Lighthouse result
+        id: previous
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/lighthouse-history/lighthouse-resultaat.json
+          key: lighthouse-v1:${{ github.event_name }}:${{ steps.scope.outputs.ref_hash }}:${{ github.run_id }}:${{ github.run_attempt }}
+          restore-keys: |
+            lighthouse-v1:${{ github.event_name }}:${{ steps.scope.outputs.ref_hash }}:
+      - name: Create Lighthouse overview and PDF
+        env:
+          PREVIOUS_KEY: ${{ steps.previous.outputs.cache-matched-key }}
         run: |
-          node scripts/lighthouse-summary.js > .lighthouseci/lighthouse-overzicht.md
+          if [ -n "$PREVIOUS_KEY" ]; then
+            node scripts/lighthouse-report.js .lighthouseci/manifest.json .lighthouserc.json .lighthouseci "$RUNNER_TEMP/lighthouse-history/lighthouse-resultaat.json"
+          else
+            node scripts/lighthouse-report.js
+          fi
           cat .lighthouseci/lighthouse-overzicht.md >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/lighthouse-history"
+          cp .lighthouseci/lighthouse-resultaat.json "$RUNNER_TEMP/lighthouse-history/lighthouse-resultaat.json"
       - name: Upload Lighthouse reports
         if: ${{ always() && steps.lighthouse.outcome != '' && steps.lighthouse.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
@@ -42,3 +61,8 @@ jobs:
           path: .lighthouseci/
           include-hidden-files: true
           if-no-files-found: error
+      - name: Save Lighthouse result for future comparisons
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/lighthouse-history/lighthouse-resultaat.json
+          key: lighthouse-v1:${{ github.event_name }}:${{ steps.scope.outputs.ref_hash }}:${{ github.run_id }}:${{ github.run_attempt }}
