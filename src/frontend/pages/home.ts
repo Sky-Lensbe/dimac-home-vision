@@ -4,9 +4,9 @@
  * echte pagina op deze host (/renovaties of /woningscan).
  */
 import { COMPANY } from "../../lib/constants";
+import { reno, scan } from "../../data/v11-media.json" with { type: "json" };
 import { customElement, html } from "../shared";
 import { V11Element, brandBall, handoff, icon, infoDialog, paths, reduced, telIcon, v11Sheets, wireInfoDialog } from "../v11/core";
-import { pic } from "../v11/media";
 import { V11_BACKGROUNDS } from "../v11/fonts.js";
 
 export const page = { path: "/", title: "DIMAC — Renoveren of een woningscan?", description: "Wilt u renoveren of inzicht in een woning? DIMAC renoveert woningen in Limburg en Vlaams-Brabant en brengt met de Woningscan in kaart hoe een woning ervoor staat.", style: "v11-home" };
@@ -31,7 +31,7 @@ class DimacPageHome extends V11Element {
       <div id="keuze">
         <h1 class="sr">Wilt u renoveren of inzicht in een woning?</h1>
         <a class="half reno" aria-label="Ik wil renoveren. Ontdek renovaties" href=${paths.renovations}>
-          <div class="scene"><img src=${pic("reno")} alt="" fetchpriority="high" draggable="false" /></div>
+          <div class="scene"><img src=${reno} alt="" fetchpriority="high" draggable="false" /></div>
           <div class="copy">
             <h2>Ik wil <em>renoveren</em><b>.</b></h2>
             <div class="reveal"><div><p>Ik zoek een partner voor gerichte werken of voor mijn volledige renovatie.</p>
@@ -39,7 +39,7 @@ class DimacPageHome extends V11Element {
           </div>
         </a>
         <a class="half scan" aria-label="Ik wil inzicht. Ontdek woningscans" href=${paths.scan}>
-          <div class="scene"><img src=${pic("scan")} alt="" fetchpriority="high" draggable="false" /></div>
+          <div class="scene"><img src=${scan} alt="" fetchpriority="high" draggable="false" /></div>
           <div class="copy">
             <h2>Ik wil <em>inzicht</em><b>.</b></h2>
             <div class="reveal"><div><p>Ik wil weten hoe mijn eigen woning of een woning die ik wil kopen ervoor staat.</p>
