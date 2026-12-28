@@ -28,6 +28,9 @@ const rel = (file) => path.relative(dist, file).split(path.sep).join("/");
 const assetsTotal = files.filter(({ file }) => rel(file).startsWith("assets/")).reduce((sum, { size }) => sum + size, 0);
 check(assetsTotal <= DIST_BUDGETS.assetsDirBytes, `dist/assets is ${kb(assetsTotal)}, maximaal ${kb(DIST_BUDGETS.assetsDirBytes)}`);
 
+const mediaTotal = files.filter(({ file }) => rel(file).startsWith("media/")).reduce((sum, { size }) => sum + size, 0);
+check(mediaTotal <= DIST_BUDGETS.mediaDirBytes, `dist/media is ${kb(mediaTotal)}, maximaal ${kb(DIST_BUDGETS.mediaDirBytes)}`);
+
 for (const { file, size } of files) {
   const name = rel(file);
   if (name.endsWith(".map")) continue;
@@ -53,6 +56,7 @@ for (const [page, entry] of Object.entries(manifest)) {
 }
 
 console.log(`dist/assets: ${kb(assetsTotal)} / ${kb(DIST_BUDGETS.assetsDirBytes)}`);
+console.log(`dist/media: ${kb(mediaTotal)} / ${kb(DIST_BUDGETS.mediaDirBytes)}`);
 console.log(`Eerste JavaScript per pagina — ${report.join("; ")}`);
 if (failures.length) {
   console.error(`\nResourcebudget overschreden (${failures.length}):\n- ${failures.join("\n- ")}`);

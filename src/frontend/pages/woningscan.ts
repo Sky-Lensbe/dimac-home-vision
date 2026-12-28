@@ -1,114 +1,142 @@
-import { DRONE_OPTION, ONLINE_PRODUCTS, PHYSICAL_PRODUCTS, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getProduct, parseScanParams, type ScanProduct } from "../../data/woningscan";
+/**
+ * V11-woningscan: de draaibare voorbeeldwoning met dertien controlepunten, de scanvergelijking en het scrollverhaal.
+ * Prijzen, de drone-optie en de beschikbaarheid komen uit de bestaande catalogus; de aanvraag loopt via de bestaande
+ * aanvraagmodule (#aanvraag), zodat pakket- en rapportparameters blijven werken.
+ */
+import { DRONE_OPTION, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getProduct, parseScanParams, type ScanProduct } from "../../data/woningscan";
 import { presentProduct } from "../../data/quickscanCopy";
 import { track } from "../../lib/analytics";
-import "../elements/request-form";
-import "../elements/scan-situations";
-import { PublicElement, button, customElement, hero, html, repeat, section } from "../shared";
-import { faqChevron } from "./faq";
+import { customElement, html } from "../shared";
+import { V11Element, arrow, brandBall, down, icon, infoDialog, label, left, paths, plus, renderInto, rise, v11Sheets, wireInfoDialog } from "../v11/core";
+import { pic } from "../v11/media";
+import { V11_BACKGROUNDS } from "../v11/fonts.js";
+import { action, dockFromChoice, facts, footer, photo, rows, story } from "../v11/site";
 
-export const page = { title: "Woningscan & Quickscan | DIMAC", description: "Gratis online Quickscan en bouwtechnische Woningscan vanuit Diest.", needsForms: true };
+export const page = { title: "Woningscan & Quickscan | DIMAC", description: "Gratis online Quickscan en bouwtechnische Woningscan vanuit Diest.", style: "v11", needsForms: true };
 
+/** Redactionele toelichting bij de scanvergelijking; prijs, knop en beschikbaarheid blijven uit de catalogus komen. */
+const compareCopy: Record<string, { title?: string; text: string }> = {
+  quickscan: { title: "Online Quickscan", text: "U beantwoordt vragen over de woning en krijgt een eerste overzicht van mogelijke aandachtspunten. U kunt een persoonlijk rapport aanvragen." },
+  woningscan: { text: "Een deskundige bekijkt de zichtbare bouwtechnische onderdelen ter plaatse. U krijgt een digitaal rapport met de vaststellingen en renovatieprioriteiten." },
+  "woningscan-plus": { text: "Een uitgebreider plaatsbezoek met fotodocumentatie en een gedetailleerd rapport. U krijgt meer uitleg over de samenhang en volgorde van de werken." },
+};
+const expectations = ["Geen destructief onderzoek", "Geen garantie dat verborgen gebreken ontdekt worden", "Geen vervanging van wettelijke keuringen of het EPC", "Geen vervanging van een verplicht asbestattest", "Geen gespecialiseerde stabiliteitsstudie of architectenonderzoek", "Geen bindende renovatieofferte of vastgoedwaardebepaling"];
+const price = (id: string) => formatEuro(getProduct(id)!.price);
+const faq = (): [string, string][] => [
+  ["Wat is het verschil tussen de Quickscan en de online budgetraming?", "De gratis Quickscan geeft een renovatiebarometer en aandachtspunten op basis van uw antwoorden, zonder bedragen. De online budgetraming wordt een betalende online dienst die een indicatie geeft van het mogelijke renovatiebudget."],
+  ["Wat kost een online budgetraming?", `${price("online-budgetindicator")} ${VAT_LABEL}, als eenmalige online budgetraming.`],
+  ["Wanneer is de online budgetraming beschikbaar?", "De online budgetraming is in ontwikkeling en binnenkort beschikbaar. Er is nog geen datum vastgelegd; bestellen is nog niet mogelijk."],
+  ["Wat is het verschil tussen een online analyse en een inspectie ter plaatse?", "Een online analyse steunt op de informatie die u zelf opgeeft. Bij een Woningscan bekijkt een DIMAC-deskundige de woning ter plaatse. Een online analyse biedt daardoor niet dezelfde zekerheid als een plaatsbezoek."],
+  ["Wat kost een Woningscan?", `Een Woningscan kost ${price("woningscan")} ${VAT_LABEL}.`],
+  ["Wat kost Woningscan Plus?", `Woningscan Plus kost ${price("woningscan-plus")} ${VAT_LABEL}.`],
+  ["Wat krijg ik extra bij Woningscan Plus?", "Een uitgebreidere beoordeling, fotodocumentatie van relevante vaststellingen, gedetailleerdere aandachtspunten, prioriteiten en aanbevelingen, een logische renovatievolgorde en een uitgebreider digitaal rapport."],
+  ["Krijg ik automatisch een renovatiekostenraming?", "Nee. Woningscan en Woningscan Plus bevatten standaard geen uitgebreide kostenraming. Voor een online indicatie van het renovatiebudget komt de afzonderlijke online budgetraming beschikbaar."],
+  ["Kan ik een Woningscan laten uitvoeren vóór de aankoop?", "Ja, bij voorkeur voordat u een bindend bod uitbrengt, mits de eigenaar of makelaar toestemming geeft en het pand praktisch toegankelijk is."],
+  ["Kan ik een drone-dakscreening toevoegen?", `Ja, bij Woningscan en Woningscan Plus voor +${formatEuro(DRONE_OPTION.price)} ${VAT_LABEL}. Niet bij de online producten. ${DRONE_OPTION.condition}`],
+  ["Vervangt de Woningscan een wettelijke keuring?", "Nee. De Woningscan is een visuele, niet-destructieve screening. Ze vervangt geen wettelijke keuring, EPC, asbestattest, stabiliteitsstudie of architectenonderzoek."],
+  ["Ben ik verplicht DIMAC voor mijn renovatie in te schakelen?", "Nee. Elke Woningscan is een zelfstandige dienst. U gebruikt het advies, ongeacht wie later de werken uitvoert."],
+];
 
-function updateScanChoice(event: Event, field: "packageId" | "drone", value?: string) {
-  const source = event.currentTarget;
-  if (!(source instanceof HTMLElement)) return;
-  const root = source.getRootNode();
-  const form = root instanceof ShadowRoot ? root.querySelector("dimac-request-form[type=woningscan]") : null;
-  const selector = field === "packageId" ? `input[name="packageId"][value="${value}"]` : 'input[name="drone"]';
-  const target = form?.shadowRoot?.querySelector<HTMLInputElement>(selector);
-  if (!target) throw new Error("Woningscan request controls are unavailable.");
-  target.checked = field === "drone" && source instanceof HTMLInputElement ? source.checked : true;
-  target.dispatchEvent(new Event("change", { bubbles: true }));
-  if (field === "packageId") form?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function scanProductCard(source: ScanProduct) {
-  const product = presentProduct(source);
-  return html`
-    <article class="product-card product-card--large" id=${product.id}>
-      <div class="product-card__top"><span class="eyebrow">${product.shortTitle}</span><small>${product.delivery === "online" ? "Online" : "Ter plaatse"}</small></div>
-      <p class="product-card__tagline">${product.tagline}</p>
-      <h3>${formatPrice(product)}${product.price ? html` <small>${VAT_LABEL}</small>` : ""}</h3>
-      <p class="product-card__price-note">${product.priceNote ?? ""}</p>
-      ${product.availability === "coming_soon" ? html`<p class="product-card__availability">Binnenkort beschikbaar</p>` : ""}
-      <div class="product-card__details">
-        <p>${product.description}</p>
-        ${product.availability === "coming_soon" ? html`<p class="eyebrow">Voorzien</p>` : ""}
-        <ul>${repeat(product.items, (item) => item, (item) => html`<li>${item}</li>`)}</ul>
-        ${product.excludes.length ? html`<p class="eyebrow">Niet inbegrepen</p><ul class="product-card__excludes">${product.excludes.map((item) => html`<li>${item}</li>`)}</ul>` : ""}
-        ${product.note ? html`<p class="product-card__note">${product.note}</p>` : ""}
-        <p class="product-card__audience">${product.audience}</p>
-      </div>
-      ${product.availability === "coming_soon" ? html`<button class="button button--outline" type="button" disabled>Binnenkort beschikbaar</button>` : product.delivery === "ter-plaatse"
-        ? html`<button class="button button--outline" data-scan-package=${product.id} type="button" aria-pressed="false" @click=${(event: Event) => updateScanChoice(event, "packageId", product.id)}>${product.cta} <span aria-hidden="true">→</span></button>`
-        : button(product.ctaTo ?? "/woningscan/quickscan", product.cta, true)}
-    </article>
-  `;
-}
 @customElement("dimac-page-woningscan")
-class DimacPageWoningscan extends PublicElement {
+class DimacPageWoningscan extends V11Element {
+  static get styles() { return v11Sheets("v11"); }
+  protected readonly background = V11_BACKGROUNDS.woningscan;
+
   render() {
+    const turn = icon("M7 5C3 6 1 8 1 11c0 3 4 5 10 5h4m-3-3 3 3-3 3M17 5c4 1 6 3 6 6 0 1-1 2-2 3");
+    const footNav = html`${action("woning", "Voorbeeldwoning")}${action("pakketten", "Vergelijk scans")}${action("aanpak", "Onze aanpak")}`;
+    return html`
+    <div class="v11root"><div class="v11 deep rpage blue">
+      <header>${brandBall("DIMAC — naar het keuzescherm")}<div id="rnav"><a class="wideScan" href=${paths.renovations}>Renovaties</a>${action("aanpak", "Onze aanpak", "wideScan")}${action("pakketten", "Vergelijk scans")}<button id="sContact">Contact</button><a class="cta wideScan" href=${paths.quickscan} @click=${() => track("woningscan_click", { page_type: "woningscan", cta_label: "Menu Quickscan" })}>Quickscan ${rise}</a></div></header>
+      <div id="detail">
+ <section class="scan10" id="woning">
+  <div class="first11"><div class="scanIntro">${label("DIMAC Woningscan")}
+   <h1 tabindex="-1">Hoe staat de <br><em>woning ervoor?</em></h1>
+   <p><span class="introAsk11">Een woning op het oog of plannen voor uw eigen huis? </span>Draai de woning en kies een plusje om te zien wat we controleren.</p>
+  </div>
+  <div class="model10" role="group" aria-label="Draaibare voorbeeldwoning">
+   <div class="modes10"><button aria-pressed="true" data-mode="0">Buiten</button><button aria-pressed="false" data-mode="1">Binnen</button></div>
+   <div class="orbit10" tabindex="0" role="slider" aria-label="Woning draaien" aria-valuemin="0" aria-valuemax="359" aria-valuenow="347" aria-describedby="hint10">
+    <canvas width="1088" height="912" class="house10" aria-hidden="true"></canvas>
+   </div>
+   <div class="pins10"></div>
+   <div class="rotate10"><button class="circle" aria-label="Woning naar links draaien" data-turn="-1">${left}</button>
+   <span id="hint10">${turn} Sleep om te draaien</span><button class="circle" aria-label="Woning naar rechts draaien" data-turn="1">${arrow}</button></div>
+  </div>
+  <button class="read11" aria-controls="reading10">Bekijk dit controlepunt ${down}</button></div><div class="reading10" id="reading10">
+   <div class="rTop"><span id="count10">Controlepunt 01 / 13</span><span class="rArrows"><button aria-label="Vorig controlepunt" data-jump="-1">${left}</button><button aria-label="Volgend controlepunt" data-jump="1">${arrow}</button></span></div>
+   <div class="readSel"><h3></h3>${down}<select aria-label="Kies een controlepunt"></select></div>
+   <div aria-live="polite" aria-atomic="true"><span class="sr"></span><p></p></div>
+  </div>
+  <div class="scanCtas ctas"><a class="cta" href=${paths.quickscan} @click=${() => track("woningscan_click", { page_type: "woningscan", cta_label: "Start de gratis Quickscan" })}>Start de gratis Quickscan ${rise}</a>${action("pakketten", html`Vergelijk scans ${down}`, "thin")}</div>
+ </section>
+ <section class="scanCompare wrap split5" id="pakketten"><span id="meer"></span><div>${label("Vergelijk scans")}<h2>Welke scan <em>past bij u?</em></h2><p>De gratis Quickscan vertrekt van uw antwoorden. Bij een plaatsbezoek bekijken we wat zichtbaar en bereikbaar is. De voorbeeldwoning toont mogelijke controlepunten. We breken niets open.</p></div><div>
+ ${PRODUCTS.map((product, i) => this.product(presentProduct(product), i === 0))}
+ <small>Prijzen ${VAT_LABEL}. Bij een plaatsbezoek in Limburg of Vlaams-Brabant kunt u voor ${formatEuro(DRONE_OPTION.price)} extra het dak met een drone laten bekijken. ${DRONE_OPTION.condition}</small></div></section>
+ ${story(true, action("pakketten", html`Vergelijk de scans ${arrow}`, "cta"))}${facts()}
+ <section class="wrap split5" id="verwachtingen"><div>${label("Goed om te weten")}<h2>Wat mag u <em>verwachten?</em></h2><p>De Woningscan is een visuele, niet-destructieve screening van de woning, uitgevoerd vanuit praktische bouwervaring. U krijgt een helder beeld van zichtbare vaststellingen en prioriteiten. Gebreken kunnen daarmee niet uitgesloten worden.</p></div><ul class="plain11">${expectations.map((item) => html`<li>${item}</li>`)}</ul></section>
+ <section class="wrap split5" id="vragen"><div>${label("Veelgestelde vragen")}<h2>Wat wilt u nog <em>weten?</em></h2></div><div>${rows(faq(), true)}</div></section>
+ <section class="scanExit"><div>${label("DIMAC Renovaties")}<h2>Al concrete <em>renovatieplannen?</em></h2><p>U kiest zelf wie de werken uitvoert. Wilt u uw plannen met ons bespreken? We komen vrijblijvend ter plaatse.</p><a class="cta" href=${paths.renovations}>Ontdek onze renovaties ${arrow}</a></div>${photo("reno")}</section>
+ <div class="legacy11"><dimac-request-form id="aanvraag" type="woningscan"></dimac-request-form></div>
+ ${footer(footNav)}
+      </div>
+      ${infoDialog()}
+    </div></div>`;
+  }
+
+  private product(product: ScanProduct, open: boolean) {
+    const copy = compareCopy[product.id];
+    const soon = product.availability === "coming_soon" || !product.ctaTo;
+    return html`<details ?open=${open}><summary>${copy?.title ?? product.shortTitle}<span>${formatPrice(product)}</span></summary><p>${copy?.text ?? product.summary}</p>${soon
+      ? html`<p class="soon11">Binnenkort beschikbaar</p>`
+      : product.delivery === "ter-plaatse"
+        ? html`<a class="thin" href=${product.ctaTo!} data-package=${product.id}>${product.cta} ${rise}</a>`
+        : html`<a class="thin" href=${product.ctaTo!} @click=${() => track("woningscan_click", { page_type: "woningscan", cta_label: product.cta, item_id: product.id })}>${product.cta} ${rise}</a>`}</details>`;
+  }
+
+  /** The existing request module (below the fold) loads right after the first render. */
+  private requestForm?: Promise<unknown>;
+
+  /** Same choice as the cards on the previous page made: tick the package in the existing request form and go there. */
+  private async choosePackage(id: string) {
+    await this.requestForm;
+    const form = this.need("dimac-request-form");
+    const radio = form.shadowRoot?.querySelector<HTMLInputElement>(`input[name="packageId"][value="${id}"]`);
+    if (!radio) throw new Error("Woningscan request controls are unavailable.");
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+    this.jumpTo("aanvraag");
+  }
+
+  protected async mounted(signal: AbortSignal) {
     track("woningscan_view", { page_type: "woningscan" });
     const { rapport, pakket } = parseScanParams(new URLSearchParams(location.search));
     if (rapport) track("woningscan_quickscan_referral", { page_type: "woningscan", item_id: pakket ?? undefined });
-    return html`
-    ${hero("DIMAC Woningscan", "Van een eerste online inzicht tot een uitgebreide woninginspectie.", "Een woning kopen of renoveren? DIMAC helpt u om de bouwtechnische aandachtspunten en mogelijke renovatiebehoeften beter te begrijpen. Begin gratis online of kies voor een professionele inspectie ter plaatse.", html`<p>DIMAC voert vanuit Diest Woningscans uit in Limburg en Vlaams-Brabant.</p><div class="page-hero__actions button-row">${button("#pakketten", "Vergelijk de vier mogelijkheden")}${button("/woningscan/quickscan", "Start de gratis Quickscan", true)}</div>`)}
-    <dimac-scan-situations></dimac-scan-situations>
-    ${section("Inhoud", "Wat bekijken we tijdens een bouwtechnische Woningscan?", html`
-      <p class="section-lead">Tijdens een visuele inspectie ter plaatse bekijken we onder meer deze onderdelen:</p>
-      <div class="checks-grid">${["Dak en zichtbare dakonderdelen", "Gevels en buitenschil", "Vochtproblemen", "Ramen en buitenschrijnwerk", "Isolatie, voor zover visueel beoordeelbaar", "Zichtbare elektrische installatieonderdelen", "Sanitair en zichtbare leidingen", "Verwarming en technische installaties", "Vloeren, muren en plafonds", "Algemene afwerking", "Zichtbare scheurvorming en vervormingen", "Etc"].map((item, index) => html`<div><span>${String(index + 1).padStart(2, "0")}</span>${item}</div>`)}</div>
-      <p class="fine-print">Wat we kunnen beoordelen, hangt ook af van de bereikbaarheid en zichtbaarheid van de verschillende onderdelen. Indien u twijfelt over de staat van het dak kan een drone inspectie nuttig zijn.</p>
-    `, "section--warm scan-contents")}
-    <section id="pakketten" class="scan-packages section--warm"><div class="site-wide">
-      <header class="section-heading"><span class="eyebrow">Pakketten</span><h2>Welke Woningscan past bij uw plannen?</h2>
-        <p>Vier mogelijkheden, afgestemd op de informatie die u nodig heeft. Alle prijzen ${VAT_LABEL}.</p></header>
-      <div class="scan-product-group"><h3>Online — zelf inzicht verkrijgen</h3><div class="product-grid product-grid--two">${repeat(ONLINE_PRODUCTS, (product) => product.id, scanProductCard)}</div></div>
-      <div class="scan-product-group"><h3>Ter plaatse — professionele inspectie</h3><div class="product-grid product-grid--two">${repeat(PHYSICAL_PRODUCTS, (product) => product.id, scanProductCard)}</div>
-        <label class="drone-option"><input type="checkbox" data-scan-drone @change=${(event: Event) => updateScanChoice(event, "drone")} /><span>Optioneel bij een inspectie ter plaatse: ${DRONE_OPTION.name.toLowerCase()} <strong>+${formatEuro(DRONE_OPTION.price)} ${VAT_LABEL}</strong><small>${DRONE_OPTION.text} ${DRONE_OPTION.condition}</small></span></label>
-      </div>
-      <div class="scan-comparison"><h3>De vier mogelijkheden naast elkaar</h3><p>Het verschil tussen Woningscan en Woningscan Plus: Plus biedt een uitgebreidere beoordeling, fotodocumentatie, een gedetailleerder rapport en meer aandacht voor renovatieplanning en samenhang.</p>
-        <div><table><thead><tr><th>Kenmerk</th>${PRODUCTS.map((product) => html`<th scope="col">${product.shortTitle}</th>`)}</tr></thead><tbody>${[
-          ["Prijs", "Gratis", formatEuro(getProduct("online-budgetindicator")!.price), formatEuro(getProduct("woningscan")!.price), formatEuro(getProduct("woningscan-plus")!.price)],
-          ["Uitvoering", "Online", "Online", "Ter plaatse", "Ter plaatse"],
-          ["Renovatiebarometer", "Ja", "Nee", "Nee", "Nee"],
-          ["Inspectie door DIMAC", "Nee", "Nee", "Ja", "Ja"],
-          ["Digitaal rapport", "Ja", "In ontwikkeling", "Beknopt", "Uitgebreider"],
-          ["Budgetindicatie", "Nee", "In ontwikkeling", "Nee", "Nog te bevestigen"],
-          ["Fotodocumentatie", "Nee", "Nee", "Nee", "Ja"],
-          ["Renovatieaanbevelingen", "Ja", "Nee", "Prioriteiten", "Ja"],
-          ["Logische renovatievolgorde", "Nee", "Nee", "Nee", "Ja"],
-          ["Beschikbaar", "Ja", "Binnenkort", "Ja", "Ja"],
-        ].map(([label, ...values]) => html`<tr><th scope="row">${label}</th>${values.map((value) => html`<td>${value}</td>`)}</tr>`)}</tbody></table></div>
-      </div>
-    </div></section>
-    <dimac-request-form id="aanvraag" type="woningscan"></dimac-request-form>
-    ${section("Verloop", "Hoe verloopt een Woningscan?", html`<ol class="scan-steps">${[
-      ["Kies uw Woningscan", "Selecteer Woningscan of Woningscan Plus en voeg eventueel de drone-dakscreening toe."],
-      ["Plan het woningbezoek", "Na uw aanvraag stemmen we de locatie en een geschikt bezoekmoment af."],
-      ["Visuele inspectie ter plaatse", "We bekijken de woning en brengen de zichtbare aandachtspunten volgens het gekozen pakket in kaart."],
-      ["Ontvang uw digitaal rapport", "U ontvangt de afgesproken rapportage en gebruikt de bevindingen om uw volgende stappen te bepalen."],
-    ].map(([title, text], index) => html`<li><span>${index + 1}.</span><h3>${title}</h3><p>${text}</p></li>`)}</ol>`)}
-    ${section("Werkgebied", "Woningscan in Limburg en Vlaams-Brabant", html`<div class="scan-columns"><p>DIMAC voert vanuit Diest bouwtechnische Woningscans uit bij kandidaat-kopers en eigenaars in Limburg en Vlaams-Brabant. Of u nu een woning overweegt te kopen of renovatieplannen heeft voor uw huidige woning: met een Woningscan krijgt u meer inzicht in de zichtbare bouwtechnische aandachtspunten en de stappen die mogelijk volgen.</p><p>Een Woningscan kan ook vóór aankoop, mits toestemming voor toegang tot het pand. De praktische planning stemmen we af op de ligging van de woning en de gekozen Woningscan. Ook een <a class="text-link" href="/totaalrenovaties">totaalrenovatie</a> kan DIMAC achteraf beoordelen, zonder verplichting.</p></div>`, "section--warm")}
-    ${section("Goed om te weten", "Wat mag u van een Woningscan verwachten?", html`<div class="scan-columns scan-columns--expectations"><p>De Woningscan is een visuele, niet-destructieve screening van de woning, uitgevoerd vanuit praktische bouwervaring. U krijgt een helder beeld van zichtbare vaststellingen en prioriteiten. Gebreken kunnen daarmee niet uitgesloten worden.</p><ul>${["Geen destructief onderzoek", "Geen garantie dat verborgen gebreken ontdekt worden", "Geen vervanging van wettelijke keuringen of het EPC", "Geen vervanging van een verplicht asbestattest", "Geen gespecialiseerde stabiliteitsstudie of architectenonderzoek", "Geen bindende renovatieofferte of vastgoedwaardebepaling"].map((item) => html`<li><span aria-hidden="true"></span><span>${item}</span></li>`)}</ul></div>`)}
-    ${section("Veelgestelde vragen", "Veelgestelde vragen over een Woningscan", html`
-      <div class="faq-list">
-        ${[
-          ["Wat is het verschil tussen de Quickscan en de online budgetraming?", "De gratis Quickscan geeft een renovatiebarometer en aandachtspunten op basis van uw antwoorden, zonder bedragen. De online budgetraming wordt een betalende online dienst die een indicatie geeft van het mogelijke renovatiebudget."],
-          ["Wat kost een online budgetraming?", `${formatEuro(getProduct("online-budgetindicator")!.price)} ${VAT_LABEL}, als eenmalige online budgetraming.`],
-          ["Wanneer is de online budgetraming beschikbaar?", "De online budgetraming is in ontwikkeling en binnenkort beschikbaar. Er is nog geen datum vastgelegd; bestellen is nog niet mogelijk."],
-          ["Wat is het verschil tussen een online analyse en een inspectie ter plaatse?", "Een online analyse steunt op de informatie die u zelf opgeeft. Bij een Woningscan bekijkt een DIMAC-deskundige de woning ter plaatse. Een online analyse biedt daardoor niet dezelfde zekerheid als een plaatsbezoek."],
-          ["Wat kost een Woningscan?", `Een Woningscan kost ${formatEuro(getProduct("woningscan")!.price)} ${VAT_LABEL}.`],
-          ["Wat kost Woningscan Plus?", `Woningscan Plus kost ${formatEuro(getProduct("woningscan-plus")!.price)} ${VAT_LABEL}.`],
-          ["Wat krijg ik extra bij Woningscan Plus?", "Een uitgebreidere beoordeling, fotodocumentatie van relevante vaststellingen, gedetailleerdere aandachtspunten, prioriteiten en aanbevelingen, een logische renovatievolgorde en een uitgebreider digitaal rapport."],
-          ["Krijg ik automatisch een renovatiekostenraming?", "Nee. Woningscan en Woningscan Plus bevatten standaard geen uitgebreide kostenraming. Voor een online indicatie van het renovatiebudget komt de afzonderlijke online budgetraming beschikbaar."],
-          ["Kan ik een Woningscan laten uitvoeren vóór de aankoop?", "Ja, bij voorkeur voordat u een bindend bod uitbrengt, mits de eigenaar of makelaar toestemming geeft en het pand praktisch toegankelijk is."],
-          ["Kan ik een drone-dakscreening toevoegen?", `Ja, bij Woningscan en Woningscan Plus voor +${formatEuro(DRONE_OPTION.price)} ${VAT_LABEL}. Niet bij de online producten. ${DRONE_OPTION.condition}`],
-          ["Vervangt de Woningscan een wettelijke keuring?", "Nee. De Woningscan is een visuele, niet-destructieve screening. Ze vervangt geen wettelijke keuring, EPC, asbestattest, stabiliteitsstudie of architectenonderzoek."],
-          ["Ben ik verplicht DIMAC voor mijn renovatie in te schakelen?", "Nee. Elke Woningscan is een zelfstandige dienst. U gebruikt het advies, ongeacht wie later de werken uitvoert."],
-        ].map(([question, answer], index) => html`<details name="woningscan-faq" ?open=${index === 0}><summary>${question}${faqChevron}</summary><p>${answer}</p></details>`)}
-      </div>
-    `, "section--warm")}
-    `;
+    dockFromChoice(this, "scan", signal);
+    const { show } = wireInfoDialog(this, signal);
+    this.need("#sContact").addEventListener("click", () => show(false), { signal });
+    this.all<HTMLAnchorElement>("[data-package]").forEach((link) => link.addEventListener("click", (event) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      void this.choosePackage(link.dataset.package!);
+    }, { signal }));
+    this.requestForm = import("../elements/request-form");
+    const [{ runMotion, wirePage }] = await Promise.all([import("../v11/motion"), this.requestForm]);
+    if (signal.aborted) return;
+    wirePage(this, signal);
+    runMotion(this, true, signal);
+    // Een adres met #aanvraag of #pakketten komt pas na het laden van de aanvraagmodule op de juiste plaats.
+    if (location.hash) this.root.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+
+    // De woning (WebGL met CPU-terugval) laadt als aparte module, zodat de pagina zelf licht blijft.
+    const { checks10, exterior10, mountHouse10 } = await import("../v11/house11.js");
+    if (signal.aborted) return;
+    renderInto(html`${checks10.map(([name], i) => html`<button hidden class="point10" aria-label=${name} title=${name} aria-pressed="false" aria-controls="reading10" data-cp=${i}><span>${plus}</span></button>`)}`, this.need<HTMLElement>(".pins10"));
+    const group = (title: string, from: number, to: number) => html`<optgroup label=${title}>${checks10.slice(from, to).map(([name], i) => html`<option value=${from + i}>${name}</option>`)}</optgroup>`;
+    renderInto(html`${group("Buiten", 0, exterior10)}${group("Binnen", exterior10, checks10.length)}`, this.need<HTMLElement>(".readSel select"));
+    const texture = new Image();
+    texture.decoding = "async";
+    texture.src = pic("scan");
+    mountHouse10(this.root, signal, texture);
   }
 }
-

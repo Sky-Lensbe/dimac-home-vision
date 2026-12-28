@@ -90,7 +90,8 @@ export default {
         ].join("\n");
       },
     },
-    json(),
+    // Compact: de gegevensbestanden reizen mee in het eerste JavaScript van een pagina.
+    json({ compact: true }),
     {
       name: "page-preload-manifest",
       generateBundle(_options, bundle) {

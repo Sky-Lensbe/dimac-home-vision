@@ -367,3 +367,15 @@
  .rpage .rotate10 span {gap:.4em;font-size:.81rem;white-space:nowrap}
  .rpage .rotate10 span svg {width:20px}
 }
+
+/* DIMAC-integratie: onderdelen die het ontwerp niet had maar die op de site moeten blijven. */
+.rpage .plain11{list-style:none;margin:0;padding:0}
+.rpage .plain11 li{border-top:1px solid var(--hair);padding:1.1em 0;font-size:clamp(1rem,1.19vw,1.26rem);line-height:1.5;color:var(--sub)}
+.rpage .plain11 li:last-child{border-bottom:1px solid var(--hair)}
+.rpage .soon11{font-size:.95rem;font-weight:690;letter-spacing:.04em;padding-bottom:1.4rem}
+.rpage #detail #meer{position:absolute}
+/* De bestaande aanvraagmodule houdt haar eigen vormgeving; alleen overgeërfde tekstkenmerken worden hersteld. */
+.legacy11{display:block;background:#fff;color:#1c1e22;font-weight:400;letter-spacing:normal;line-height:1.5;font-size:16px;text-align:left;font-kerning:auto}
+#request #formStatus{color:#982b0b;font-size:.95rem}
+#request #formStatus:empty{display:none}
+#request .demo a,.rpage #thanks a{border-bottom:1px solid currentColor}

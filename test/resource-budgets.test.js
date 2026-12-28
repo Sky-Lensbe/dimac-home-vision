@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { jsPDF } from 'jspdf';
 import { imageInfo } from './lib/image-info.js';
 import {
-  BRAND_BUDGETS, FONT_BUDGETS, IMAGE_RULES, PDF_BUDGETS, UNREFERENCED_ALLOWED, WEB_PHOTO_TOTAL_MAX_BYTES,
+  BRAND_BUDGETS, FONT_BUDGETS, IMAGE_RULES, PDF_BUDGETS, UNREFERENCED_ALLOWED, V11_MEDIA_TOTAL_MAX_BYTES, WEB_PHOTO_TOTAL_MAX_BYTES,
 } from '../scripts/resource-budgets.js';
 import { BRAND } from '../supabase/functions/_shared/brand/assets.js';
 import { composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
@@ -30,7 +30,8 @@ async function walk(dir) {
   return out;
 }
 
-const productionFiles = [...await walk('src/assets'), ...await walk('public')];
+// src/media bevat de beelden en lettertypen van het V11-ontwerp; ze vallen onder dezelfde bewaking.
+const productionFiles = [...await walk('src/assets'), ...await walk('src/media'), ...await walk('public')];
 const imageFiles = productionFiles.filter((file) => /\.(png|jpe?g|webp|avif|gif|svg|bmp|tiff?)$/i.test(file));
 const sourceFiles = [
   ...(await walk('src')).filter((file) => /\.(ts|js|json|css)$/.test(file) && !file.endsWith('.asset.json')),
@@ -42,7 +43,7 @@ const allSource = [...sources.values()].join('\n');
 const projects = JSON.parse(sources.get('src/projects.json'));
 
 test('elke afbeelding valt in een categorie en blijft binnen grootte, resolutie en formaat', async () => {
-  let photoTotal = 0;
+  let photoTotal = 0, v11Total = 0;
   for (const file of imageFiles) {
     const rule = IMAGE_RULES.find((item) => item.match.test(file));
     assert.ok(rule, `${file}: geen categorie in scripts/resource-budgets.js. Optimaliseer het bestand en wijs een budget toe.`);
@@ -56,8 +57,10 @@ test('elke afbeelding valt in een categorie en blijft binnen grootte, resolutie 
     if (rule.alpha) assert.ok(info.alpha, `${file}: PNG zonder transparantie; gebruik WebP of JPEG`);
     else assert.equal(info.alpha, false, `${file}: transparantie is hier niet functioneel nodig`);
     if (rule.category === 'webfoto' || rule.category === 'projectkaart 640 px') photoTotal += bytes.length;
+    if (rule.category.startsWith('V11 ')) v11Total += bytes.length;
   }
   assert.ok(photoTotal <= WEB_PHOTO_TOTAL_MAX_BYTES, `alle webfoto's samen: ${kb(photoTotal)}, maximaal ${kb(WEB_PHOTO_TOTAL_MAX_BYTES)}`);
+  assert.ok(v11Total <= V11_MEDIA_TOTAL_MAX_BYTES, `alle V11-beelden samen: ${kb(v11Total)}, maximaal ${kb(V11_MEDIA_TOTAL_MAX_BYTES)}`);
 });
 
 test('lettertypen: alleen de bekende, begrensde bestanden', async () => {
@@ -106,9 +109,13 @@ test('afbeeldingen onder de vouw laden uitgesteld; alleen de eerste beelden lade
     if (!file.startsWith('src/frontend/') || /quickscan-report\d*\.ts$|brand\.ts$/.test(file)) continue;
     for (const [tag] of text.matchAll(/<img\b[^>]*>/gs)) if (!tag.includes('loading="lazy"')) eager.push(`${file}: ${tag.slice(0, 60)}`);
   }
-  // De startfoto en de projectcover zijn het eerste zichtbare beeld en horen direct te laden.
-  assert.equal(eager.length, 2, `onverwachte direct ladende afbeeldingen:\n${eager.join('\n')}`);
-  assert.ok(eager.some((item) => item.includes('home-hero__image')) && eager.some((item) => item.includes('project-detail.ts')));
+  // Alleen het eerste zichtbare beeld van een pagina laadt direct: de twee fotokeuzes van het V11-keuzescherm,
+  // de hoofdfoto van een V11-renovatiepagina (firstPhoto) en de projectcover. Al het andere laadt uitgesteld.
+  const expected = ['pages/home.ts', 'pages/home.ts', 'v11/site.ts', 'pages/project-detail.ts'];
+  assert.equal(eager.length, expected.length, `onverwachte direct ladende afbeeldingen:\n${eager.join('\n')}`);
+  for (const file of new Set(expected)) {
+    assert.equal(eager.filter((item) => item.startsWith(`src/frontend/${file}:`)).length, expected.filter((item) => item === file).length, `direct ladende afbeeldingen in ${file}`);
+  }
 });
 
 test('merkassets op het CDN blijven binnen hun budget', () => {

@@ -360,3 +360,6 @@ header .brand{
 .v11:not(.deep){height:var(--height)}
 #keuze:focus{outline:none}
 
+dialog .legal11{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:1.6rem;font-size:.875rem;opacity:.85}
+dialog .legal11 a{border-bottom:1px solid currentColor}
+dialog a.solid{margin-top:1.7rem}

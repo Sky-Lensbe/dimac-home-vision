@@ -1,6 +1,26 @@
 import { BRAND, brandAssetUrl } from "../supabase/functions/_shared/brand/assets.js";
 import { cp, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { V11_BACKGROUNDS, V11_BOOT_STYLE_ID, V11_FONT_CSS, V11_FONT_STYLE_ID } from "../src/frontend/v11/fonts.js";
 import path from "node:path";
+
+/** Elke categorie en elke dienst van de V11-renovatiepagina's krijgt een eigen adres, titel en beschrijving. */
+export function renovationRoutes(catalog) {
+  if (!Array.isArray(catalog?.categories)) throw new Error("Invalid renovation catalog.");
+  const routes = [];
+  const slugs = new Set();
+  const add = (slug, title, description) => {
+    if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slugs.has(slug)) throw new Error(`Invalid or duplicate renovation slug: ${slug}`);
+    if (typeof title !== "string" || !title.trim() || typeof description !== "string" || !description.trim()) throw new Error(`Invalid renovation page: ${slug}`);
+    slugs.add(slug);
+    routes.push({ slug, title: `${title} | DIMAC`, description });
+  };
+  for (const category of catalog.categories) {
+    add(category.slug, category.name, category.intro);
+    if (!Array.isArray(category.services)) throw new Error(`Invalid renovation category: ${category.slug}`);
+    for (const service of category.services) add(service.slug, service.title, service.text);
+  }
+  return routes;
+}
 
 export default function frontendSite(discoveredPages, buildConfig) {
   return { name: "frontend-site", writeBundle: () => buildSite(discoveredPages, buildConfig) };
@@ -10,10 +30,12 @@ async function buildSite(discoveredPages, config) {
   const siteManifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
   const { siteUrl, allowIndexing } = config;
   await mkdir("dist/frontend", { recursive: true });
-  for (const name of ["pages", "forms", "quickscan", "admin"]) {
+  for (const name of ["pages", "forms", "quickscan", "admin", "v11-base", "v11-pages", "v11-motion"]) {
     await cp(`src/frontend/${name}.css`, `dist/frontend/${name}.css`);
   }
   await cp("src/assets", "dist/assets", { recursive: true });
+  // Beelden en lettertypen van het V11-ontwerp: eigen map met een eigen budget (scripts/resource-budgets.js).
+  await cp("src/media", "dist/media", { recursive: true });
   await cp("public", "dist", { recursive: true, force: true });
   await writeFile("dist/manifest.json", JSON.stringify({
     id: "/", name: "Dimac", short_name: "Dimac", lang: "nl-BE",
@@ -85,6 +107,20 @@ async function buildSite(discoveredPages, config) {
     });
   }
 
+  const renovationPage = discoveredPages.find((page) => page.name === "renovaties" && !page.kind);
+  if (renovationPage) {
+    const catalog = JSON.parse(await readFile("src/data/renovaties.json", "utf8"));
+    for (const route of renovationRoutes(catalog)) {
+      pages.push({
+        ...renovationPage,
+        output: `${renovationPage.url.slice(1)}/${route.slug}/index.html`,
+        url: `${renovationPage.url}/${route.slug}`,
+        title: route.title,
+        description: route.description,
+      });
+    }
+  }
+
   const outputs = new Set();
   for (const page of pages) {
     if (outputs.has(page.output)) throw new Error(`Duplicate page output: ${page.output}`);
@@ -110,6 +146,8 @@ async function buildSite(discoveredPages, config) {
     const canonical = escapeHtml(`${siteUrl}${page.url}`);
     const needsForms = page.needsForms;
     const css = page.style;
+    const v11Sheets = { "v11-home": ["v11-base", "v11-pages"], v11: ["v11-base", "v11-pages", "v11-motion"] };
+    const v11 = Object.hasOwn(v11Sheets, css);
     const head = [
       '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
       '<meta name="theme-color" content="#f7f5f1" />',
@@ -130,17 +168,23 @@ async function buildSite(discoveredPages, config) {
         root.replaceChildren(message, retry);
       }, true);
     </script>`,
-      '<link rel="preload" href="/assets/fonts/DimacDisplay-Medium-latin.woff2" as="font" type="font/woff2" crossorigin />',
+      ...(v11 ? [] : ['<link rel="preload" href="/assets/fonts/DimacDisplay-Medium-latin.woff2" as="font" type="font/woff2" crossorigin />']),
+      ...(v11 ? [
+        `<link rel="preload" href="/media/v11/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin />`,
+        `<style id="${V11_FONT_STYLE_ID}">${V11_FONT_CSS}</style>`,
+        // Geen witte flits vóór het ontwerp verschijnt; de pagina neemt de achtergrond over en verwijdert deze regel.
+        `<style id="${V11_BOOT_STYLE_ID}">html,body{background:${V11_BACKGROUNDS[page.name] ?? V11_BACKGROUNDS.renovaties}}</style>`,
+      ] : []),
       ...(page.name === "home"
         ? [
-            '<link rel="preload" href="/assets/hero-living-desktop.avif" as="image" type="image/avif" media="(min-width: 1024px)" fetchpriority="high" />',
-            '<link rel="preload" href="/assets/hero-living-web.avif" as="image" type="image/avif" media="(max-width: 1023px)" fetchpriority="high" />',
+            '<link rel="preload" href="/media/v11/keuze-renoveren.webp" as="image" type="image/webp" fetchpriority="high" />',
+            '<link rel="preload" href="/media/v11/keuze-woningscan.webp" as="image" type="image/webp" fetchpriority="high" />',
           ]
         : []),
       ...entry.imports.map(
         (href) => `<link rel="modulepreload" href="${escapeHtml(href)}" />`,
       ),
-      ...(needsForms ? ["forms", css] : [css]).map(
+      ...(v11 ? [...v11Sheets[css], ...(needsForms ? ["forms", "pages"] : [])] : needsForms ? ["forms", css] : [css]).map(
         (name) =>
           `<link rel="preload" href="/frontend/${name}.css" as="fetch" crossorigin="anonymous" />`,
       ),

@@ -32,7 +32,7 @@ function loadStyle(name: StyleName): Promise<CSSStyleSheet> {
 /** V11 pages bring their own header and footer; the shell only needs a neutral <main>. */
 const v11Shell = new CSSStyleSheet();
 v11Shell.replaceSync(":host{display:block}main{display:block;outline:none}");
-const V11_SHEETS: Record<"v11" | "v11-home", V11Sheet[]> = { "v11-home": ["v11-base"], v11: ["v11-base", "v11-pages", "v11-motion"] };
+const V11_SHEETS: Record<"v11" | "v11-home", V11Sheet[]> = { "v11-home": ["v11-base", "v11-pages"], v11: ["v11-base", "v11-pages", "v11-motion"] };
 export const isV11 = (name: RouteStyle): name is "v11" | "v11-home" => name === "v11" || name === "v11-home";
 
 export async function loadRouteStyles(name: RouteStyle, needsForms = true) {

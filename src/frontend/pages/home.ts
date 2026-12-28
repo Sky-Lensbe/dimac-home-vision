@@ -6,7 +6,7 @@
 import { COMPANY } from "../../lib/constants";
 import { customElement, html } from "../shared";
 import { V11Element, brandBall, handoff, icon, infoDialog, paths, reduced, telIcon, v11Sheets, wireInfoDialog } from "../v11/core";
-import { pic } from "../v11/data";
+import { pic } from "../v11/media";
 import { V11_BACKGROUNDS } from "../v11/fonts.js";
 
 export const page = { path: "/", title: "DIMAC — Renoveren of een woningscan?", description: "Wilt u renoveren of inzicht in een woning? DIMAC renoveert woningen in Limburg en Vlaams-Brabant en brengt met de Woningscan in kaart hoe een woning ervoor staat.", style: "v11-home" };
