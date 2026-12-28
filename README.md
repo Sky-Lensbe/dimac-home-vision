@@ -22,8 +22,9 @@ npm install
 npm run dev
 ```
 
-`npm run build` bouwt de site in `dist/`; `npm run preview` serveert de build
-lokaal. De tests gebruiken de ingebouwde Node.js-testmodules:
+Elke Rollup-build verwijdert eerst de volledige `dist/`-map en bouwt de site
+opnieuw; bewaar daar dus geen eigen bestanden. `npm run preview` serveert de
+build lokaal. De tests gebruiken de ingebouwde Node.js-testmodules:
 
 ```sh
 npm test

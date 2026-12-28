@@ -1,5 +1,6 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { loadEnvFile } from "node:process";
 import json from "@rollup/plugin-json";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
@@ -50,6 +51,12 @@ export default {
     assetFileNames: "[name]-[hash][extname]",
   },
   plugins: [
+    {
+      name: "clean-dist",
+      buildStart() {
+        return rm(path.resolve("dist"), { recursive: true, force: true });
+      },
+    },
     {
       name: "build-constants",
       resolveId(source, importer) {

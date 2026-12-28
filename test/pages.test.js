@@ -109,9 +109,17 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.ok(sitemap.includes("https://example.test/projecten/nieuw"));
   assert.ok(!sitemap.includes("/admin/quickscan"));
 
+  await writeFile(path.join(work, "dist/achtergebleven.txt"), "oud");
+  await writeFile(path.join(work, "dist/assets/achtergebleven.jpg"), "oud");
+  await writeFile(path.join(work, "dist/frontend/achtergebleven.js"), "oud");
+  await writeFile(path.join(work, "buiten-dist.txt"), "behouden");
   await unlink(component);
   await writeFile(projects, original);
   await build("true", { SUPABASE_URL: "https://override.example.test", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_override" });
+  for (const file of ["achtergebleven.txt", "assets/achtergebleven.jpg", "frontend/achtergebleven.js"]) {
+    await assert.rejects(read(file), { code: "ENOENT" });
+  }
+  assert.equal(await readFile(path.join(work, "buiten-dist.txt"), "utf8"), "behouden");
   await assert.rejects(read("voorbeeld/proef/index.html"), { code: "ENOENT" });
   await assert.rejects(read("projecten/nieuw/index.html"), { code: "ENOENT" });
   assert.ok(!(await read("sitemap.xml")).includes("/voorbeeld/proef"));
