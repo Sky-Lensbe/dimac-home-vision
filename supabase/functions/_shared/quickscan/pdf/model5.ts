@@ -68,13 +68,18 @@ export function model5(r:QuickscanReport241) {
       next:syndic ? 'Vraag de syndicus naar de laatste verslagen en de geplande werken aan de gemeenschappelijke delen.' : 'Controleer de onbekende punten op de volgende pagina en verzamel de bijbehorende documenten.'});
   }
   const details = r.v241.details;
-  const attention = details.filter(d=>/^X14_Q30_.*_change$|^X14_Q25A?_.*_freq$|^X14_B03_.*_(length|width)$/.test(d.id))
-    .sort((a,b)=>a.id.startsWith('X14_Q30')?-1:b.id.startsWith('X14_Q30')?1:0);
+  // Keep the most relevant observation in each group, regardless of questionnaire order.
   const extra:string[] = [];
-  for (const pattern of [/_change$/,/_freq$/, /_(length|width)$/]) {
-    const d = attention.find(z=>pattern.test(z.id));
-    if (d) extra.push(d.label.split(' · ')[0]+' · '+d.value+(/_(length|width)$/.test(d.id)?' m':''));
-  }
+  const shortLabel = (label:string) => label.split(' · ')[0].split(',')[0].replace('Zichtbare verzakking of doorbuiging','Verzakking of doorbuiging');
+  const observed = (pattern:RegExp, priority:string[]) => {
+    const matches=details.filter(d=>pattern.test(d.id));
+    const selected=priority.map(v=>matches.find(d=>d.value===v)).find(Boolean) ?? matches[0];
+    if(selected)extra.push(shortLabel(selected.label)+' · '+selected.value);
+  };
+  observed(/^X14_Q30_.*_change$/,['Toegenomen','Nog niet duidelijk']);
+  observed(/^X14_Q25A?_.*_freq$/,['Doorlopend','Regelmatig','Soms']);
+  const size=details.find(d=>/^X14_B03_.*_length$/.test(d.id)) ?? details.find(d=>/^X14_B03_.*_width$/.test(d.id));
+  if(size)extra.push(shortLabel(size.label)+(size.id.endsWith('_length')?' · lengte ':' · breedte ')+size.value+' m');
   const actual = (k:string)=>r.v23.facts.find(z=>z.label===k)?.value;
   const type = actual('Woningtype')||'Onbekend';
   const facts = [type==='Gesloten bebouwing'?'Rijwoning':type,actual('Bouwjaar')??actual('Bouwperiode')??'Onbekend', x.X14_m2 ? x.X14_m2+' m²' : actual('Geschatte oppervlakte') || 'Onbekend',(actual('EPC-label')??'Onbekend').replace(/^EPC /,'')];

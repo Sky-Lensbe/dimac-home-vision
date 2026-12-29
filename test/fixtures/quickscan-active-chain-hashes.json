@@ -23,7 +23,7 @@
     "supabase/functions/_shared/quickscan/pdf/art.ts": "d0de409a15f2bdac510feedb3e81895b490e48c20edd025bdbab5666d87b804e",
     "supabase/functions/_shared/quickscan/pdf/historical-frozen.ts": "6b147f570f75fce5c4dfcc7828f91aee2a90c1baf8db92b8941e561ba8ebc9fe",
     "supabase/functions/_shared/quickscan/pdf/insights5.ts": "84ba2c3a11da13634939572744cbcd7f46dbcb29d435371fee7f36d129d711b5",
-    "supabase/functions/_shared/quickscan/pdf/model5.ts": "889ebad1524d64a8f092070e876141258a24a936eada7d78a1844b7d22febd0e",
+    "supabase/functions/_shared/quickscan/pdf/model5.ts": "c4d803ba7e308b16bf7adb315373e7ea95bd5cd24ab3eb14705fe9efa1462499",
     "supabase/functions/_shared/quickscan/pdf/render233.ts": "7f98549a05ca7c5a6efc96f06830da0ce3bd25cd89a741b600eb9ced17bffbcc",
     "supabase/functions/_shared/quickscan/pdf/render234.ts": "44c5b33e003234f4053b6a81481334f65bcf9c5524b35426a72ca50e35a5b009",
     "supabase/functions/_shared/quickscan/pdf/render235.ts": "be699aa4aad0fdad084246618ab1d0ad61fb21809b2eb0b1a697c7c41394d5d7",
