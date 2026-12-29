@@ -27,7 +27,8 @@ Deno.serve(async (req) => {
     // De frontend kan de geactiveerde versies controleren zonder inzending of toegang tot de databank.
     return new Response("ok", { headers: {
       ...corsHeaders,
-      "Access-Control-Expose-Headers": "X-Dimac-Quickscan",
+      "Access-Control-Expose-Headers": "X-Dimac-Quickscan, X-Dimac-Pdf",
+      "X-Dimac-Pdf": "dimac-5.1",
       "X-Dimac-Quickscan": "qs-questions-2.3.7; qs-report-2.4.1",
     } });
   }

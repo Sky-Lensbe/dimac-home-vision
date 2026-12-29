@@ -356,7 +356,7 @@ const deps = {
   assets: { logo: [BRAND.pdf.url], fonts: { serif: ['PlayfairDisplay-Regular.ttf', 'PlayfairDisplay-SemiBold.ttf'], sans: ['Inter-Regular.ttf', 'Inter-SemiBold.ttf'] }, art: { building: ['dimac-gebouw.png'], house: ['dimac-woning.png'] } },
   absoluteUrl: (p) => (/^https?:/.test(p) ? p : `https://www.dimac.be${p}`), withReportRef: (p) => p, formatEuro: (n) => `€${n}`, vatLabel: 'incl. 21% btw',
 };
-const load = async (name) => { assert.ok(pdfAssetFiles[name], `unknown PDF asset ${name}`); return Uint8Array.from(await readFile(path.join(root, pdfAssetFiles[name]))).buffer; };
+const load = async (name) => { if (name.startsWith('/qs5/')) return Uint8Array.from(await readFile(path.join(root, 'public'+name))).buffer; assert.ok(pdfAssetFiles[name], `unknown PDF asset ${name}`); return Uint8Array.from(await readFile(path.join(root, pdfAssetFiles[name]))).buffer; };
 const META = { reportNumber: 'TESTVERSIE', name: 'Fictieve Tester', municipality: 'Diest', date: '2026-12-23T09:00:00.000Z' };
 const pdfText = (bytes) => { const s = Buffer.from(bytes).toString('latin1'); return { pages: (s.match(/\/Type\s*\/Page[^s]/g) ?? []).length, size: bytes.length, head: s.slice(0, 4) }; };
 test('PDF 2.4.1 renders with strict assets for a house and an apartment (fictitious data) and 2.4.0 output is unchanged', async () => {
@@ -709,7 +709,7 @@ test('synthetic cases with free fields: accepted by the prepared server path and
     for (const q of Object.keys(a)) assert.ok(status[q], q);
     const pdf = pdfText(new Uint8Array(await render241(p.report, META, deps, { arrayBuffer: true, strictAssets: true, load })));
     assert.equal(pdf.head, '%PDF');
-    assert.ok(pdf.pages >= 6 && pdf.pages <= 16 && pdf.size < 1_000_000, `${pdf.pages} pages, ${pdf.size} bytes`);
+    assert.ok(pdf.pages === 5 && pdf.size < 1_000_000, `${pdf.pages} pages, ${pdf.size} bytes`);
   }
   assert.equal(cases[0].B09, '7,25');
   assert.equal(composeReport241(cases[0]).v23.facts.find((f) => f.label === 'Bouwjaar').value, '1968');

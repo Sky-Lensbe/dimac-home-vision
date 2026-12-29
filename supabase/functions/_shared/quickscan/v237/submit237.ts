@@ -27,7 +27,7 @@ export function validateAnswers237(value: unknown): { ok: true; answers: Answers
 
 export type Prepared237 =
   | { ok: false; status: 400 | 409; body: Record<string, unknown> }
-  | { ok: true; questionVersion: string; answers: Answers; report: ReturnType<typeof composeReport241>; responses: { question_id: string; answer_value: string | string[]; question_version: string }[] };
+  | { ok: true; questionVersion: string; answers: Answers; report: ReturnType<typeof composeReport241> & { pdfVersion: 'dimac-5.1' }; responses: { question_id: string; answer_value: string | string[]; question_version: string }[] };
 
 export function prepareSubmission237(rawAnswers: unknown): Prepared237 {
   const extra: Answers = {};
@@ -52,7 +52,7 @@ export function prepareSubmission237(rawAnswers: unknown): Prepared237 {
   const report = composeReport241(active);
   if (!addContext141(report, extra)) return { ok: false, status: 400, body: { error: 'Controleer de aanvullende antwoorden.', fields: { answers: ['Ongeldige waarde.'] } } };
   const answers = { ...report.v241.answers, ...extra };
-  return { ok: true, questionVersion: QUESTION_VERSION_237, answers, report, responses: Object.entries(answers).map(([question_id, answer_value]) => ({ question_id, answer_value, question_version: QUESTION_VERSION_237 })) };
+  return { ok: true, questionVersion: QUESTION_VERSION_237, answers, report: { ...report, pdfVersion: 'dimac-5.1' }, responses: Object.entries(answers).map(([question_id, answer_value]) => ({ question_id, answer_value, question_version: QUESTION_VERSION_237 })) };
 }
 
 const stable = (v: unknown): string => Array.isArray(v) ? `[${v.map(stable).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v as object).sort().map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);

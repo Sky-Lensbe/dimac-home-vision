@@ -56,12 +56,12 @@
     "supabase/functions/_shared/quickscan/v237/report241.ts": "1bdd63a387228bd0ef2347c0596fbb907a748c5b44aa744e3a8267d90b51ea0b",
     "supabase/functions/_shared/quickscan/v237/resolver.ts": "579a59786d44fc4212d86617330ba360849494dabd5636b7c91d5355eeba853a",
     "supabase/functions/_shared/quickscan/v237/rules235.ts": "9fad2d8c7a12125adeefb8fe2f0a1051868c06e7867190177b3c7fb9a4c82830",
-    "supabase/functions/_shared/quickscan/v237/submit237.ts": "6464c756d74a57ae8b6ef2295236d64e425a90ad4ac90c72bd142cd112270df0",
+    "supabase/functions/_shared/quickscan/v237/submit237.ts": "6a42a8f59d68ef404c6953eae7f802f8143dd471e8bb235aa65933a32097cea6",
     "supabase/functions/_shared/quickscan/v237/visibility241.ts": "c6fc6d993090ab015ffafb3900b09025a3e4f3d24a138e0204b2672138098f25",
     "supabase/functions/_shared/validation.ts": "b04b4b89a497e91b46f08bc0c54d416a18ab7a19dc03b097af5bfad6eff3b938",
     "supabase/functions/contact-submit/index.ts": "01382edce3349a35829502fc5960ad43375c935eceb8bef2678f090b45549429",
     "supabase/functions/contact-submit/validation.ts": "e1f5b39056b511233e018461222f28b4a8be8018c39c19321c46d99b83e8ec9b",
-    "supabase/functions/quickscan-submit/index.ts": "aef7e247f3012eb1e7277d07dc26b878dd13f3ad76b9db54f48251b2cf40ad1b",
+    "supabase/functions/quickscan-submit/index.ts": "38ff5f5ce402768350e3f80eb26d979fe1b6cd0eadb6649e891effda15bfc4a8",
     "supabase/functions/quickscan-submit/responses.ts": "95dbde33014ad9fb787348eba2193ea74f2606cbc5359fb0ed03673cf1e6ffa2",
     "supabase/functions/quickscan-submit/validation.ts": "4f92c89d397f9c69ae4b338645fcab001cb762d5107db304579cb92ddb511110"
   }

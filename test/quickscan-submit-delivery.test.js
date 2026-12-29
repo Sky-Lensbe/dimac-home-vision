@@ -110,7 +110,8 @@ test('OPTIONS exposes only the public Quickscan versions, preserves CORS and has
   assert.equal(result.status, 200);
   assert.equal(await result.text(), 'ok');
   for (const [k,v] of Object.entries(corsHeaders)) assert.equal(result.headers.get(k), v);
-  assert.equal(result.headers.get('Access-Control-Expose-Headers'), 'X-Dimac-Quickscan');
+  assert.equal(result.headers.get('Access-Control-Expose-Headers'), 'X-Dimac-Quickscan, X-Dimac-Pdf');
+  assert.equal(result.headers.get('X-Dimac-Pdf'), 'dimac-5.1');
   assert.equal(result.headers.get('X-Dimac-Quickscan'), [QUESTION_VERSION_237, REPORT_VERSION_241].join('; '));
   assert.equal((await handle('GET')).status, 405);
   assert.equal(calls, 0);
@@ -168,6 +169,7 @@ test('2.3.7 stores and delivers the real 2.4.1 snapshot once, rejects mismatches
   const first = await initial.json();
   assert.deepEqual([first.ok, first.duplicate, first.deliveryStatus], [true, false, 'accepted']);
   assert.equal(first.report.reportVersion, REPORT_VERSION_241);
+  assert.equal(first.report.pdfVersion, 'dimac-5.1');
   assert.equal(first.report.meta.reportNumber, await reportNumberFor(person.email, person.startedAt, person.answers));
   assert.deepEqual(first.report.v241.answers, person.answers);
   assert.equal(reports[0].snapshot, stored);
