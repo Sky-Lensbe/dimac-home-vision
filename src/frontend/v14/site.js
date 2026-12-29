@@ -1089,7 +1089,7 @@ function total12(){
 function law12(i){
  const p=legal14[i],x=legalExtra14
  const more=t=>nodes(x.LEGAL_LINKS.filter(([page,title])=>page===i&&title===t).flatMap(v=>v[2]),([text,url,file])=>`<p><a class="under12" href="${esc12(url)}" ${file?'download':'target="_blank" rel="noopener noreferrer"'}>${esc12(text)} ${rise}</a></p>`)
- return `<section class="lawhero12 wrap">${label('DIMAC · '+qs12.LEGAL_POLICY.updated.split('-').reverse().join('/'))}<h1>${p.title}</h1><p>${esc12(p.intro)}</p><p class="lawNote14">${esc12(x.LEGAL_NOTICE)}</p>${legalLinks12()}</section>
+ return `<section class="lawhero12 wrap">${label('DIMAC · '+qs12.LEGAL_POLICY.updated.split('-').reverse().join('/'))}<h1>${p.title}</h1><p>${esc12(p.intro)}</p>${legalLinks12()}</section>
  <section class="wrap law12"><div><details open><summary>Inhoud</summary>${nodes(p.sections,([t],j)=>action('legal-'+j,t,''))}</details><button data-print14 class="under12">Afdrukken ${rise}</button></div><div>${nodes(p.sections,([t,v],j)=>`<article id="legal-${j}"><span class="lawAnchor14" id="${esc12(x.legalAnchor(t))}"></span>${label(two8(j+1))}<h3>${esc12(t)}</h3>${nodes(v.split('\n\n'),w=>'<p>'+esc12(w)+'</p>')}${more(t)}</article>`)}</div></section>`
 }
 /** De juridische teksten laden pas op een juridische pagina. */

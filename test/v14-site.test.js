@@ -108,3 +108,21 @@ test('prijzen en pakketten komen uit de catalogus; geen demonstratiedelen, voorb
   const site = await source('src/frontend/v14/site.js');
   assert.match(site, /import \{[^}]*PRODUCTS[^}]*\} from ['"][^'"]*data\/woningscan['"]/);
 });
+
+test('juridische pagina’s tonen geen interne publicatienotities en activeren geen voorgestelde vergoeding', async () => {
+  const { LEGAL_PAGES } = await import('../src/data/legal-pages.ts');
+  const { LEGAL_POLICY } = await import('../src/data/legal.ts');
+  const site = await source('src/frontend/v14/site.js');
+  assert.equal(LEGAL_PAGES.length, 3);
+  assert.doesNotMatch(site, /lawNote14|LEGAL_NOTICE|concept in preview/i);
+  for (const page of LEGAL_PAGES) {
+    assert.doesNotMatch(JSON.stringify(page), /concept in preview|conceptclausule|vóór publieke (lancering|publicatie)|nog niet definitief juridisch/i);
+  }
+  const section = (title) => LEGAL_PAGES.flatMap(p => p.sections).find(([heading]) => heading === title)[1];
+  if (LEGAL_POLICY.cancellationRequiresLegalApproval) {
+    assert.match(section('Annulering en afspraakwijzigingen'), /voorgestelde vergoeding[^.]*niet van toepassing/);
+  }
+  if (!LEGAL_POLICY.automaticRetentionVerified) {
+    assert.match(section('Bewaartermijnen'), /nog niet bevestigd[^.]*automatisch/);
+  }
+});
