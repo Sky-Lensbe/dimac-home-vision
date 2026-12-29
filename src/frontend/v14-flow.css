@@ -191,7 +191,7 @@
 .qmain13[data-q=motive] .cards13>.qo>div{font-size:.86rem}
 .qmain13 .qpic13{width:51px;height:48px}
 .qmain13 .epc13 .qo:nth-child(-n+7){min-width:35px}
-.qpage #detail:has(.qmain13 input:focus) .qpanel{top:3%;transition:none}
+.qpage #detail:has(.qmain13:not([data-q=B04]) input:focus) .qpanel{top:3%;transition:none}
 }
 @media(max-width:370px){
 .qpage .qbody.qmain13{padding-inline:15px}.qmain13 .qprogress{font-size:.67rem}

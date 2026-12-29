@@ -10,4 +10,4 @@
  * De testversie op ?versie=nieuw gebruikt altijd de volgende versie, lokaal en zonder verzending.
  */
 export type QuickscanActivation = "live-2.3.6" | "next-2.3.7";
-export const ACTIVE_QUICKSCAN: QuickscanActivation = "live-2.3.6";
+export const ACTIVE_QUICKSCAN: QuickscanActivation = "next-2.3.7";
