@@ -8,6 +8,9 @@ const KB = 1000;
 
 /** Eerste passende regel bepaalt de categorie; een bestand zonder regel laat de test falen. */
 export const IMAGE_RULES = [
+  { category: "PDF 5.1 omslag", match: /^public\/qs5\/qs-cover\.jpg$/, maxBytes: 65 * KB, maxWidth: 720, maxHeight: 640, alpha: false },
+  { category: "PDF 5.1 detail", match: /^public\/qs5\/qs-[a-z]+\.jpg$/, maxBytes: 55 * KB, maxWidth: 380, maxHeight: 324, alpha: false },
+  { category: "PDF 5.1 logo", match: /^public\/qs5\/dimac-qs\.png$/, maxBytes: 15 * KB, maxWidth: 280, maxHeight: 180, alpha: true },
   { category: "hero (AVIF/WebP)", match: /^src\/assets\/hero-[a-z0-9-]+\.(avif|webp)$/, maxBytes: 200 * KB, maxWidth: 1920, maxHeight: 1280, alpha: false },
   { category: "hero (JPEG-terugval)", match: /^src\/assets\/hero-living\.jpg$/, maxBytes: 350 * KB, maxWidth: 1920, maxHeight: 1280, alpha: false },
   { category: "projectkaart 640 px", match: /^src\/assets\/[a-z0-9-]+-640\.webp$/, maxBytes: 130 * KB, maxWidth: 640, maxHeight: 960, alpha: false },
@@ -39,6 +42,10 @@ export const SHARE_IMAGES_TOTAL_MAX_BYTES = 2_600 * KB;
 
 /** Exacte lijst: een nieuw of vervangen lettertype vraagt een bewuste budgetkeuze. */
 export const FONT_BUDGETS = {
+  "Manrope-460.ttf": 36 * KB,
+  "Manrope-555.ttf": 36 * KB,
+  "Manrope-685.ttf": 36 * KB,
+  "Newsreader-416.ttf": 62 * KB,
   "DimacDisplay-Medium-latin.woff2": 30 * KB,
   "Inter-Medium-cta-latin.woff2": 55 * KB,
   "Inter-Regular-latin.woff2": 30 * KB,

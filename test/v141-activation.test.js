@@ -145,7 +145,7 @@ test('V14.1 contexts and both safety signals reach the same renderer as the mail
     return doc;
   }
   const load = async name => {
-    const file = name === BRAND.pdf.url ? 'test/fixtures/brand/dimac-liquid-glass-pdf.png' : 'src/assets/' + (name.endsWith('.ttf') ? 'fonts/' : '') + name;
+    const file = name.startsWith('/qs5/') ? 'public' + name : name === BRAND.pdf.url ? 'test/fixtures/brand/dimac-liquid-glass-pdf.png' : 'src/assets/' + (name.endsWith('.ttf') ? 'fonts/' : '') + name;
     return Uint8Array.from(await readFile(file)).buffer;
   };
   const assets = { logo:[BRAND.pdf.url], fonts:{ serif:['PlayfairDisplay-Regular.ttf','PlayfairDisplay-SemiBold.ttf'],sans:['Inter-Regular.ttf','Inter-SemiBold.ttf'] }, art:{building:['dimac-gebouw.png'],house:['dimac-woning.png']} };

@@ -4,6 +4,8 @@
  */
 import { renderSnapshotPdf as render240, type PdfDependencies, type PdfLoadOptions, type PdfTheme, type ReportMeta } from "./render240.ts";
 import type { QuickscanReport23 } from "../report.ts";
+import { renderFive } from './render5.ts';
+import type { QuickscanReport241 } from '../v237/report241.ts';
 import type { Context241 } from "../v237/context237.ts";
 
 export type { PdfDependencies, PdfLoadOptions, ReportMeta };
@@ -17,5 +19,7 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   if (r.reportVersion !== "qs-report-2.4.1") throw new Error("Unsupported 2.4.1 snapshot");
   const context = (r as QuickscanReport23 & { v241?: Context241 }).v241;
   if (!context) throw new Error("2.4.1 snapshot without context extension");
+  // Persisted on new snapshots only. Absence of the marker keeps the original 2.4.1 edition.
+  if ((r as { pdfVersion?: string }).pdfVersion === 'dimac-5.1') return renderFive(r as QuickscanReport241, meta, deps, opts);
   return render240({ ...structuredClone(r), reportVersion: "qs-report-2.4.0" }, meta, deps, { ...opts, theme, keepHeadings: true, context: { topics: context.topics, details: context.details } });
 }

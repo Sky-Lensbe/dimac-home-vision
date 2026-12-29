@@ -46,6 +46,11 @@ export async function sendReportMail(snapshot: any, meta: { reportNumber: string
       if (!response.ok) throw new Error(`ASSET_FAILED logo ${response.status}`);
       return response.arrayBuffer();
     }
+    if (/^\/qs5\/[a-zA-Z0-9-]+\.(ttf|jpg|png)$/.test(name)) {
+      const file = await fetch("https://dimac.be" + name, { signal: AbortSignal.timeout(8000) });
+      if (!file.ok) throw new Error("ASSET_FAILED " + name + " " + file.status);
+      return file.arrayBuffer();
+    }
     const id = ids[name];
     if (!id) throw new Error(`ASSET_UNKNOWN ${name}`);
     const r = await fetch(`${ASSET_BASE}/${id}/${name}`);
