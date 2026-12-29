@@ -21,12 +21,14 @@ export interface PdfDependencies {
   vatLabel: string;
 }
 type RGB = [number, number, number];
-const ORANGE: RGB = [215, 100, 29];
-const INK: RGB = [26, 28, 32];
-const BODY: RGB = [62, 64, 70];
-const MUTED: RGB = [118, 120, 126];
-const LINE: RGB = [226, 226, 230];
-const SURFACE: RGB = [249, 249, 251];
+interface PdfPalette {
+  ORANGE: RGB; INK: RGB; BODY: RGB; MUTED: RGB; LINE: RGB; SURFACE: RGB;
+}
+const classic: PdfPalette = {
+  ORANGE: [215, 100, 29], INK: [26, 28, 32], BODY: [62, 64, 70],
+  MUTED: [118, 120, 126], LINE: [226, 226, 230], SURFACE: [249, 249, 251],
+};
+export interface PdfTheme extends PdfPalette { light: RGB; accentOnDark: RGB }
 const RED: RGB = [185, 43, 43];
 
 /** Dezelfde inhoud als online; de PDF leest alleen de opgeslagen snapshot. */
@@ -44,6 +46,8 @@ export function reportPdfModel(r: QuickscanReport23, meta: ReportMeta, deps: Pdf
 /** Optional report-only context blocks (2.4.1) drawn after the building parts; absent for 2.4.0, whose output is unchanged. */
 export interface PdfContextBlocks { topics: { title: string; icon: string; text: string; source?: { label: string; url: string } }[]; details: { label: string; value: string }[] }
 export interface PdfLoadOptions {
+  /** Opt-in by the versioned adapter. Older PDFs keep their original colours and cover. */
+  theme?: PdfTheme;
   load?: (url: string) => Promise<ArrayBuffer>; arrayBuffer?: boolean; strictAssets?: boolean; context?: PdfContextBlocks;
   /**
    * 2.4.1: a heading is only placed when the real first block under it starts on the same page (measured, never a
@@ -69,6 +73,8 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
   if (r.v235?.acute.length) throw new Error("Acute 2.4.0 reports cannot be generated");
   const c240 = (r as QuickscanReport23 & { v240: Content240 }).v240;
   r = { ...presentReport238({ ...structuredClone(r), reportVersion: "qs-report-2.3.8" }), v240: c240 } as QuickscanReport23;
+  const { theme } = opts;
+  const { ORANGE, INK, BODY, MUTED, LINE, SURFACE } = theme ?? classic;
   const CH = c240.chapters;
   const num = (i: number) => String(i).padStart(2, "0");
   const acute = isAcute238(r);
@@ -254,24 +260,39 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
       const d = pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]] as [number, number]);
       doc.lines(d, pts[0][0], pts[0][1], [1, 1], "F", true);
     };
-    poly([[108, 30], [W, 30], [W, 128], [144, 163]], [244, 244, 246]);
-    poly([[145, 30], [W, 30], [W, 96], [161, 131]], [238, 238, 241]);
-    poly([[112, 155], [W, 98], [W, 177], [137, 197]], [246, 246, 248]);
+    if (theme) {
+      doc.setFillColor(...INK); doc.rect(0, 30, W, 136, "F");
+      doc.setFillColor(...theme.accentOnDark); doc.rect(M, 42, 13, 0.6, "F");
+    } else {
+      poly([[108, 30], [W, 30], [W, 128], [144, 163]], [244, 244, 246]);
+      poly([[145, 30], [W, 30], [W, 96], [161, 131]], [238, 238, 241]);
+      poly([[112, 155], [W, 98], [W, 177], [137, 197]], [246, 246, 248]);
+    }
     // Linkerkolom: dynamische rapportgegevens.
-    eyebrow(`01 · Persoonlijk woningrapport`, M, 52);
-    font("serif", false, 34, INK); doc.text("Uw woning", M, 68); doc.text("in beeld.", M, 82);
-    font("sans", false, 8.6, INK);
+    eyebrow(`01 · Persoonlijk woningrapport`, M, 52, theme?.accentOnDark ?? ORANGE);
+    font("serif", false, 34, theme?.light ?? INK); doc.text("Uw woning", M, 68);
+    if (theme) font("serif", false, 34, theme.accentOnDark);
+    doc.text("in beeld.", M, 82);
+    font("sans", false, 8.6, theme?.light ?? INK);
     let cy = 94;
     if (v.facts.length) cy += para(v.facts.map((f) => f.value.replace(/ /g, "\u00a0")).join("  ·  "), M, cy, 82, 8.6) + 3;
-    font("sans", false, 8.8, BODY);
+    font("sans", false, 8.8, theme?.light ?? BODY);
     cy += para(`Een heldere eerste analyse van uw ${r.apartment ? "appartement" : "woning"}, op basis van uw eigen antwoorden in de DIMAC Quickscan.`, M, cy, 80, 8.8) + 2;
-    font("sans", false, 7.2, MUTED); doc.text(new Date(meta.date).toLocaleDateString("nl-BE", { day: "numeric", month: "long", year: "numeric" }) + `  ·  Rapport ${meta.reportNumber}`, M, cy + 3);
+    font("sans", false, 7.2, theme?.light ?? MUTED); doc.text(new Date(meta.date).toLocaleDateString("nl-BE", { day: "numeric", month: "long", year: "numeric" }) + `  ·  Rapport ${meta.reportNumber}`, M, cy + 3);
     // Rechterzijde: originele DIMAC-tekeningen in oranje, ruimtelijk geplaatst, zonder tekst erover.
-    if (artBuilding) { const bw = 78; doc.addImage(artBuilding.data, artBuilding.fmt, 118, 43, bw, bw / artBuilding.ratio, undefined, "FAST"); }
-    if (artHouse) { const hw = 49; doc.addImage(artHouse.data, artHouse.fmt, 143, 128, hw, hw / artHouse.ratio, undefined, "FAST"); }
+    if (theme) {
+      const art = r.apartment ? artBuilding : artHouse;
+      if (art) {
+        const w = Math.min(87, 108 * art.ratio), h = w / art.ratio;
+        doc.addImage(art.data, art.fmt, 150 - w / 2, 98 - h / 2, w, h, undefined, "FAST");
+      }
+    } else {
+      if (artBuilding) { const bw = 78; doc.addImage(artBuilding.data, artBuilding.fmt, 118, 43, bw, bw / artBuilding.ratio, undefined, "FAST"); }
+      if (artHouse) { const hw = 49; doc.addImage(artHouse.data, artHouse.fmt, 143, 128, hw, hw / artHouse.ratio, undefined, "FAST"); }
+    }
     const coverFacts = [
       { label: "Rapport voor", value: meta.name },
-      { label: "Gemeente of postcode", value: meta.municipality },
+      { label: theme && /^[1-9]\d{3}$/.test(meta.municipality) ? "Postcode van de woning" : "Gemeente of postcode", value: meta.municipality },
       ...v.facts,
     ].filter((f) => f.value);
     let fy = 187;
@@ -284,7 +305,9 @@ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, 
     }
     // Lichte onderzijde: subtiel lineair verloop van gedempt oranje/perzik naar wit, zonder afscheidingslijn.
     const bandY = 253, bandH = 29, steps = 48;
-    for (let i = 0; i < steps; i++) {
+    if (theme) {
+      doc.setFillColor(...SURFACE); doc.rect(0, bandY, W, bandH, "F");
+    } else for (let i = 0; i < steps; i++) {
       const t = i / (steps - 1);
       const c: RGB = [Math.round(248 + (255 - 248) * t), Math.round(226 + (255 - 226) * t), Math.round(208 + (255 - 208) * t)];
       doc.setFillColor(...c);

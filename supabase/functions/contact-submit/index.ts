@@ -1,6 +1,8 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { validateContact } from "./validation.ts";
+import { BRAND, brandAssetUrl } from "../_shared/brand/assets.js";
+import { contactConfirmation } from "../_shared/customer-mail.ts";
 import { PHYSICAL_PRODUCTS, DRONE_PRICE } from "../_shared/quickscan/catalog.ts";
 import { MAIL_SENDER, OWNER_EMAIL, INTERNAL_NOTIFICATION_RECIPIENTS, sendMail } from "../_shared/mail.ts";
 
@@ -24,7 +26,7 @@ Deno.serve(async (req) => {
     if (pkg) { fields.Pakket = pkg.name; fields.Drone = d.drone ? "Ja" : "Nee"; fields["Totaal incl. btw"] = `€${pkg.price + (d.drone && pkg.droneAllowed ? DRONE_PRICE : 0)}`; }
     const body = Object.entries(fields).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`).join("\n\n");
     const owner = await sendMail({ from: MAIL_SENDER, to: [...INTERNAL_NOTIFICATION_RECIPIENTS], reply_to: d.email, subject: `DIMAC | ${title}`, text: `${body}\n\nAanvraagreferentie: ${d.id}\nVrijblijvende aanvraag, geen bevestigde opdracht.` }, `request-owner-${d.id}`);
-    const confirmation = await sendMail({ from: MAIL_SENDER, to: [d.email.toLowerCase()], reply_to: OWNER_EMAIL, subject: `DIMAC | Uw aanvraag is geregistreerd`, text: `Beste ${d.name},\n\nUw aanvraag bij DIMAC is geregistreerd.\n\n${title}\nReferentie: ${d.id}\n\nDit is geen definitieve afspraak, overeenkomst of betalingsverplichting. Heeft u vragen? Antwoord op deze e-mail.\n\nMet vriendelijke groeten,\nTeam DIMAC\ninfo@dimac.be` }, `request-confirm-${d.id}`);
+    const confirmation = await sendMail({ from: MAIL_SENDER, to: [d.email.toLowerCase()], reply_to: OWNER_EMAIL, subject: `DIMAC | Uw aanvraag is geregistreerd`, ...contactConfirmation(d.name, title, d.id, brandAssetUrl(BRAND.web)) }, `request-confirm-${d.id}`);
     await db.from("contact_submissions").update({ owner_status: owner.status, confirmation_status: confirmation.status }).eq("id", d.id);
     return json({ ok: true, saved: true, ownerStatus: owner.status, confirmationStatus: confirmation.status });
   } catch { return json({ error: "Uw aanvraag kon niet worden bevestigd. Probeer later opnieuw." }, 500); }

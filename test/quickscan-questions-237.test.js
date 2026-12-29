@@ -1,12 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { jsPDF } from 'jspdf';
 import { BRAND } from '../supabase/functions/_shared/brand/assets.js';
 import { QUESTIONS, SKIP, isComplete } from '../supabase/functions/_shared/quickscan/engine.ts';
@@ -105,12 +103,17 @@ function importClosure(entry) {
   visit(path.join(root, entry));
   return [...seen].map((f) => path.relative(root, f).split(path.sep).join('/'));
 }
-test('the deployed functions import nothing of questionnaire 2.3.7 or report 2.4.x, and their files are untouched', async () => {
+test('only Quickscan imports both approved question banks, report composers and PDF versions, and both server chains are pinned', async () => {
   const recorded = JSON.parse(await readFile(new URL('./fixtures/quickscan-active-chain-hashes.json', import.meta.url), 'utf8')).files;
-  const chain = [...new Set([...importClosure('supabase/functions/quickscan-submit/index.ts'), ...importClosure('supabase/functions/contact-submit/index.ts')])].sort();
+  const quickscan = importClosure('supabase/functions/quickscan-submit/index.ts');
+  const contact = importClosure('supabase/functions/contact-submit/index.ts');
+  for (const required of ['engine.ts', 'report239.ts', 'pdf/render239.ts', 'v237/submit237.ts', 'v237/questions237.ts', 'v237/report241.ts', 'pdf/render241.ts']) {
+    assert.ok(quickscan.includes('supabase/functions/_shared/quickscan/' + required), required);
+  }
+  for (const file of contact) assert.doesNotMatch(file, /v237|24[01]|content240|library240/);
+  const chain = [...new Set([...quickscan, ...contact])].sort();
   assert.deepEqual(chain, Object.keys(recorded).sort(), 'the import chain of a deployed function changed: Lovable would deploy it');
   for (const file of chain) {
-    assert.equal(/v237|24[01]|content240|library240/.test(file), false, `${file} must stay outside the active chain`);
     assert.equal(createHash('sha256').update(readFileSync(path.join(root, file))).digest('hex'), recorded[file], `${file} changed: Lovable would deploy the function`);
   }
 });
@@ -374,74 +377,98 @@ test('PDF 2.4.1 renders with strict assets for a house and an apartment (fictiti
   assert.equal(strip(plain), strip(empty));
 });
 
-// ---------- prepared server activation ----------
-test('the activation patch applies cleanly to the current server files and the patched handler works end to end', async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'qs237-'));
-  try {
-    await cp(path.join(root, 'supabase/functions'), path.join(dir, 'supabase/functions'), { recursive: true });
-    execFileSync('patch', ['-p1', '--forward', '--fuzz=0', '-i', path.join(root, 'docs/quickscan-2.3.7-activering.patch')], { cwd: dir, stdio: 'pipe' });
-    const patched = (f) => readFileSync(path.join(dir, 'supabase/functions', f), 'utf8');
-    assert.match(patched('_shared/quickscan/send-report.ts'), /"qs-report-2\.4\.1" \? render241/);
-    // Patched request validation: more than twelve values only for 2.3.7.
-    const validation = await import(`${pathToFileURL(path.join(dir, 'supabase/functions/quickscan-submit/validation.ts')).href}?patched`);
-    const all = Q237.map.Q46.options.filter((o) => !o.exclusive).map((o) => o.id);
-    const person = { firstName: 'Fictief', lastName: 'Persoon', email: 'fictief@example.com', municipality: 'Diest', marketingConsent: false, startedAt: Date.now() - 60_000 };
-    assert.equal(validation.validateQuickscan({ ...person, questionVersion: QUESTION_VERSION_237, answers: { Q46: all } }).success, true);
-    assert.equal(validation.validateQuickscan({ ...person, questionVersion: 'qs-questions-2.3.6', answers: { Q46: all } }).success, false);
-    assert.equal(validateQuickscan({ ...person, questionVersion: QUESTION_VERSION_237, answers: { Q46: all } }).success, false, 'the live (unpatched) server still refuses it: the normal route must stay on 2.3.6');
+// ---------- active versioned submission handler ----------
+test('one handler validates both questionnaires, composes the matching report and saves every active answer', async () => {
+  const source = (f) => readFileSync(path.join(root, 'supabase/functions', f), 'utf8');
+  assert.match(source('_shared/quickscan/send-report.ts'), /"qs-report-2\.4\.1" \? render241/);
+  // More than twelve values are supported only for 2.3.7.
+  const all = Q237.map.Q46.options.filter((o) => !o.exclusive).map((o) => o.id);
+  const person = { firstName: 'Fictief', lastName: 'Persoon', email: 'fictief@example.com', municipality: 'Diest', marketingConsent: false, startedAt: Date.now() - 60_000 };
+  const applicant = { firstName: 'Fictief', email: 'fictief@example.com', municipality: '3290', marketingConsent: false, startedAt: person.startedAt };
+  assert.equal(validateQuickscan({ ...applicant, questionVersion: QUESTION_VERSION_237, answers: { Q46: all } }).success, true);
+  assert.equal(validateQuickscan({ ...person, questionVersion: 'qs-questions-2.3.6', answers: { Q46: all } }).success, false);
+  assert.equal(validateQuickscan({ ...applicant, questionVersion: QUESTION_VERSION_237, answers: { Q46: Array(41).fill('x') } }).success, false);
 
-    const compiled = transpileTypescript(patched('quickscan-submit/index.ts'), 'quickscan-submit.ts').outputText.replace(/^import .*;\s*$/gm, '');
-    let handler; const registered = []; let dbCalls = 0, mails = 0;
-    const db = { from: () => { dbCalls++; return { select() { return this; }, eq() { return this; }, maybeSingle: async () => ({ data: null }), single: async () => ({ data: null }), upsert: async () => ({}), update: () => ({ eq: async () => ({}) }), insert: async () => ({}) }; } };
-    const ports = {
-      Deno: { serve: (h) => { handler = h; }, env: { get: () => 'synthetic' } }, corsHeaders: {}, createClient: () => db,
-      validateQuickscan: validation.validateQuickscan, classifySubmission, responsesFor, resolveAcuteSafety, SAFETY_ERROR_CODE, composeReport: composeReport239,
-      isSubmission237, prepareSubmission237, sameAnswers237,
-      MAIL_MODE: 'test', mayReceiveReportMail: () => false, resolveRecipients: () => [], MAIL_SENDER: 'Dimac <info@dimac.be>',
-      sendReportMail: async () => { mails++; return { status: 'accepted' }; }, sendMail: async () => { mails++; return { status: 'accepted' }; },
-      CONFLICT_ERROR, sameSubmission, findExisting: async () => null, reportNumberFor: async () => 'QS-20261223-FICTIEF1',
-      persistQuickscan: async (_store, input) => { registered.push(input); return { ok: true, duplicate: false, snapshot: input.snapshot }; },
-    };
-    new Function(...Object.keys(ports), compiled)(...Object.values(ports));
-    const post = (answers, questionVersion) => handler(new Request('https://example.invalid/quickscan-submit', { method: 'POST', body: JSON.stringify({ ...person, questionVersion, answers }) }));
-    const complete = walk237((q, opts) => ({ Q01: 'koper', Q02: 'halfopen', Q46: all, B01: 'ja', B02: 'beoordelen', B03: ['garage'], B08: '1974', B09: '6,5', B10: '3', Q34: 'c', Q35: '2019' }[q.id] ?? neutral(q, opts)));
+  const compiled = transpileTypescript(source('quickscan-submit/index.ts'), 'quickscan-submit.ts').outputText.replace(/^import .*;\s*$/gm, '');
+  let handler; const registered = []; let dbCalls = 0, mails = 0;
+  const db = { from: () => { dbCalls++; return { select() { return this; }, eq() { return this; }, maybeSingle: async () => ({ data: null }), single: async () => ({ data: null }), upsert: async () => ({}), update: () => ({ eq: async () => ({}) }), insert: async () => ({}) }; } };
+  const ports = {
+    Deno: { serve: (h) => { handler = h; }, env: { get: () => 'synthetic' } }, corsHeaders: {}, createClient: () => db,
+    validateQuickscan, classifySubmission, responsesFor, resolveAcuteSafety, SAFETY_ERROR_CODE, composeReport: composeReport239,
+    isSubmission237, prepareSubmission237, sameAnswers237,
+    MAIL_MODE: 'test', mayReceiveReportMail: () => false, resolveRecipients: () => [], MAIL_SENDER: 'Dimac <info@dimac.be>',
+    sendReportMail: async () => { mails++; return { status: 'accepted' }; }, sendMail: async () => { mails++; return { status: 'accepted' }; },
+    CONFLICT_ERROR, sameSubmission, findExisting: async () => null, reportNumberFor: async () => 'QS-20261223-FICTIEF1',
+    persistQuickscan: async (_store, input) => { registered.push(input); return { ok: true, duplicate: false, snapshot: input.snapshot }; },
+  };
+  new Function(...Object.keys(ports), compiled)(...Object.values(ports));
+  const post = (answers, questionVersion, overrides = {}) => handler(new Request('https://example.invalid/quickscan-submit', { method: 'POST', body: JSON.stringify({ ...(questionVersion === QUESTION_VERSION_237 ? applicant : person), questionVersion, answers, ...overrides }) }));
+  const complete = walk237((q, opts) => ({ Q01: 'koper', Q02: 'halfopen', Q46: all, B01: 'ja', B02: 'beoordelen', B03: ['garage'], B08: '1974', B09: '6,5', B10: '3', Q34: 'c', Q35: '2019' }[q.id] ?? neutral(q, opts)));
 
-    // Acute signal: refused before any database access, storage or mail.
-    const acute = await post({ ...complete, Q41: 'rook' }, QUESTION_VERSION_237);
-    assert.equal(acute.status, 409);
-    const acuteBody = await acute.json();
-    assert.equal(acuteBody.code, SAFETY_ERROR_CODE);
-    assert.equal(acuteBody.report, undefined);
-    const { Q30, ...incomplete } = complete;
-    assert.equal((await post(incomplete, QUESTION_VERSION_237)).status, 400);
-    assert.deepEqual([dbCalls, registered.length, mails], [0, 0, 0]);
+  // No malformed contact, hidden extra option or bot can submit to storage or the provider.
+  for (const [field, invalid] of [
+    ['firstName', '   '], ['email', 'invalid'], ['municipality', 'Diest'], ['municipality', '329'],
+    ['municipality', '0000'], ['municipality', '12345'], ['municipality', 3290], ['municipality', undefined],
+    ['website', 'spam'], ['marketingConsent', 'false'], ['questionVersion', 'unknown'],
+  ]) {
+    const bad = await post(complete, QUESTION_VERSION_237, { [field]: invalid });
+    assert.equal(bad.status, 400, field);
+    assert.ok((await bad.json()).fields[field]);
+  }
+  assert.equal((await post(complete, QUESTION_VERSION_237, { startedAt: Date.now() - 10_000 })).status, 400);
+  assert.equal((await post(CASES.TC01, 'qs-questions-2.3.6', { lastName: '' })).status, 400);
+  assert.equal((await post({ ...complete, Q46: [all[0], 'unknown'] }, QUESTION_VERSION_237)).status, 400);
+  assert.equal((await post({ ...complete, toString: 'property' }, QUESTION_VERSION_237)).status, 400);
+  // Acute signal: refused before any database access, storage or mail.
+  const acute = await post({ ...complete, Q41: 'rook' }, QUESTION_VERSION_237);
+  assert.equal(acute.status, 409);
+  const acuteBody = await acute.json();
+  assert.equal(acuteBody.code, SAFETY_ERROR_CODE);
+  assert.equal(acuteBody.report, undefined);
+  const { Q30, ...incomplete } = complete;
+  assert.equal((await post(incomplete, QUESTION_VERSION_237)).status, 400);
+  assert.deepEqual([dbCalls, registered.length, mails], [0, 0, 0]);
 
-    // Complete 2.3.7 submission: report 2.4.1, original answers stored under their own question version.
-    const ok = await post(complete, QUESTION_VERSION_237);
-    assert.equal(ok.status, 200);
-    const body = await ok.json();
-    assert.equal(body.report.reportVersion, REPORT_VERSION_241);
-    assert.equal(body.report.questionVersion, QUESTION_VERSION_237);
-    assert.equal(registered.length, 1);
-    assert.equal(registered[0].report.report_version, REPORT_VERSION_241);
-    assert.equal(registered[0].responses.every((r) => r.question_version === QUESTION_VERSION_237), true);
-    assert.equal(registered[0].responses.find((r) => r.question_id === 'Q46').answer_value.length, 33);
-    assert.equal(registered[0].responses.some((r) => r.question_id === 'B02'), true, 'new context answers are stored too');
-    // Free fields are stored exactly as typed: year, lengths in metres and the EPC year.
-    assert.deepEqual(['B08', 'B09', 'B10', 'Q35'].map((id) => registered[0].responses.find((r) => r.question_id === id)?.answer_value), ['1974', '6,5', '3', '2019']);
-    assert.equal((await post({ ...complete, Q35: String(currentYear() + 1) }, QUESTION_VERSION_237)).status, 400, 'a future EPC year is refused by the server path');
-    assert.equal(sameAnswers237(body.report, complete), true);
-    assert.equal(sameAnswers237(body.report, { ...complete, B02: 'nee' }), false);
-    assert.equal(mails, 0);
+  // Complete 2.3.7 submission: report 2.4.1, original answers stored under their own question version.
+  const ok = await post(complete, QUESTION_VERSION_237);
+  assert.equal(ok.status, 200);
+  const body = await ok.json();
+  assert.equal(body.report.reportVersion, REPORT_VERSION_241);
+  assert.equal(body.report.questionVersion, QUESTION_VERSION_237);
+  assert.equal(registered.length, 1);
+  assert.equal(registered[0].report.report_version, REPORT_VERSION_241);
+  assert.equal(registered[0].report.rule_version, 'qs-rules-2.3.5');
+  assert.equal(registered[0].lead.first_name, applicant.firstName);
+  assert.equal(registered[0].lead.last_name, '');
+  assert.equal(registered[0].lead.postal_code, '3290');
+  assert.equal(registered[0].lead.municipality, '3290');
+  assert.equal(body.report.meta.name, applicant.firstName);
+  assert.equal(body.report.meta.municipality, '3290');
+  assert.deepEqual(body.report.v241.answers, complete);
+  assert.equal(body.deliveryStatus, 'niet_geconfigureerd');
+  assert.equal(registered[0].responses.every((r) => r.question_version === QUESTION_VERSION_237), true);
+  assert.equal(registered[0].responses.find((r) => r.question_id === 'Q46').answer_value.length, 33);
+  assert.equal(registered[0].responses.some((r) => r.question_id === 'B02'), true, 'new context answers are stored too');
+  // Free fields are stored exactly as typed: year, lengths in metres and the EPC year.
+  assert.deepEqual(['B08', 'B09', 'B10', 'Q35'].map((id) => registered[0].responses.find((r) => r.question_id === id)?.answer_value), ['1974', '6,5', '3', '2019']);
+  assert.equal((await post({ ...complete, Q35: String(currentYear() + 1) }, QUESTION_VERSION_237)).status, 400, 'a future EPC year is refused by the server path');
+  assert.equal(sameAnswers237(body.report, complete), true);
+  assert.equal(sameAnswers237(body.report, { ...complete, B02: 'nee' }), false);
+  assert.equal(mails, 0);
 
-    // The same patched handler still serves the live 2.3.6 questionnaire exactly as before.
-    const legacy = await post(CASES.TC01, 'qs-questions-2.3.6');
-    assert.equal(legacy.status, 200);
-    const legacyBody = await legacy.json();
-    assert.equal(legacyBody.report.reportVersion, 'qs-report-2.3.9');
-    assert.equal(JSON.stringify(legacyBody.report.v23.recommendation), JSON.stringify(composeReport239(CASES.TC01).v23.recommendation));
-    assert.equal(registered[1].responses.every((r) => r.question_version === 'qs-questions-2.3.6'), true);
-  } finally { await rm(dir, { recursive: true, force: true }); }
+  // Older visitors still receive 2.3.9 without any loss of name or municipality.
+  const legacy = await post(CASES.TC01, 'qs-questions-2.3.6');
+  assert.equal(legacy.status, 200);
+  const legacyBody = await legacy.json();
+  assert.equal(legacyBody.report.reportVersion, 'qs-report-2.3.9');
+  assert.equal(JSON.stringify(legacyBody.report.v23.recommendation), JSON.stringify(composeReport239(CASES.TC01).v23.recommendation));
+  assert.equal(registered[1].responses.every((r) => r.question_version === 'qs-questions-2.3.6'), true);
+  assert.equal(registered[1].lead.last_name, 'Persoon');
+  assert.equal(registered[1].lead.municipality, 'Diest');
+  assert.equal(registered[1].lead.postal_code, null);
+  assert.equal(legacyBody.report.meta.name, 'Fictief Persoon');
+  const { meta, ...legacyReport } = legacyBody.report;
+  assert.deepEqual(legacyReport, JSON.parse(JSON.stringify(composeReport239(CASES.TC01))));
 });
 
 // ---------- package page copy and test route ----------

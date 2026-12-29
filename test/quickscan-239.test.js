@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { resolveAcuteSafety, assertNoAcuteSafety, AcuteSafetyError } from '../supabase/functions/_shared/quickscan/safety239.ts';
 import { composeReport239 } from '../supabase/functions/_shared/quickscan/report239.ts';
 import { composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
+import { isSubmission237, prepareSubmission237, sameAnswers237 } from '../supabase/functions/_shared/quickscan/v237/submit237.ts';
 import { validateQuickscan } from '../supabase/functions/quickscan-submit/validation.ts';
 import { classifySubmission } from '../supabase/functions/quickscan-submit/responses.ts';
 import { transpileTypescript } from '../scripts/transpile-typescript.js';
@@ -52,13 +53,19 @@ test('real submit handler rejects acute requests before database, reporting or m
   const compiled = transpileTypescript(source, 'quickscan-submit.ts').outputText.replace(/^import .*;\s*$/gm, '');
   let handler, touched = 0;
   const forbidden = () => { touched++; throw new Error('Forbidden side effect'); };
-  const ports = { Deno: { serve: h => { handler = h; }, env: { get: forbidden } }, corsHeaders: {}, createClient: forbidden, validateQuickscan, classifySubmission, resolveAcuteSafety, SAFETY_ERROR_CODE: 'ACUTE_SAFETY_BLOCK', composeReport: forbidden, MAIL_MODE: 'test', mayReceiveReportMail: forbidden, resolveRecipients: forbidden, sendReportMail: forbidden, sendMail: forbidden, MAIL_SENDER: '', findExisting: forbidden, persistQuickscan: forbidden, reportNumberFor: forbidden, responsesFor: forbidden };
+  const ports = { Deno: { serve: h => { handler = h; }, env: { get: forbidden } }, corsHeaders: {}, createClient: forbidden, validateQuickscan, classifySubmission, isSubmission237, prepareSubmission237, sameAnswers237, resolveAcuteSafety, SAFETY_ERROR_CODE: 'ACUTE_SAFETY_BLOCK', composeReport: forbidden, MAIL_MODE: 'test', mayReceiveReportMail: forbidden, resolveRecipients: forbidden, sendReportMail: forbidden, sendMail: forbidden, MAIL_SENDER: '', findExisting: forbidden, persistQuickscan: forbidden, reportNumberFor: forbidden, responsesFor: forbidden };
   new Function(...Object.keys(ports), compiled)(...Object.values(ports));
   for (const [name, answers, ids] of combinations.filter(c => c[2].length)) {
-    const response = await handler(new Request('https://example.invalid/quickscan-submit', { method: 'POST', body: JSON.stringify({ firstName: 'Synthetic', lastName: 'Test', email: 'synthetic@example.invalid', municipality: 'Diest', marketingConsent: false, startedAt: Date.now() - 60000, questionVersion: 'qs-questions-2.3.6', answers }) }));
-    assert.equal(response.status, 409, name);
-    const body = await response.json();
-    assert.equal(body.code, 'ACUTE_SAFETY_BLOCK'); assert.deepEqual(body.safety.ids, ids);
+    for (const contact of [
+      { questionVersion: 'qs-questions-2.3.6', lastName: 'Test', municipality: 'Diest' },
+      { questionVersion: 'qs-questions-2.3.7', municipality: '3290' },
+    ]) {
+      const response = await handler(new Request('https://example.invalid/quickscan-submit', { method: 'POST', body: JSON.stringify({ firstName: 'Synthetic', email: 'synthetic@example.invalid', marketingConsent: false, startedAt: Date.now() - 60000, ...contact, answers }) }));
+      assert.equal(response.status, 409, name);
+      const body = await response.json();
+      assert.equal(body.code, 'ACUTE_SAFETY_BLOCK'); assert.deepEqual(body.safety.ids, ids);
+      assert.equal(body.report, undefined);
+    }
   }
   assert.equal(touched, 0, 'no database, lead, report or mail call');
 });

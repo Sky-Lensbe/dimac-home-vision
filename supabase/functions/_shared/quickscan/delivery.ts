@@ -1,5 +1,6 @@
 /** Local delivery preparation only: no provider call, scheduling or live activation. */
 import { MAIL_IDENTITY } from "../mail.ts";
+import { customerMailHtml } from "../customer-mail.ts";
 export const DELIVERY_MODE: "test" | "live" = "test";
 export const DELIVERY_ENABLED = false;
 export const MAX_DELIVERY_ATTEMPTS = 5;
@@ -45,10 +46,8 @@ export function deliveryMessage(status: DeliveryStatus | "niet_geconfigureerd"):
   return "Uw rapport is klaar. De e-maillevering is in voorbereiding.";
 }
 
-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] ?? c));
 export function reportEmail(firstName: string, reportNumber: string, logoUrl: string) {
   if (!/^QS-\d{8}-[A-Z0-9]{8}$/.test(reportNumber)) throw new Error("INVALID_REPORT_NUMBER");
-  if (!/^https:\/\//.test(logoUrl)) throw new Error("INVALID_LOGO_URL");
   const paragraphs = [
     `Beste ${firstName.trim() || "bezoeker"},`,
     "Bedankt voor het invullen van de DIMAC Quickscan.",
@@ -64,6 +63,6 @@ export function reportEmail(firstName: string, reportNumber: string, logoUrl: st
     from: `${SENDER.name} <${SENDER.address}>`, reply_to: SENDER.replyTo,
     subject: `Uw persoonlijk DIMAC-woningrapport | ${reportNumber}`,
     text: `${reportNumber}\n\n${paragraphs.join("\n\n")}`,
-    html: `<html lang="nl"><body style="margin:0;background:#ffffff;color:#1a1c20;font-family:Arial,sans-serif"><main style="max-width:600px;margin:auto;padding:32px 24px"><img src="${escape(logoUrl)}" alt="DIMAC" width="80"><h1 style="font-family:Georgia,serif;font-size:28px">Uw woningrapport</h1><p>${escape(reportNumber)}</p>${paragraphs.map((p) => `<p style="line-height:1.6">${escape(p)}</p>`).join("")}</main></body></html>`,
+    html: customerMailHtml(logoUrl, "Uw woningrapport", reportNumber, paragraphs),
   };
 }
