@@ -1,6 +1,7 @@
 import { BRAND, brandAssetUrl } from "../supabase/functions/_shared/brand/assets.js";
-import { cp, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import { V11_BACKGROUNDS, V11_BOOT_STYLE_ID, V11_FONT_CSS, V11_FONT_STYLE_ID } from "../src/frontend/v11/fonts.js";
+import { access, cp, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { V11_FONT_CSS } from "../src/frontend/v11/fonts.js";
+import { pathToFileURL } from "node:url";
 import path from "node:path";
 
 /** Elke categorie en elke dienst van de V11-renovatiepagina's krijgt een eigen adres, titel en beschrijving. */
@@ -28,19 +29,23 @@ export default function frontendSite(discoveredPages, buildConfig) {
 
 async function buildSite(discoveredPages, config) {
   const siteManifest = JSON.parse(await readFile("src/manifest.json", "utf8"));
-  const { siteUrl, allowIndexing } = config;
+  const { siteUrl, allowIndexing, routes } = config;
+  const { imageOf } = await import(pathToFileURL(path.resolve("src/frontend/v14/share.js")));
+  const sheets = ["v14-base", "v14-site", "v14-ui", "v14-flow"];
+  const withSlash = url => url.replace(/\/+$/, "") + "/";
+  const jsonLd = obj => JSON.stringify(obj).replaceAll("<", "\\u003c");
   await mkdir("dist/frontend", { recursive: true });
-  for (const name of ["pages", "forms", "quickscan", "admin", "v11-base", "v11-pages", "v11-motion"]) {
+  for (const name of ["pages", "forms", "quickscan", "admin", ...sheets]) {
     await cp(`src/frontend/${name}.css`, `dist/frontend/${name}.css`);
   }
   await cp("src/assets", "dist/assets", { recursive: true });
-  // Beelden en lettertypen van het V11-ontwerp: eigen map met een eigen budget (scripts/resource-budgets.js).
-  await cp("src/media", "dist/media", { recursive: true });
+  await cp("src/media/v14", "dist/media/v14", { recursive: true });
+  await cp("src/media/v11/fonts", "dist/media/v14/fonts", { recursive: true });
   await cp("public", "dist", { recursive: true, force: true });
   await writeFile("dist/manifest.json", JSON.stringify({
     id: "/", name: "Dimac", short_name: "Dimac", lang: "nl-BE",
     start_url: "/", scope: "/", display: "standalone",
-    theme_color: "#ffffff", background_color: "#ffffff",
+    theme_color: "#122633", background_color: "#fcf9f4",
     icons: [
       { src: brandAssetUrl(BRAND.icon192), sizes: "192x192", type: BRAND.icon192.content_type, purpose: "any" },
       { src: brandAssetUrl(BRAND.icon512), sizes: "512x512", type: BRAND.icon512.content_type, purpose: "any" },
@@ -121,15 +126,28 @@ async function buildSite(discoveredPages, config) {
     }
   }
 
+  // Een pakketaanvraag is een eigen scherm met de navigatie en ingang van Woningscan.
+  const scan = pages.find(page => page.name === "woningscan");
+  if (scan) pages.push({ ...scan, url: "/woningscan/aanvraag", output: "woningscan/aanvraag/index.html" });
   const outputs = new Set();
   for (const page of pages) {
     if (outputs.has(page.output)) throw new Error(`Duplicate page output: ${page.output}`);
     outputs.add(page.output);
+    if (page.publicSite && page.kind !== "not-found") {
+      const route = routes.get(page.url);
+      if (!route) throw new Error(`Missing V14.1 route: ${page.url}`);
+      Object.assign(page, route);
+    }
+  }
+
+  for (const url of routes.keys()) {
+    if (!pages.some(page => page.url === url && page.publicSite)) throw new Error(`Missing V14.1 output: ${url}`);
   }
 
   for (const page of pages) {
     const { output } = page;
-    const pageTitle = page.project ? `${page.project.name}, ${page.project.location} | Dimac` : page.title;
+    const pageTitle = page.project && page.project.location && !page.project.name.toLowerCase().endsWith(" " + page.project.location.toLowerCase())
+      ? `${page.project.name}, ${page.project.location} | Dimac` : page.title;
     const pageDescription = page.project
       ? page.project.summary ?? `Bekijk het project van DIMAC in ${page.project.location}.`
       : page.description;
@@ -143,14 +161,18 @@ async function buildSite(discoveredPages, config) {
       throw new Error(`Invalid page metadata or entry: ${page.name}`);
     const title = escapeHtml(pageTitle);
     const description = escapeHtml(pageDescription);
-    const canonical = escapeHtml(`${siteUrl}${page.url}`);
+    const canonical = escapeHtml(siteUrl + withSlash(page.canonical ?? page.url));
+    const sharePath = page.publicSite ? imageOf(page.key) : siteManifest.image;
+    if (!/^\/(assets|media)\/[a-z0-9/-]+\.webp$/.test(sharePath) && sharePath !== siteManifest.image) throw new Error(`Invalid image: ${sharePath}`);
+    await access("dist" + sharePath);
+    const image = escapeHtml(siteUrl + sharePath);
+    const scanPage = page.url.startsWith("/woningscan");
+    const theme = page.url === "/" || scanPage ? "#122633" : "#fcf9f4";
     const needsForms = page.needsForms;
     const css = page.style;
-    const v11Sheets = { "v11-home": ["v11-base", "v11-pages"], v11: ["v11-base", "v11-pages", "v11-motion"] };
-    const v11 = Object.hasOwn(v11Sheets, css);
     const head = [
       '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-      '<meta name="theme-color" content="#f7f5f1" />',
+      `<meta name="theme-color" content="${theme}" />`,
       '<meta name="author" content="Dimac" />',
       `<meta name="robots" content="${allowIndexing && !page.noindex ? "index, follow" : "noindex, nofollow"}" />`,
       `<script>
@@ -168,31 +190,44 @@ async function buildSite(discoveredPages, config) {
         root.replaceChildren(message, retry);
       }, true);
     </script>`,
-      ...(v11 ? [] : ['<link rel="preload" href="/assets/fonts/DimacDisplay-Medium-latin.woff2" as="font" type="font/woff2" crossorigin />']),
-      ...(v11 ? [
-        `<link rel="preload" href="/media/v11/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin />`,
-        `<style id="${V11_FONT_STYLE_ID}">${V11_FONT_CSS}</style>`,
-        // Geen witte flits vóór het ontwerp verschijnt; de pagina neemt de achtergrond over en verwijdert deze regel.
-        `<style id="${V11_BOOT_STYLE_ID}">html,body{background:${V11_BACKGROUNDS[page.name] ?? V11_BACKGROUNDS.renovaties}}</style>`,
-      ] : []),
+      ...(page.publicSite ? [
+        '<link rel="preload" href="/media/v14/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin />',
+        `<style>${V11_FONT_CSS.replaceAll("/media/v11/", "/media/v14/")}</style>`,
+        ...sheets.map(name => `<link rel="stylesheet" href="/frontend/${name}.css" />`),
+      ] : ['<link rel="preload" href="/assets/fonts/DimacDisplay-Medium-latin.woff2" as="font" type="font/woff2" crossorigin />']),
       ...(page.name === "home"
         ? [
-            '<link rel="preload" href="/media/v11/keuze-renoveren.webp" as="image" type="image/webp" fetchpriority="high" />',
-            '<link rel="preload" href="/media/v11/keuze-woningscan.webp" as="image" type="image/webp" fetchpriority="high" />',
+            '<link rel="preload" href="/media/v14/keuze-renoveren.webp" as="image" type="image/webp" fetchpriority="high" />',
+            '<link rel="preload" href="/media/v14/keuze-woningscan.webp" as="image" type="image/webp" fetchpriority="high" />',
           ]
         : []),
       ...entry.imports.map(
         (href) => `<link rel="modulepreload" href="${escapeHtml(href)}" />`,
       ),
-      ...(v11 ? [...v11Sheets[css], ...(needsForms ? ["forms", "pages"] : [])] : needsForms ? ["forms", css] : [css]).map(
+      ...(page.publicSite ? [] : needsForms ? ["forms", css] : [css]).map(
         (name) =>
           `<link rel="preload" href="/frontend/${name}.css" as="fetch" crossorigin="anonymous" />`,
       ),
       `<link rel="icon" href="${BRAND.favicon}" type="image/png" />`,
       `<link rel="apple-touch-icon" href="${brandAssetUrl(BRAND.icon192)}" />`,
       `<link rel="manifest" href="${BRAND.manifest}" />`,
-      `<link rel="canonical" href="${canonical}" />`,
-      ...(page.name === "woningscan" ? [
+      ...(page.kind === "not-found" ? [] : [`<link rel="canonical" href="${canonical}" />`]),
+      ...(page.publicSite && page.kind !== "not-found" ? [`<script type="application/ld+json">${jsonLd({
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "Organization", "@id": siteUrl + "/#organisatie", name: siteManifest.company.name,
+            legalName: siteManifest.company.legalName, url: siteUrl + "/", logo: brandAssetUrl(BRAND.web),
+            telephone: siteManifest.company.phone, email: siteManifest.company.email, areaServed: siteManifest.areasServed,
+            address: { "@type": "PostalAddress", streetAddress: siteManifest.company.street, postalCode: siteManifest.company.postalCode,
+              addressLocality: siteManifest.company.city, addressCountry: siteManifest.company.countryCode } },
+          { "@type": "WebSite", "@id": siteUrl + "/#website", name: "DIMAC", url: siteUrl + "/", inLanguage: "nl-BE", publisher: { "@id": siteUrl + "/#organisatie" } },
+          { "@type": "WebPage", name: pageTitle, description: pageDescription, url: siteUrl + withSlash(page.canonical ?? page.url), image: siteUrl + sharePath,
+            inLanguage: "nl-BE", isPartOf: { "@id": siteUrl + "/#website" } },
+          ...(page.url.startsWith("/renovaties/") ? [{ "@type": "Service", name: pageTitle.split(" | ")[0], description: pageDescription, areaServed: siteManifest.areasServed,
+            provider: { "@id": siteUrl + "/#organisatie" } }] : []),
+        ],
+      })}</script>`] : []),
+      ...(page.url === "/woningscan" ? [
         `<script type="application/ld+json" data-page-breadcrumbs>${JSON.stringify({
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
@@ -206,11 +241,16 @@ async function buildSite(discoveredPages, config) {
       `<meta property="og:description" content="${description}" />`,
       '<meta property="og:type" content="website" />',
       `<meta property="og:url" content="${canonical}" />`,
-      `<meta property="og:image" content="${escapeHtml(siteUrl)}/og-dimac.jpg" />`,
+      `<meta property="og:image" content="${image}" />`,
+      `<meta property="og:image:type" content="${sharePath.endsWith(".webp") ? "image/webp" : "image/jpeg"}" />`,
+      `<meta property="og:image:alt" content="${title}" />`,
+      `<meta name="twitter:title" content="${title}" />`,
+      `<meta name="twitter:description" content="${description}" />`,
+      `<meta name="twitter:image" content="${image}" />`,
       '<meta property="og:locale" content="nl_BE" />',
       '<meta property="og:site_name" content="Dimac" />',
       '<meta name="twitter:card" content="summary_large_image" />',
-      `<style id="dimac-shared-styles">${sharedCss}</style>`,
+      ...(page.publicSite ? [] : [`<style id="dimac-shared-styles">${sharedCss}</style>`]),
     ].join("\n    ");
     const legacyRedirect = page.kind === "not-found" ? `<script>
       if (location.pathname.startsWith("/diensten/")) location.replace("/totaalrenovaties" + location.search + location.hash);
@@ -227,6 +267,10 @@ async function buildSite(discoveredPages, config) {
   <body>
     ${legacyRedirect}
     <dimac-app></dimac-app>
+    ${page.publicSite ? `<noscript><main style="background:#fcf9f4;color:#122633;padding:5vw;min-height:100vh"><h1>${title}</h1><p>${description}</p>
+      <p>Schakel JavaScript in om de interactieve woning en formulieren te gebruiken.</p>
+      <p>Neem contact op via <a href="mailto:${escapeHtml(siteManifest.company.email)}">${escapeHtml(siteManifest.company.email)}</a>.</p>
+      <ul>${pages.filter(item => item.publicSite && !item.noindex && !item.canonical && item.kind !== "not-found").map(item => `<li><a href="${withSlash(item.url)}">${escapeHtml(item.title)}</a></li>`).join("")}</ul></main></noscript>` : ""}
     <script type="module" src="${escapeHtml(entry.file)}"></script>
   </body>
 </html>
@@ -278,7 +322,7 @@ async function buildSite(discoveredPages, config) {
     }
   }
   await writeFile(pageManifest, JSON.stringify([...outputs]));
-  const sitemap = pages.filter((page) => !page.noindex && page.kind !== "not-found").map((page) => page.url);
+  const sitemap = pages.filter(page => !page.noindex && !page.canonical && page.kind !== "not-found").map(page => withSlash(page.url));
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

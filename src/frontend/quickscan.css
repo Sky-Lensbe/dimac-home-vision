@@ -423,7 +423,7 @@
 .step-indicator li.is-current span { background: var(--cta-gradient); box-shadow: var(--shadow-selected); }
 .quickscan-step__actions .button:disabled { background: var(--disabled-surface); color: var(--disabled-ink); border-color: var(--line); box-shadow: none; }
 .quickscan-preview .barometer, .report-page { border-radius: var(--radius-card); }
-.report-view .button:not(.button--outline):not(:disabled) { color: var(--cta-ink); background: var(--cta-gradient); }
+.report-view .button:not(.button--outline):not(:disabled) { color: var(--report-ink); background: var(--cta-gradient); }
 .report-view .button--outline { color: var(--ink); background: var(--secondary-gradient); border-color: var(--surface-border); }
 .report-view .button--outline:hover { background: var(--secondary-gradient); }
 @media print { .report-page, .answer { border-radius: 0; box-shadow: none; } }

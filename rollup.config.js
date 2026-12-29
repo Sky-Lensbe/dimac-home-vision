@@ -1,6 +1,7 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { loadEnvFile } from "node:process";
 import json from "@rollup/plugin-json";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
@@ -30,7 +31,10 @@ if (!buildConfig.supabasePublishableKey?.startsWith("sb_publishable_")) {
   throw new Error("SUPABASE_PUBLISHABLE_KEY must be a public publishable key");
 }
 
-const pages = discoverPages();
+const { sitePages } = await import(pathToFileURL(path.resolve("src/frontend/v14/paths.js")));
+const routes = new Map(sitePages().map(page => [page.url, page]));
+const pages = discoverPages().map(page => ({ ...page, publicSite: routes.has(page.url) }));
+const entry = path.resolve("src/frontend/v14/entry.js");
 const virtualPrefix = "\0dimac-page:";
 const constantsPath = path.resolve("src/lib/constants.ts");
 export default {
@@ -46,6 +50,10 @@ export default {
     dir: "dist/frontend",
     format: "es",
     sourcemap: true,
+    // Houd de browserclient van Supabase apart, ook als alleen het dashboard hem direct nodig heeft.
+    manualChunks(id) {
+      if (id.replaceAll("\\", "/").includes("/node_modules/@supabase/")) return "supabase";
+    },
     entryFileNames: "[name]-[hash].js",
     chunkFileNames: "[name]-[hash].js",
     assetFileNames: "[name]-[hash][extname]",
@@ -89,6 +97,7 @@ export default {
         if (!id.startsWith(virtualPrefix)) return;
         const page = pages.find((item) => item.name === id.slice(virtualPrefix.length));
         if (!page) throw new Error(`Unknown page entry: ${id}`);
+        if (page.publicSite) return `import ${JSON.stringify(entry)};`;
         return [
           `import ${JSON.stringify(path.resolve(page.file))};`,
           `import { html } from ${JSON.stringify(path.resolve("src/frontend/shared.ts"))};`,
@@ -129,6 +138,6 @@ export default {
         return { code: result.outputText, map: result.sourceMapText };
       },
     },
-    frontendSite(pages, buildConfig),
+    frontendSite(pages, { ...buildConfig, routes }),
   ],
 };

@@ -17,6 +17,14 @@ export const IMAGE_RULES = [
   { category: "V11 keuzebeeld (ook textuur van de voorbeeldwoning)", match: /^src\/media\/v11\/keuze-[a-z]+\.webp$/, maxBytes: 340 * KB, maxWidth: 1122, maxHeight: 1402, alpha: false },
   { category: "V11 sfeerbeeld", match: /^src\/media\/v11\/sfeer-[a-z]+\.webp$/, maxBytes: 320 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
   { category: "V11 dienstbeeld", match: /^src\/media\/v11\/dienst-\d{2}\.webp$/, maxBytes: 95 * KB, maxWidth: 496, maxHeight: 496, alpha: false },
+  // Originele V14.1-WebP's. De 62 schermbeelden worden per pagina geladen. Onderstaande plafonds
+  // gelden apart voor de kaarten, portretfoto, hero's en detailbeelden, naast de historische V11-budgetten.
+  { category: "V14 keuzebeeld", match: /^src\/media\/v14\/keuze-[a-z]+\.webp$/, maxBytes: 410 * KB, maxWidth: 1122, maxHeight: 1402, alpha: false },
+  { category: "V14 sfeerbeeld", match: /^src\/media\/v14\/sfeer-[a-z]+\.webp$/, maxBytes: 340 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
+  { category: "V14 dienstbeeld", match: /^src\/media\/v14\/dienst-\d{2}\.webp$/, maxBytes: 110 * KB, maxWidth: 496, maxHeight: 496, alpha: false },
+  { category: "V14 stap", match: /^src\/media\/v14\/stap-[a-z]+\.webp$/, maxBytes: 240 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
+  { category: "V14 detail", match: /^src\/media\/v14\/beeld-[a-z]+\.webp$/, maxBytes: 80 * KB, maxWidth: 502, maxHeight: 502, alpha: false },
+  { category: "V14 portret", match: /^src\/media\/v14\/portret-zaakvoerder\.webp$/, maxBytes: 365 * KB, maxWidth: 1365, maxHeight: 2048, alpha: false },
   { category: "favicon", match: /^public\/favicon\.png$/, maxBytes: 10 * KB, maxWidth: 64, maxHeight: 64, alpha: true },
   { category: "e-maillogo (oude berichten)", match: /^public\/logo-dimac\.png$/, maxBytes: 40 * KB, maxWidth: 256, maxHeight: 256, alpha: true },
   { category: "deelafbeelding (Open Graph)", match: /^public\/og-dimac\.jpg$/, maxBytes: 150 * KB, maxWidth: 1200, maxHeight: 900, alpha: false },
@@ -79,6 +87,8 @@ export const DIST_BUDGETS = {
   assetsDirBytes: 6_000 * KB,
   /** dist/media: beelden en lettertypen van het V11-ontwerp, per pagina en uitgesteld geladen. */
   mediaDirBytes: 3_500 * KB,
+  /** Nieuwe reeks in plaats van V11: 62 ongewijzigde foto's (5.571 kB) en twee variabele lettertypen. */
+  v14MediaDirBytes: 5_700 * KB,
   maxSingleFileBytes: 1_000 * KB, // geen enkel gepubliceerd bestand (bronkaarten uitgezonderd)
   cssFileBytes: 45 * KB,
   htmlFileBytes: 30 * KB,
