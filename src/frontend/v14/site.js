@@ -1108,7 +1108,7 @@ function compare13(){
  <p>${rec&&qs12.getPackage(rec.productId)?esc12(String(rec.motivation||'').split(/(?<=[.!?])\s+/)[0]):'Kies voor een eerste online indicatie of laat uw woning ter plaatse bekijken.'}</p></div>
  <div class="plans13">${nodes(products,(p,i)=>{
  const chosen=p.id===rec?.productId
- const items=[['Op basis van uw antwoorden','Aandachtspunten per bouwdeel','Persoonlijke documentenmap'],['Bezoek aan de woning','Visuele controle van bereikbare delen','Digitaal rapport met prioriteiten'],['Uitgebreider plaatsbezoek','Rapport met fotodocumentatie','Persoonlijk renovatiestappenplan']][i]
+ const items=[['Op basis van uw antwoorden','Aandachtspunten per bouwdeel','Persoonlijke documentenmap'],['Bezoek aan de woning','Visuele controle van bereikbare delen','Digitaal rapport met prioriteiten'],['Uitgebreider plaatsbezoek','Rapport met fotodocumentatie','Persoonlijk renovatiestappenplan en budgetraming']][i]
  return `<article class="plan13 ${chosen?'advised13':''}"><div>${photo(['report13','35','tech13'][i],['Voorbeeld van een woningrapport','Sfeerbeeld · zicht op de gevel en het dak van een woning','Sfeerbeeld · detail van de technische ruimte en de leidingen in een woning'][i])}${chosen?'<span>Voor u aanbevolen</span>':''}</div>
  <div><small>${i?'Ter plaatse':'Online'}</small><h3>${p.name}</h3><strong>${i?qs12.formatEuro(p.price):'Gratis'}</strong>
  <ul>${nodes(items,t=>'<li>'+t+'</li>')}</ul>${link(i?'pakket-'+p.id:'quickscan',(i?'Kies dit pakket':result12?'Mijn resultaat':resume?'Scan hervatten':'Gratis starten')+' '+arrow,chosen?'primary12':'thin')}</div></article>`
