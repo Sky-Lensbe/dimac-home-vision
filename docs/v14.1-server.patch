@@ -1,0 +1,686 @@
+--- /dev/null
++++ b/supabase/functions/_shared/customer-mail.ts
+@@ -0,0 +1,32 @@
++/** Email clients can strip styles. Every message also has a full plain-text part. */
++const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] ?? c));
++
++export function customerMailHtml(logoUrl: string, title: string, reference: string, paragraphs: string[]) {
++  if (!/^https:\/\//.test(logoUrl)) throw new Error("INVALID_LOGO_URL");
++  return `<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title></head>
++<body style="margin:0;padding:0;background:#f0e9df;color:#172734;font-family:Arial,sans-serif">
++<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:20px 10px">
++<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fffefa;text-align:left">
++<tr><td bgcolor="#122633" style="padding:20px 24px 24px;color:#fcf9f4">
++<img src="${escape(logoUrl)}" alt="DIMAC" width="72" height="72" style="display:block;border:0">
++<h1 style="font:normal 32px/1.2 Georgia,serif;margin:14px 0 12px">${escape(title)}</h1>
++<p style="margin:0;color:#ffab72;font:14px/1.5 Arial,sans-serif;overflow-wrap:anywhere">${escape(reference)}</p>
++</td></tr>
++<tr><td style="padding:24px 24px 8px;overflow-wrap:anywhere">
++${paragraphs.map(p => `<p style="font:16px/1.55 Arial,sans-serif;margin:0 0 16px">${escape(p).replace(/\r?\n/g, "<br>")}</p>`).join("")}
++</td></tr></table></td></tr></table></body></html>`;
++}
++
++export function contactConfirmation(name: string, title: string, id: string, logoUrl: string) {
++  const reference = `Referentie: ${id}`;
++  const paragraphs = [
++    `Beste ${name},`,
++    "Uw aanvraag bij DIMAC is geregistreerd.",
++    "Dit is geen definitieve afspraak, overeenkomst of betalingsverplichting. Heeft u vragen? Antwoord op deze e-mail.",
++    "Met vriendelijke groeten,\nTeam DIMAC\ninfo@dimac.be",
++  ];
++  return {
++    text: [paragraphs[0], paragraphs[1], `${title}\n${reference}`, ...paragraphs.slice(2)].join("\n\n"),
++    html: customerMailHtml(logoUrl, title, reference, paragraphs),
++  };
++}
+--- a/supabase/functions/_shared/quickscan/delivery.ts
++++ b/supabase/functions/_shared/quickscan/delivery.ts
+@@ -1,5 +1,6 @@
+ /** Local delivery preparation only: no provider call, scheduling or live activation. */
+ import { MAIL_IDENTITY } from "../mail.ts";
++import { customerMailHtml } from "../customer-mail.ts";
+ export const DELIVERY_MODE: "test" | "live" = "test";
+ export const DELIVERY_ENABLED = false;
+ export const MAX_DELIVERY_ATTEMPTS = 5;
+@@ -45,10 +46,8 @@
+   return "Uw rapport is klaar. De e-maillevering is in voorbereiding.";
+ }
+ 
+-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] ?? c));
+ export function reportEmail(firstName: string, reportNumber: string, logoUrl: string) {
+   if (!/^QS-\d{8}-[A-Z0-9]{8}$/.test(reportNumber)) throw new Error("INVALID_REPORT_NUMBER");
+-  if (!/^https:\/\//.test(logoUrl)) throw new Error("INVALID_LOGO_URL");
+   const paragraphs = [
+     `Beste ${firstName.trim() || "bezoeker"},`,
+     "Bedankt voor het invullen van de DIMAC Quickscan.",
+@@ -64,6 +63,6 @@
+     from: `${SENDER.name} <${SENDER.address}>`, reply_to: SENDER.replyTo,
+     subject: `Uw persoonlijk DIMAC-woningrapport | ${reportNumber}`,
+     text: `${reportNumber}\n\n${paragraphs.join("\n\n")}`,
+-    html: `<html lang="nl"><body style="margin:0;background:#ffffff;color:#1a1c20;font-family:Arial,sans-serif"><main style="max-width:600px;margin:auto;padding:32px 24px"><img src="${escape(logoUrl)}" alt="DIMAC" width="80"><h1 style="font-family:Georgia,serif;font-size:28px">Uw woningrapport</h1><p>${escape(reportNumber)}</p>${paragraphs.map((p) => `<p style="line-height:1.6">${escape(p)}</p>`).join("")}</main></body></html>`,
++    html: customerMailHtml(logoUrl, "Uw woningrapport", reportNumber, paragraphs),
+   };
+-}
+\ No newline at end of file
++}
+--- a/supabase/functions/_shared/quickscan/pdf/render240.ts
++++ b/supabase/functions/_shared/quickscan/pdf/render240.ts
+@@ -21,12 +21,14 @@
+   vatLabel: string;
+ }
+ type RGB = [number, number, number];
+-const ORANGE: RGB = [215, 100, 29];
+-const INK: RGB = [26, 28, 32];
+-const BODY: RGB = [62, 64, 70];
+-const MUTED: RGB = [118, 120, 126];
+-const LINE: RGB = [226, 226, 230];
+-const SURFACE: RGB = [249, 249, 251];
++interface PdfPalette {
++  ORANGE: RGB; INK: RGB; BODY: RGB; MUTED: RGB; LINE: RGB; SURFACE: RGB;
++}
++const classic: PdfPalette = {
++  ORANGE: [215, 100, 29], INK: [26, 28, 32], BODY: [62, 64, 70],
++  MUTED: [118, 120, 126], LINE: [226, 226, 230], SURFACE: [249, 249, 251],
++};
++export interface PdfTheme extends PdfPalette { light: RGB; accentOnDark: RGB }
+ const RED: RGB = [185, 43, 43];
+ 
+ /** Dezelfde inhoud als online; de PDF leest alleen de opgeslagen snapshot. */
+@@ -44,6 +46,8 @@
+ /** Optional report-only context blocks (2.4.1) drawn after the building parts; absent for 2.4.0, whose output is unchanged. */
+ export interface PdfContextBlocks { topics: { title: string; icon: string; text: string; source?: { label: string; url: string } }[]; details: { label: string; value: string }[] }
+ export interface PdfLoadOptions {
++  /** Opt-in by the versioned adapter. Older PDFs keep their original colours and cover. */
++  theme?: PdfTheme;
+   load?: (url: string) => Promise<ArrayBuffer>; arrayBuffer?: boolean; strictAssets?: boolean; context?: PdfContextBlocks;
+   /**
+    * 2.4.1: a heading is only placed when the real first block under it starts on the same page (measured, never a
+@@ -69,6 +73,8 @@
+   if (r.v235?.acute.length) throw new Error("Acute 2.4.0 reports cannot be generated");
+   const c240 = (r as QuickscanReport23 & { v240: Content240 }).v240;
+   r = { ...presentReport238({ ...structuredClone(r), reportVersion: "qs-report-2.3.8" }), v240: c240 } as QuickscanReport23;
++  const { theme } = opts;
++  const { ORANGE, INK, BODY, MUTED, LINE, SURFACE } = theme ?? classic;
+   const CH = c240.chapters;
+   const num = (i: number) => String(i).padStart(2, "0");
+   const acute = isAcute238(r);
+@@ -254,24 +260,39 @@
+       const d = pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]] as [number, number]);
+       doc.lines(d, pts[0][0], pts[0][1], [1, 1], "F", true);
+     };
+-    poly([[108, 30], [W, 30], [W, 128], [144, 163]], [244, 244, 246]);
+-    poly([[145, 30], [W, 30], [W, 96], [161, 131]], [238, 238, 241]);
+-    poly([[112, 155], [W, 98], [W, 177], [137, 197]], [246, 246, 248]);
++    if (theme) {
++      doc.setFillColor(...INK); doc.rect(0, 30, W, 136, "F");
++      doc.setFillColor(...theme.accentOnDark); doc.rect(M, 42, 13, 0.6, "F");
++    } else {
++      poly([[108, 30], [W, 30], [W, 128], [144, 163]], [244, 244, 246]);
++      poly([[145, 30], [W, 30], [W, 96], [161, 131]], [238, 238, 241]);
++      poly([[112, 155], [W, 98], [W, 177], [137, 197]], [246, 246, 248]);
++    }
+     // Linkerkolom: dynamische rapportgegevens.
+-    eyebrow(`01 · Persoonlijk woningrapport`, M, 52);
+-    font("serif", false, 34, INK); doc.text("Uw woning", M, 68); doc.text("in beeld.", M, 82);
+-    font("sans", false, 8.6, INK);
++    eyebrow(`01 · Persoonlijk woningrapport`, M, 52, theme?.accentOnDark ?? ORANGE);
++    font("serif", false, 34, theme?.light ?? INK); doc.text("Uw woning", M, 68);
++    if (theme) font("serif", false, 34, theme.accentOnDark);
++    doc.text("in beeld.", M, 82);
++    font("sans", false, 8.6, theme?.light ?? INK);
+     let cy = 94;
+     if (v.facts.length) cy += para(v.facts.map((f) => f.value.replace(/ /g, "\u00a0")).join("  ·  "), M, cy, 82, 8.6) + 3;
+-    font("sans", false, 8.8, BODY);
++    font("sans", false, 8.8, theme?.light ?? BODY);
+     cy += para(`Een heldere eerste analyse van uw ${r.apartment ? "appartement" : "woning"}, op basis van uw eigen antwoorden in de DIMAC Quickscan.`, M, cy, 80, 8.8) + 2;
+-    font("sans", false, 7.2, MUTED); doc.text(new Date(meta.date).toLocaleDateString("nl-BE", { day: "numeric", month: "long", year: "numeric" }) + `  ·  Rapport ${meta.reportNumber}`, M, cy + 3);
++    font("sans", false, 7.2, theme?.light ?? MUTED); doc.text(new Date(meta.date).toLocaleDateString("nl-BE", { day: "numeric", month: "long", year: "numeric" }) + `  ·  Rapport ${meta.reportNumber}`, M, cy + 3);
+     // Rechterzijde: originele DIMAC-tekeningen in oranje, ruimtelijk geplaatst, zonder tekst erover.
+-    if (artBuilding) { const bw = 78; doc.addImage(artBuilding.data, artBuilding.fmt, 118, 43, bw, bw / artBuilding.ratio, undefined, "FAST"); }
+-    if (artHouse) { const hw = 49; doc.addImage(artHouse.data, artHouse.fmt, 143, 128, hw, hw / artHouse.ratio, undefined, "FAST"); }
++    if (theme) {
++      const art = r.apartment ? artBuilding : artHouse;
++      if (art) {
++        const w = Math.min(87, 108 * art.ratio), h = w / art.ratio;
++        doc.addImage(art.data, art.fmt, 150 - w / 2, 98 - h / 2, w, h, undefined, "FAST");
++      }
++    } else {
++      if (artBuilding) { const bw = 78; doc.addImage(artBuilding.data, artBuilding.fmt, 118, 43, bw, bw / artBuilding.ratio, undefined, "FAST"); }
++      if (artHouse) { const hw = 49; doc.addImage(artHouse.data, artHouse.fmt, 143, 128, hw, hw / artHouse.ratio, undefined, "FAST"); }
++    }
+     const coverFacts = [
+       { label: "Rapport voor", value: meta.name },
+-      { label: "Gemeente of postcode", value: meta.municipality },
++      { label: theme && /^[1-9]\d{3}$/.test(meta.municipality) ? "Postcode van de woning" : "Gemeente of postcode", value: meta.municipality },
+       ...v.facts,
+     ].filter((f) => f.value);
+     let fy = 187;
+@@ -284,7 +305,9 @@
+     }
+     // Lichte onderzijde: subtiel lineair verloop van gedempt oranje/perzik naar wit, zonder afscheidingslijn.
+     const bandY = 253, bandH = 29, steps = 48;
+-    for (let i = 0; i < steps; i++) {
++    if (theme) {
++      doc.setFillColor(...SURFACE); doc.rect(0, bandY, W, bandH, "F");
++    } else for (let i = 0; i < steps; i++) {
+       const t = i / (steps - 1);
+       const c: RGB = [Math.round(248 + (255 - 248) * t), Math.round(226 + (255 - 226) * t), Math.round(208 + (255 - 208) * t)];
+       doc.setFillColor(...c);
+--- a/supabase/functions/_shared/quickscan/pdf/render241.ts
++++ b/supabase/functions/_shared/quickscan/pdf/render241.ts
+@@ -2,14 +2,20 @@
+  * PDF for report 2.4.1: the frozen-layout 2.4.0 renderer with the stored context blocks (v241) after the building parts.
+  * Reads the snapshot only; no engine call and no recomposition.
+  */
+-import { renderSnapshotPdf as render240, type PdfDependencies, type PdfLoadOptions, type ReportMeta } from "./render240.ts";
++import { renderSnapshotPdf as render240, type PdfDependencies, type PdfLoadOptions, type PdfTheme, type ReportMeta } from "./render240.ts";
+ import type { QuickscanReport23 } from "../report.ts";
+ import type { Context241 } from "../v237/context237.ts";
+ 
+ export type { PdfDependencies, PdfLoadOptions, ReportMeta };
++// Shared by the browser and the server attachment. No change to older report snapshots.
++const theme: PdfTheme = {
++  INK: [18, 38, 51], BODY: [39, 57, 69], MUTED: [78, 97, 108],
++  LINE: [206, 214, 216], SURFACE: [250, 247, 241], ORANGE: [146, 69, 17],
++  light: [252, 249, 244], accentOnDark: [255, 171, 114],
++};
+ export async function renderSnapshotPdf(r: QuickscanReport23, meta: ReportMeta, deps: PdfDependencies, opts: PdfLoadOptions = {}): Promise<Blob> {
+   if (r.reportVersion !== "qs-report-2.4.1") throw new Error("Unsupported 2.4.1 snapshot");
+   const context = (r as QuickscanReport23 & { v241?: Context241 }).v241;
+   if (!context) throw new Error("2.4.1 snapshot without context extension");
+-  return render240({ ...structuredClone(r), reportVersion: "qs-report-2.4.0" }, meta, deps, { ...opts, keepHeadings: true, context: { topics: context.topics, details: context.details } });
++  return render240({ ...structuredClone(r), reportVersion: "qs-report-2.4.0" }, meta, deps, { ...opts, theme, keepHeadings: true, context: { topics: context.topics, details: context.details } });
+ }
+--- a/supabase/functions/_shared/quickscan/send-report.ts
++++ b/supabase/functions/_shared/quickscan/send-report.ts
+@@ -1,4 +1,5 @@
+ import { renderSnapshotPdf as render239 } from "./pdf/render239.ts";
++import { renderSnapshotPdf as render241 } from "./pdf/render241.ts";
+ import { BRAND, brandAssetUrl } from "../brand/assets.js";
+ import { renderSnapshotPdf as render236 } from "./pdf/render236.ts";
+ import { renderSnapshotPdf as render237 } from "./pdf/render237.ts";
+@@ -29,7 +30,7 @@
+     jsPDF,
+     categories: ["Beperkte renovatiesignalen", "Enkele aandachtspunten", "Verhoogde renovatiesignalen", "Prioritaire beoordeling aanbevolen"].map((label) => ({ label })),
+     assets: { logo: [BRAND.pdf.url], fonts: { serif: ["PlayfairDisplay-Regular.ttf", "PlayfairDisplay-SemiBold.ttf"], sans: ["Inter-Regular.ttf", "Inter-SemiBold.ttf"] }, art: { building: ["dimac-gebouw.png"], house: ["dimac-woning.png"] } },
+-    absoluteUrl: (path: string) => /^https?:/.test(path) ? path : `https://www.dimac.be${path}`,
++    absoluteUrl: (path: string) => /^https?:/.test(path) ? path : `https://dimac.be${path}`,
+     withReportRef: (path: string, number: string) => {
+       const [base, hash] = path.split("#");
+       return `${base}${base.includes("?") ? "&" : "?"}rapport=${number}${hash ? `#${hash}` : ""}`;
+@@ -38,7 +39,7 @@
+     vatLabel: "incl. 21% btw",
+   };
+   // 2.3.4-rapporten krijgen de nieuwe premium renderer; 2.3.3 behoudt haar eigen renderpad.
+-  const render = snapshot?.reportVersion === "qs-report-2.3.9" ? render239 : snapshot?.reportVersion === "qs-report-2.3.8" ? render238 : snapshot?.reportVersion === "qs-report-2.3.7" ? render237 : snapshot?.reportVersion === "qs-report-2.3.6" ? render236 : snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
++  const render = snapshot?.reportVersion === "qs-report-2.4.1" ? render241 : snapshot?.reportVersion === "qs-report-2.3.9" ? render239 : snapshot?.reportVersion === "qs-report-2.3.8" ? render238 : snapshot?.reportVersion === "qs-report-2.3.7" ? render237 : snapshot?.reportVersion === "qs-report-2.3.6" ? render236 : snapshot?.reportVersion === "qs-report-2.3.5" ? render235 : snapshot?.reportVersion === "qs-report-2.3.4" ? render234 : snapshot?.reportVersion === "qs-report-2.3.3" ? render233 : historical;
+   const pdf = await render(snapshot, meta, deps as never, { strictAssets: true, load: async (name: string) => {
+     if (name === BRAND.pdf.url) {
+       const response = await fetch(brandAssetUrl(BRAND.pdf));
+--- /dev/null
++++ b/supabase/functions/_shared/quickscan/v237/extras141.ts
+@@ -0,0 +1,216 @@
++/**
++ * V14.1 presentation context. X14_* keys travel in the same versioned answer
++ * envelope, but never enter the frozen questionnaire, scoring or recommendation.
++ * The server derives all labels; only enumerated codes and bounded numbers cross
++ * the wire. The optional module is a no-op on original 2.3.7 submissions.
++ */
++import { SKIP, SAFETY_TEXT, privateSafetyFlags, collectiveSafetyFlags, type Answers } from '../engine.ts';
++import { Q237 } from './questions237.ts';
++import { isLength, isYear, currentYear } from './resolver.ts';
++import { epcDoc241, inspectionDoc241, asbestosDoc241 } from './personal241.ts';
++import type { QuickscanReport241 } from './report241.ts';
++
++type Options = Record<string, string>;
++type Input = { notes?: Record<string, Record<string, string>>; scores?: Record<string, string>;
++  m2?: { id: string; n: number }; [key: string]: unknown };
++const values = (v: unknown): string[] => Array.isArray(v) ? v : typeof v === 'string' && v !== SKIP ? [v] : [];
++const choices = (id: string, a: Answers): Options => Object.fromEntries(Q237.questionOptions(Q237.map[id], a).map(o => [o.id, o.label]));
++const has = (v: unknown, ...codes: string[]) => values(v).some(k => codes.includes(k));
++const order = {
++  Q07: ['vocht', 'dak', 'technieken', 'tocht', 'anders'],
++  Q07A: ['vocht', 'technieken', 'tocht', 'gemeenschappelijk', 'anders'],
++  Q30: ['groot', 'verzakking', 'haar'],
++};
++const neg = ['onbekend','nee','geen'];
++const m2Band = (id: string, n: number) => id === 'O01'
++  ? n < 100 ? 'lt100' : n < 150 ? '100-149' : n < 200 ? '150-199' : n < 300 ? '200-299' : 'gte300'
++  : n < 75 ? 'lt75' : n < 100 ? '75-99' : n < 150 ? '100-149' : 'gte150';
++
++/** Single schema used for the browser serializer and server admission.
++ * Rendering labels are resolved from the whitelists, never from request text.
++ */
++function collect(a: Answers, raw: Answers | null, x: Input = {}) {
++  const extra: Answers = {};
++  const details: { id: string; label: string; value: string }[] = [];
++  let ok = true;
++  const read = (key: string, v: unknown) => raw ? raw['X14_' + key] : v;
++  const save = (key: string, v: string | string[], label: string, value: string) => {
++    const id = 'X14_' + key;
++    extra[id] = v;
++    details.push({ id, label, value });
++  };
++  function field(key: string, v: unknown, label: string, opts: Options, many = false) {
++    const data = read(key, v);
++    if (data === undefined || !raw && (data === '' || data === SKIP || Array.isArray(data) && !data.length)) return [];
++    if ((many ? !Array.isArray(data) : typeof data !== 'string')) { ok = false; return []; }
++    const ids = values(data).map(id => {
++      if (typeof id !== 'string') return '';
++      return !raw && !Object.hasOwn(opts, id) ? Object.keys(opts).find(code => opts[code] === id) ?? '' : id;
++    });
++    if (!ids.length || ids.some(id => !Object.hasOwn(opts, id)) || new Set(ids).size !== ids.length ||
++      ids.length > 1 && has(ids, ...neg)) { ok = false; return []; }
++    save(key, many ? ids : ids[0], label, ids.map(id => opts[id]).join(', '));
++    return ids;
++  }
++  const main = (id: string, title: string, opts: Options, multi = false) => field(id, x[id], title, { ...opts, onbekend: 'Weet ik niet' }, multi);
++  const motive = field('motive', x.motive, 'Reden voor de Quickscan', {
++    ...(a.Q01 === 'koper' ? { koop: 'Een woning kopen' } : {}),
++    ...(a.Q01 === 'eigenaar' ? { verkoop: 'Een woning verkopen' } : {}),
++    renovatie: 'Renoveren', probleem: 'Een probleem onderzoeken', energie: 'Energie besparen', inzicht: 'Inzicht in de woning'
++  })[0];
++  if (motive === 'verkoop') {
++    for (const [id,label] of [['FL00','Overstromingsrapport aanwezig'],['FL01','P-score van het perceel'],['FL02','G-score van het gebouw']])
++      if (a[id] === undefined) field(id, x.scores?.[id], label, choices(id, a));
++  }
++  if (a.Q06 === undefined) field('docs', x.docs, 'Beschikbare documenten', choices('Q06', a), true);
++  if (a.Q14) main('roof','Dakvorm',{ hellend:'Hellend dak', plat:'Plat dak', combi:'Combinatie' });
++  if (a.Q18) main('facade','Gevelafwerking',{ baksteen:'Baksteen', crepi:'Crepi of pleisterwerk', hout:'Hout', platen:'Gevelplaten', steen:'Natuursteen', mix:'Meerdere materialen' });
++  if (a.G01) main('frame','Raamprofielen',{ hout:'Hout', pvc:'Pvc', alu:'Aluminium', staal:'Staal', mix:'Verschillende materialen' });
++  if (has(a.Z01,'vast','luik','moeilijk')) {
++    main('loft','Gebruik van de zolder',{ wonen:'Woon- of slaapruimte', berging:'Berging', leeg:'Ongebruikt' });
++    if (has(a.DI01,'recent','gekend','beperkt','gedeeltelijk')) main('insulation','Plaats van de isolatie',{ dak:'Tegen het dak', vloer:'Op of in de zoldervloer', beide:'Op beide plaatsen' });
++  }
++  if (a.AS02) {
++    const places: Options = { dak:'Dak', gevel:'Gevel', binnen:'Binnen in de woning' };
++    if (a.Q02 !== 'appartement' && a.B01 !== 'nee') places.bijgebouw = 'Bijgebouw';
++    const locations = !raw && Array.isArray(x.asbestos) ? x.asbestos.filter(k => k !== 'bijgebouw' || places.bijgebouw) : x.asbestos;
++    field('asbestos', locations, 'Gemelde asbestmaterialen', { ...places, onbekend:'Locatie onbekend' }, true);
++  }
++  if (values(a.ST02).some(k => !neg.includes(k))) field('permit', x.permit, 'Vergunning', {
++    aanwezig:'Vergunning aanwezig', aanvraag:'In aanvraag', onzeker:'Onzeker of ze nodig is', geen:'Geen vergunning bekend', open:'Nog niet nagegaan'
++  });
++  const areaId = a.Q02 === 'appartement' ? 'O02' : 'O01';
++  if (a[areaId] && a[areaId] !== SKIP) {
++    const area = read('m2', x.m2?.id === areaId ? String(x.m2.n) : undefined);
++    if (area !== undefined) {
++      if (typeof area !== 'string' || !/^[1-9]\d{0,3}$/.test(area) || m2Band(areaId, Number(area)) !== a[areaId]) ok = false;
++      else save('m2', area, 'Bewoonbare oppervlakte', area + ' m²');
++    }
++  }
++
++  for (const id of ['Q07','Q07A','Q30','Q25','Q25A','B03','A06','H01','Q04','Q04A']) {
++    if (!a[id] || a[id] === SKIP) continue;
++    const opts = choices(id,a);
++    let selected = values(a[id]);
++    if (Object.hasOwn(order,id)) {
++      const priorities = order[id as keyof typeof order];
++      const input = values(x[id]);
++      const matches = input.length > 1 && priorities.find(k => input.includes(k)) === a[id];
++      const all = field(id, matches ? input : undefined, id === 'Q30' ? 'Scheuren en verzakkingen' : 'Terugkerende problemen', opts, true);
++      if (all.length) {
++        if (all.length < 2 || priorities.find(k => all.includes(k)) !== a[id]) ok = false;
++        selected = all;
++      }
++    }
++    for (const code of selected) {
++      if (neg.includes(code) || !Object.hasOwn(opts,code)) continue;
++      const prefix = id + '_' + code;
++      const notes = x.notes?.[prefix] ?? {};
++      const label = opts[code];
++      const note = (key: string, name: string, options: Options, shown = name) =>
++        field(prefix + '_' + key, notes[name], label + ' · ' + shown, options);
++      if (id === 'Q07' || id === 'Q07A') {
++        note('freq', 'Opnieuw opgemerkt', { een:'Eén keer', soms:'Af en toe', vaak:'Regelmatig', altijd:'Voortdurend', onbekend:'Onbekend' });
++        note('check', 'Al nagekeken', { ja:'Ja', nee:'Nee', deels:'Deels', onbekend:'Onbekend' });
++      } else if (id === 'Q30') {
++        note('loc', 'Locatie', { gevel:'Gevel', binnen:'Binnenmuur', vloer:'Vloer', plafond:'Plafond', gemeenschappelijk:'Gemeenschappelijk deel', ander:'Andere' });
++        note('change', 'Evolutie', { stabiel:'Stabiel', groei:'Toegenomen', onbekend:'Nog niet duidelijk' });
++      } else if (id === 'Q25' || id === 'Q25A') {
++        if (['heel','meerdere','wisselend'].includes(code)) continue;
++        const symptoms: Options = { combinatie:'Combinatie' };
++        for (const k of values(a.Q24)) symptoms[k] = Q237.label('Q24', k, a);
++        // A symptom removed by editing Q24 must not reappear via a remembered location.
++        if (raw || Object.values(symptoms).includes(notes.Verschijnsel) || Object.hasOwn(symptoms,notes.Verschijnsel))
++          note('symptom', 'Verschijnsel', symptoms);
++        note('when', 'Wanneer', { regen:'Bij regen', koude:'Bij koude', douchen:'Na koken of douchen', geenpatroon:'Zonder vast patroon' });
++        note('freq', 'Hoe vaak', { eenmalig:'Eenmalig', afentoe:'Soms', regelmatig:'Regelmatig', voortdurend:'Doorlopend' });
++        note('repair', 'Herstelling', { ja:'Eerder hersteld', nee:'Geen herstelling', onbekend:'Onbekend' });
++      } else if (id === 'B03') {
++        for (const [key, name] of [['year','Jaar'],['length','Lengte (m)'],['width','Breedte (m)']]) {
++          const k = prefix + '_' + key;
++          const val = read(k, notes[name] || undefined);
++          if (val === undefined) continue;
++          if (typeof val !== 'string' || !(key === 'year' ? isYear(val) && +val >= 1500 && +val <= currentYear() : isLength(val))) ok = false;
++          else save(k, val, label + ' · ' + name, val.replace('.',','));
++        }
++        if (selected.length > 1) {
++          note('material', 'Materiaal', { steen:'Metselwerk of beton', hout:'Hout', golf:'Golfplaten', mix:'Gemengd', ander:'Ander', onbekend:'Onbekend' });
++          note('asbestos', 'Asbest', { ja:'Ja, gekend', nee:'Niet gekend', onbekend:'Onbekend' });
++        }
++      } else if (id === 'A06' && selected.length > 1) note('progress', label, choices('A07',a), 'Stand van zaken');
++      else if (id === 'H01' && a.Q44 && selected.length > 1 && code !== a.H01B) {
++        note('age', 'Leeftijd', choices('H02',a));
++        note('maintenance', 'Onderhoud', choices('Q44',a));
++      } else if ((id === 'Q04' || id === 'Q04A') && ['afdichting','verwarming','sanitair'].includes(code))
++        note('age', 'Vernieuwd · ' + label, choices('Q10',a), 'Vernieuwd');
++    }
++  }
++  return { ok: ok && (!raw || Object.keys(extra).length === Object.keys(raw).length), extra, details };
++}
++
++/** For an answered questionnaire. Never transport the memo or hidden branches.
++ * Keep raw core answers, including a possible acute flag, until server admission. */
++export function serialize141(answers: Answers, x: Input = {}): Answers {
++  const core = Object.fromEntries(Object.entries(answers).filter(([id]) => !id.startsWith('X14_')));
++  const result = collect(Q237.activeAnswers(core), null, x);
++  if (!result.ok) throw new Error('Controleer de aanvullende gegevens van de Quickscan.');
++  return { ...core, ...result.extra };
++}
++
++/** Enrich a *new* report only. The core answer model and score stay unchanged. */
++export function addContext141(report: QuickscanReport241, raw: Answers): boolean {
++  if (!Object.keys(raw).length) return true;
++  const a = report.v241.answers;
++  const { ok, extra, details } = collect(a, raw);
++  if (!ok) return false;
++  Object.assign(report.v241, { extraAnswers: extra });
++  report.v241.details.push(...details);
++  for (const { id, label, value } of details) report.answerLabels[id] = { q: label, a: value };
++
++  // With both large cracks and settlement, the scalar supplied to the scoring
++  // engine is 'groot'. Use the same safety resolver for each remaining signal,
++  // preserving private and collective origins without recomputing the score.
++  for (const code of values(extra.X14_Q30)) {
++    const view = { ...a, Q30: code };
++    for (const collective of [false, true]) {
++      const flags = collective ? collectiveSafetyFlags(view) : privateSafetyFlags(view);
++      for (const id of flags) {
++        if (id !== 'SAFE-03' && id !== 'SAFE-06') continue;
++        if (report.safety.some(s => s.id === id && s.collective === collective)) continue;
++        const { title, text } = SAFETY_TEXT[id];
++        report.safety.push({ id, title: collective ? title + ' (gemeenschappelijke delen of installatie)' : title, text, collective });
++      }
++    }
++  }
++
++  // The actual document list must also be reflected in the checklist on owner
++  // routes where the bank doesn't normally ask Q06.
++  const cards = report.v233.documents;
++  const docs = extra.X14_docs ?? a.Q06;
++  const facts = { ...a, Q06: docs };
++  const docTypes: Record<string,[string,string]> = {
++    epc:['DOC-EPC','EPC en volledig EPC-verslag'], asbest:['DOC-ASBEST','Asbestattest'],
++    keuring:['DOC-KEURING','Keuringsverslag elektrische installatie'], plannen:['DOC-PLANNEN','Bouwplannen'],
++    onderhoud:['DOC-ONDERHOUD','Onderhoudsverslagen'], stedenbouw:['DOC-STEDENBOUW','Stedenbouwkundig uittreksel']
++  };
++  for (const code of values(docs)) {
++    if (!Object.hasOwn(docTypes, code)) continue;
++    const [id, label] = docTypes[code];
++    const existing = cards.find(c => c.id === id);
++    const f = code === 'epc' ? epcDoc241(facts) : code === 'keuring' ? inspectionDoc241(facts) : code === 'asbest' ? asbestosDoc241(facts) : null;
++    const status = f?.status ?? 'beschikbaar';
++    const item = { id, label: existing?.label ?? label, status, statusLabel: { beschikbaar:'Beschikbaar', verifieren:'Nog te verifiëren', onbekend:'Onbekend', 'niet-beschikbaar':'Niet beschikbaar' }[status],
++      content: f?.content ?? null, contentLabel: f?.contentLabel ?? null, note: f?.note ?? existing?.note ?? 'Door u als beschikbaar aangeduid.' };
++    if (existing) Object.assign(existing, item); else cards.push(item);
++  }
++  const flood = extra.X14_FL00 ?? a.FL00;
++  if (flood && flood !== SKIP) {
++    const id = 'DOC-OVERSTROMING';
++    const status = flood === 'ja' ? 'beschikbaar' as const : flood === 'nee' ? 'niet-beschikbaar' as const : 'onbekend' as const;
++    const item = { id, label:'Overstromingsrapport', status, statusLabel: { beschikbaar:'Beschikbaar', 'niet-beschikbaar':'Niet beschikbaar', onbekend:'Onbekend' }[status],
++      content:null, contentLabel:null, note:'De P-score hoort bij het perceel. De G-score hoort bij het gebouw.' };
++    const existing = cards.find(c => c.id === id);
++    if (existing) Object.assign(existing, item); else cards.push(item);
++  }
++  return true;
++}
+--- a/supabase/functions/_shared/quickscan/v237/submit237.ts
++++ b/supabase/functions/_shared/quickscan/v237/submit237.ts
+@@ -1,11 +1,11 @@
+ /**
+- * Inactive server adapter for questionnaire 2.3.7 / report 2.4.1. Nothing in the deployed functions imports this file;
+- * docs/quickscan-2.3.7-activering.patch wires it into quickscan-submit once the linked frontend is approved.
++ * Server adapter for questionnaire 2.3.7 / report 2.4.1.
+  * Pure: validation, acute admission, completeness and composition — no database, mail or network access.
+  */
+ import { SKIP, type Answers } from '../engine.ts';
+ import { resolveAcuteSafety, SAFETY_ERROR_CODE } from '../safety239.ts';
+ import { Q237, QUESTION_VERSION_237 } from './questions237.ts';
++import { addContext141 } from './extras141.ts';
+ import { composeReport241 } from './report241.ts';
+ 
+ export const isSubmission237 = (questionVersion: unknown) => questionVersion === QUESTION_VERSION_237;
+@@ -15,8 +15,8 @@
+   if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false };
+   const answers: Answers = {};
+   for (const [key, answer] of Object.entries(value as Record<string, unknown>)) {
++    if (!Object.hasOwn(Q237.map, key)) return { ok: false };
+     const q = Q237.map[key];
+-    if (!q) return { ok: false };
+     if (typeof answer === 'string') { if (answer.length > 40) return { ok: false }; }
+     else if (!Array.isArray(answer) || !q.multi || answer.length > (q.optionsFor ? 40 : q.options.length) || new Set(answer).size !== answer.length
+       || !answer.every((item: unknown) => typeof item === 'string' && item.length <= 40)) return { ok: false };
+@@ -30,21 +30,35 @@
+   | { ok: true; questionVersion: string; answers: Answers; report: ReturnType<typeof composeReport241>; responses: { question_id: string; answer_value: string | string[]; question_version: string }[] };
+ 
+ export function prepareSubmission237(rawAnswers: unknown): Prepared237 {
+-  const parsed = validateAnswers237(rawAnswers);
++  const extra: Answers = {};
++  let core = rawAnswers;
++  if (rawAnswers && typeof rawAnswers === 'object' && !Array.isArray(rawAnswers)) {
++    core = Object.fromEntries(Object.entries(rawAnswers).filter(([id, value]) => {
++      if (!id.startsWith('X14_')) return true;
++      extra[id] = value;
++      return false;
++    }));
++  }
++  const parsed = validateAnswers237(core);
+   if (!parsed.ok) return { ok: false, status: 400, body: { error: 'Controleer de ingevulde gegevens.', fields: { answers: ['Ongeldige waarde.'] } } };
+   // Same order as the live handler: acute signals stop the request before completeness, composition or storage.
+   const safety = resolveAcuteSafety(parsed.answers);
+   if (safety.blocked) return { ok: false, status: 409, body: { code: SAFETY_ERROR_CODE, error: safety.status, safety } };
+   if (!Q237.isComplete(parsed.answers)) return { ok: false, status: 400, body: { error: 'Niet alle vragen zijn beantwoord.' } };
+-  const report = composeReport241(parsed.answers);
+-  const answers = report.v241.answers;
++  // The UI can sanitise a partially edited answer. A submitted list must contain only
++  // valid active choices, so a tampered extra option cannot silently disappear.
++  const active = Q237.activeAnswers(parsed.answers);
++  if (stable(active) !== stable(parsed.answers)) return { ok: false, status: 400, body: { error: 'Controleer de ingevulde antwoorden.', fields: { answers: ['Ongeldige waarde.'] } } };
++  const report = composeReport241(active);
++  if (!addContext141(report, extra)) return { ok: false, status: 400, body: { error: 'Controleer de aanvullende antwoorden.', fields: { answers: ['Ongeldige waarde.'] } } };
++  const answers = { ...report.v241.answers, ...extra };
+   return { ok: true, questionVersion: QUESTION_VERSION_237, answers, report, responses: Object.entries(answers).map(([question_id, answer_value]) => ({ question_id, answer_value, question_version: QUESTION_VERSION_237 })) };
+ }
+ 
+ const stable = (v: unknown): string => Array.isArray(v) ? `[${v.map(stable).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v as object).sort().map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);
+ /** A stored 2.4.1 report is only returned for exactly the same 2.3.7 answers, not merely the same normalised model. */
+ export function sameAnswers237(snapshot: unknown, answers: Answers): boolean {
+-  const stored = (snapshot as { v241?: { answers?: unknown } } | null)?.v241?.answers;
+-  return stored != null && stable(stored) === stable(answers);
++  const stored = (snapshot as { v241?: { answers?: Answers; extraAnswers?: Answers } } | null)?.v241;
++  return !!stored?.answers && stable({ ...stored.answers, ...stored.extraAnswers }) === stable(answers);
+ }
+ export { SKIP };
+--- a/supabase/functions/contact-submit/index.ts
++++ b/supabase/functions/contact-submit/index.ts
+@@ -1,6 +1,8 @@
+ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+ import { createClient } from "npm:@supabase/supabase-js@2";
+ import { validateContact } from "./validation.ts";
++import { BRAND, brandAssetUrl } from "../_shared/brand/assets.js";
++import { contactConfirmation } from "../_shared/customer-mail.ts";
+ import { PHYSICAL_PRODUCTS, DRONE_PRICE } from "../_shared/quickscan/catalog.ts";
+ import { MAIL_SENDER, OWNER_EMAIL, INTERNAL_NOTIFICATION_RECIPIENTS, sendMail } from "../_shared/mail.ts";
+ 
+@@ -24,7 +26,7 @@
+     if (pkg) { fields.Pakket = pkg.name; fields.Drone = d.drone ? "Ja" : "Nee"; fields["Totaal incl. btw"] = `€${pkg.price + (d.drone && pkg.droneAllowed ? DRONE_PRICE : 0)}`; }
+     const body = Object.entries(fields).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`).join("\n\n");
+     const owner = await sendMail({ from: MAIL_SENDER, to: [...INTERNAL_NOTIFICATION_RECIPIENTS], reply_to: d.email, subject: `DIMAC | ${title}`, text: `${body}\n\nAanvraagreferentie: ${d.id}\nVrijblijvende aanvraag, geen bevestigde opdracht.` }, `request-owner-${d.id}`);
+-    const confirmation = await sendMail({ from: MAIL_SENDER, to: [d.email.toLowerCase()], reply_to: OWNER_EMAIL, subject: `DIMAC | Uw aanvraag is geregistreerd`, text: `Beste ${d.name},\n\nUw aanvraag bij DIMAC is geregistreerd.\n\n${title}\nReferentie: ${d.id}\n\nDit is geen definitieve afspraak, overeenkomst of betalingsverplichting. Heeft u vragen? Antwoord op deze e-mail.\n\nMet vriendelijke groeten,\nTeam DIMAC\ninfo@dimac.be` }, `request-confirm-${d.id}`);
++    const confirmation = await sendMail({ from: MAIL_SENDER, to: [d.email.toLowerCase()], reply_to: OWNER_EMAIL, subject: `DIMAC | Uw aanvraag is geregistreerd`, ...contactConfirmation(d.name, title, d.id, brandAssetUrl(BRAND.web)) }, `request-confirm-${d.id}`);
+     await db.from("contact_submissions").update({ owner_status: owner.status, confirmation_status: confirmation.status }).eq("id", d.id);
+     return json({ ok: true, saved: true, ownerStatus: owner.status, confirmationStatus: confirmation.status });
+   } catch { return json({ error: "Uw aanvraag kon niet worden bevestigd. Probeer later opnieuw." }, 500); }
+--- a/supabase/functions/quickscan-submit/index.ts
++++ b/supabase/functions/quickscan-submit/index.ts
+@@ -2,9 +2,10 @@
+ import { createClient } from "npm:@supabase/supabase-js@2";
+ import { classifySubmission, responsesFor } from "./responses.ts";
+ import { validateQuickscan } from "./validation.ts";
+-// 2.3.9 prepared for approval; do not deploy before frontend compatibility verification.
++// Oude sessies blijven versie 2.3.9 ontvangen, ook na de overstap van de vragenlijst.
+ import { composeReport239 as composeReport } from "../_shared/quickscan/report239.ts";
+ import { resolveAcuteSafety, SAFETY_ERROR_CODE } from "../_shared/quickscan/safety239.ts";
++import { isSubmission237, prepareSubmission237, sameAnswers237 } from "../_shared/quickscan/v237/submit237.ts";
+ import { MAIL_MODE, mayReceiveReportMail, resolveRecipients } from "../_shared/quickscan/mail-policy.ts";
+ import { sendReportMail } from "../_shared/quickscan/send-report.ts";
+ import { sendMail, MAIL_SENDER } from "../_shared/mail.ts";
+@@ -22,7 +23,14 @@
+ }
+ 
+ Deno.serve(async (req) => {
+-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
++  if (req.method === "OPTIONS") {
++    // De frontend kan de geactiveerde versies controleren zonder inzending of toegang tot de databank.
++    return new Response("ok", { headers: {
++      ...corsHeaders,
++      "Access-Control-Expose-Headers": "X-Dimac-Quickscan",
++      "X-Dimac-Quickscan": "qs-questions-2.3.7; qs-report-2.4.1",
++    } });
++  }
+   if (req.method !== "POST") return json({ error: "Methode niet toegestaan" }, 405);
+ 
+   let raw: unknown;
+@@ -38,7 +46,10 @@
+   const answers = d.answers;
+   const safety = resolveAcuteSafety(answers);
+   if (safety.blocked) return json({ code: SAFETY_ERROR_CODE, error: safety.status, safety }, 409);
+-  const session = classifySubmission(answers, d.startedAt, d.questionVersion);
++  // 2.3.7: versiegebonden validatie, acute blokkade, volledigheid en rapport 2.4.1, vóór elke opslag of mail.
++  const next = isSubmission237(d.questionVersion) ? prepareSubmission237(answers) : null;
++  if (next && !next.ok) return json(next.body, next.status);
++  const session = next ? { ok: true, questionVersion: next.questionVersion } : classifySubmission(answers, d.startedAt, d.questionVersion);
+   if (!session.ok) return json({ error: "Niet alle vragen zijn beantwoord." }, 400);
+ 
+   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+@@ -58,9 +69,20 @@
+   };
+ 
+   const questionVersion = session.questionVersion;
+-  const report = { ...composeReport(answers), questionVersion };
++  const report = next ? next.report : { ...composeReport(answers), questionVersion };
+   const a = report.answers;
+-  const reportNumber = await reportNumberFor(d.email, d.startedAt, a);
++  // 2.3.7: het rapportnummer volgt de werkelijk ingevulde antwoorden, niet alleen het genormaliseerde model.
++  const reportNumber = await reportNumberFor(d.email, d.startedAt, next ? next.answers : a);
++  const fullName = [d.firstName, d.lastName].filter(Boolean).join(" ");
++  // De projectie naar het oudere model is niet uniek. Controleer ook de originele antwoorden
++  // bij de eerste zoekactie, bij gelijktijdige inzending en bij een onderbroken registratie.
++  const matchesRequest = (saved: unknown, owner: unknown) => {
++    if (!sameSubmission(saved, owner, d.email, a)) return false;
++    const stored = saved as { v241?: unknown; meta?: { name?: string; municipality?: string } };
++    return next
++      ? sameAnswers237(saved, next.answers) && stored.meta?.name === fullName && stored.meta.municipality === d.municipality
++      : stored.v241 === undefined;
++  };
+   const deliveryStatus = mayReceiveReportMail(d.email) ? "pending" : "niet_geconfigureerd";
+ 
+   // Herhaalde indiening: geef het reeds opgeslagen rapport terug, zonder nieuwe records of rate-limitverbruik.
+@@ -68,10 +90,10 @@
+   if (existing) {
+     const stored = await storedFor(reportNumber);
+     // Het rapportnummer alleen bewijst geen eigenaarschap: alleen exact dezelfde aanvraag krijgt het opgeslagen rapport terug.
+-    if (!sameSubmission(existing, stored?.email, d.email, a)) return json({ error: CONFLICT_ERROR }, 409);
++    if (!matchesRequest(existing, stored?.email)) return json({ error: CONFLICT_ERROR }, 409);
+     // Eén begrensde herstelpoging voor een onderbroken verzending; dezelfde idempotentiesleutel voorkomt dubbele mail.
+     if (stored?.delivery_status === "pending" && mayReceiveReportMail(d.email)) {
+-      const existingMeta = existing.meta ?? { reportNumber, name: `${d.firstName} ${d.lastName}`, municipality: d.municipality, date: new Date().toISOString() };
++      const existingMeta = (existing as { meta?: Parameters<typeof sendReportMail>[1] }).meta ?? { reportNumber, name: fullName, municipality: d.municipality, date: new Date().toISOString() };
+       let sent: { status: string; detail?: string };
+       try { sent = await sendReportMail(existing, existingMeta, d.email, d.firstName); }
+       catch (e) { console.error("Rapportmail herstellen mislukt", e); sent = { status: "failed", detail: "PDF of mail mislukt" }; }
+@@ -94,7 +116,7 @@
+ 
+   const postal = /^\d{4}$/.test(d.municipality) ? d.municipality : null;
+   const now = new Date().toISOString();
+-  const meta = { reportNumber, name: `${d.firstName} ${d.lastName}`, municipality: d.municipality, date: now };
++  const meta = { reportNumber, name: fullName, municipality: d.municipality, date: now };
+   const snapshot = { ...report, meta };
+ 
+   const result = await persistQuickscan(store, {
+@@ -107,7 +129,7 @@
+       construction_period: (a.Q03 as string) ?? null, decision_timing: (a.Q49 as string) ?? null,
+       marketing_consent: d.marketingConsent, consent_version: CONSENT_VERSION, consent_timestamp: d.marketingConsent ? now : null,
+     },
+-    responses: responsesFor(a, questionVersion),
++    responses: next ? next.responses : responsesFor(a, questionVersion),
+     report: {
+       report_number: reportNumber, rule_version: report.ruleVersion, report_version: report.reportVersion,
+       barometer_score_internal: report.scoreInternal, barometer_category: report.category.id, information_coverage: report.unknown.level,
+@@ -123,7 +145,7 @@
+   });
+   if (!result.ok) return json({ error: result.error }, result.status);
+   // Ook een gelijktijdig duplicaat uit de databankfunctie wordt alleen aan dezelfde aanvraag teruggegeven.
+-  if (result.duplicate && !sameSubmission(result.snapshot, (await storedFor(reportNumber))?.email, d.email, a)) return json({ error: CONFLICT_ERROR }, 409);
++  if (result.duplicate && !matchesRequest(result.snapshot, (await storedFor(reportNumber))?.email)) return json({ error: CONFLICT_ERROR }, 409);
+   if (result.duplicate || !mayReceiveReportMail(d.email)) return json({ ok: true, report: result.snapshot, deliveryStatus, duplicate: result.duplicate });
+ 
+   // Het opgeslagen snapshot wordt bezorgd; mailfouten wijzigen de registratie niet.
+@@ -133,7 +155,7 @@
+   {
+     const notice = await sendMail({ from: MAIL_SENDER, to: resolveRecipients("lead_notification", null), reply_to: d.email,
+       subject: `DIMAC | Nieuwe Quickscan ${reportNumber}`,
+-      text: `Nieuwe Quickscan-aanvraag\n\nNaam: ${meta.name}\nE-mail: ${d.email}\nTelefoon: ${d.phone || "Niet opgegeven"}\nGemeente: ${d.municipality}\nWoningtype: ${a.Q02}\nRapportnummer: ${reportNumber}\nRapportmail: ${sent.status}\nMarketingtoestemming: ${d.marketingConsent ? "Ja" : "Nee"}` }, `quickscan-notice-${reportNumber}`);
++      text: `Nieuwe Quickscan-aanvraag\n\nNaam: ${meta.name}\nE-mail: ${d.email}\nTelefoon: ${d.phone || "Niet opgegeven"}\n${next ? "Postcode woning" : "Gemeente"}: ${d.municipality}\nWoningtype: ${a.Q02}\nRapportnummer: ${reportNumber}\nRapportmail: ${sent.status}\nMarketingtoestemming: ${d.marketingConsent ? "Ja" : "Nee"}` }, `quickscan-notice-${reportNumber}`);
+     await db.from("quickscan_events").insert({ lead_id: (await db.from("quickscan_reports").select("lead_id").eq("report_number", reportNumber).single()).data?.lead_id, event_type: `lead_notification_${notice.status}`, detail: reportNumber });
+   }
+   await db.from("quickscan_reports").update({ delivery_status: sent.status }).eq("report_number", reportNumber);
+--- a/supabase/functions/quickscan-submit/validation.ts
++++ b/supabase/functions/quickscan-submit/validation.ts
+@@ -1,5 +1,7 @@
+ import { isEmail, isPositiveInteger, isRecord, trimmedText } from "../_shared/validation.ts";
+-import type { Answers } from "../_shared/quickscan/engine.ts";
++import { QUESTION_VERSION, type Answers } from "../_shared/quickscan/engine.ts";
++import { QUESTION_VERSION_237 } from "../_shared/quickscan/v237/questions237.ts";
++import { LEGACY_QUESTION_VERSION } from "./responses.ts";
+ 
+ export function validateQuickscan(value: unknown) {
+   const invalid = (field?: string) => ({
+@@ -7,26 +9,31 @@
+     fields: field ? { [field]: ["Ongeldige waarde."] } : {},
+   } as const);
+   if (!isRecord(value)) return invalid();
++  const next = value.questionVersion === QUESTION_VERSION_237;
++  if (!next && value.questionVersion !== undefined && value.questionVersion !== QUESTION_VERSION && value.questionVersion !== LEGACY_QUESTION_VERSION) return invalid("questionVersion");
+   const firstName = trimmedText(value.firstName, 1, 80);
+-  const lastName = trimmedText(value.lastName, 1, 80);
++  // De oudere formulieren vragen nog een achternaam. De nieuwe versie bewaart zonder achternaam
++  // een lege tekst in de bestaande NOT NULL-kolom, nooit een naam afgeleid van het e-mailadres.
++  const lastName = next && value.lastName === undefined ? "" : trimmedText(value.lastName, next ? 0 : 1, 80);
+   const email = trimmedText(value.email, 1, 255);
+   const municipality = trimmedText(value.municipality, 2, 100);
+   const phone = value.phone === undefined ? undefined : trimmedText(value.phone, 0, 30);
+   if (firstName === null) return invalid("firstName");
+   if (lastName === null) return invalid("lastName");
+   if (email === null || !isEmail(email)) return invalid("email");
+-  if (municipality === null) return invalid("municipality");
++  // municipality blijft het API-veld voor de locatie. Vanaf 2.3.7 is dit de woningpostcode.
++  if (municipality === null || (next && !/^[1-9][0-9]{3}$/.test(municipality))) return invalid("municipality");
+   if (phone === null || (phone !== undefined && !/^[0-9+()./\s-]*$/.test(phone))) return invalid("phone");
+   if (value.website !== undefined && value.website !== "") return invalid("website");
+   if (typeof value.marketingConsent !== "boolean") return invalid("marketingConsent");
+   if (!isPositiveInteger(value.startedAt)) return invalid("startedAt");
+-  if (value.questionVersion !== undefined && (typeof value.questionVersion !== "string" || value.questionVersion.length > 40)) return invalid("questionVersion");
+   if (!isRecord(value.answers)) return invalid("answers");
+   const entries: [string, string | string[]][] = [];
+   for (const [key, answer] of Object.entries(value.answers)) {
+     if (typeof answer === "string") {
+       if (answer.length > 40) return invalid("answers");
+-    } else if (!Array.isArray(answer) || answer.length > 12
++    // 2.3.7: de planvraag heeft meer dan twaalf keuzes; de limiet per vraag bewaakt de versieadapter (submit237.ts).
++    } else if (!Array.isArray(answer) || answer.length > (next ? 40 : 12)
+       || !answer.every((item: unknown): item is string => typeof item === "string" && item.length <= 40)) {
+       return invalid("answers");
+     }

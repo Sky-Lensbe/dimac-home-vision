@@ -1,4 +1,4 @@
-import { isV11, loadRouteStyles, type DimacElement } from "./shared";
+import { loadRouteStyles, type DimacElement } from "./shared";
 import type { PageRoute } from "./start-page";
 
 type ScrollPosition = { x: number; y: number };
@@ -70,7 +70,7 @@ async function loadPage(url: URL, signal: AbortSignal) {
   }
   const module: { route?: PageRoute } = await import(scriptUrl.href);
   const route = module.route;
-  if (!route || typeof route.render !== "function" || !["pages", "quickscan", "admin", "v11", "v11-home"].includes(route.style)
+  if (!route || typeof route.render !== "function" || !["pages", "quickscan", "admin"].includes(route.style)
     || typeof route.needsForms !== "boolean") throw new Error("The page module has an invalid route.");
   const styles = await loadRouteStyles(route.style, route.needsForms);
   return { source, finalUrl, route, styles };
@@ -137,7 +137,7 @@ export function startNavigation(app: DimacElement, mountPage: (content: unknown,
       }
       updateHead(loaded.source);
       restoring = true;
-      mountPage(loaded.route.render(), loaded.styles, !isV11(loaded.route.style));
+      mountPage(loaded.route.render(), loaded.styles);
       displayedUrl = new URL(location.href);
       window.dispatchEvent(new Event("dimac-navigation"));
       await app.rendered;

@@ -71,11 +71,9 @@ export const pics = {
   "0": "/media/v14/dienst-00.webp",
   "29": "/media/v14/dienst-29.webp",
   "30": "/media/v14/dienst-30.webp",
-  "stage1": "/media/v14/stap-kennismaking.webp",
   "stage3": "/media/v14/stap-offerte.webp",
   "stage4": "/media/v14/stap-materiaalkeuze.webp",
   "stage5": "/media/v14/stap-uitvoering.webp",
-  "inspect13": "/media/v14/stap-vochtmeting.webp",
   "report13": "/media/v14/beeld-rapport.webp",
   "drone13": "/media/v14/beeld-drone.webp",
   "tech13": "/media/v14/beeld-technieken.webp",
@@ -87,6 +85,5 @@ export const pics = {
   "haar13": "/media/v14/beeld-haarscheur.webp",
   "groot13": "/media/v14/beeld-scheur.webp",
   "verzakking13": "/media/v14/beeld-verzakking.webp",
-  "tape14": "/media/v14/stap-opmeten.webp",
   "portretZ": "/media/v14/portret-zaakvoerder.webp"
 };

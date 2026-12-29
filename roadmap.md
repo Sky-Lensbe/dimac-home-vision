@@ -1,13 +1,14 @@
 # Roadmap
 
-## DIMAC V11 — draft "Fase 1 · Testomgeving met behoud van Quickscan" — 28 december 2026
-- [x] Fase 1: herstelpunt `docs/dimac-v11-fase-1-herstelpunt.md`
-- [x] Fase 2: V11 ingebouwd: `/` (intro en fotokeuzes), `/renovaties` met 6 categorieën en 38 diensten op eigen adressen, `/woningscan` met de 3D-woning
-- [x] Offerteformulier op de bestaande aanvraagverwerking; aanvraag Woningscan via de bestaande module
-- [x] Beelden en lettertypen los en lokaal (`src/media/v11`) met eigen budgetten; tests, typecheck, build, budgetten, beschermde keten, browsercontrole desktop en mobiel
-- [ ] Bevestigen door DIMAC: zin over verrekenen van de scanprijs op de eindfactuur (staat in het ontwerp, niet in de voorwaarden) — wacht op David
-- [ ] Aanvraagmodule Woningscan in V11-vormgeving (nu bewust de bestaande module) — wacht op keuze David
-- [ ] Draft aanvaarden en publiceren — pas na afzonderlijke toestemming
+## DIMAC V14.1 — volledige omzetting in de draft — 29 december 2026
+- [x] Alle openbare pagina's in V14.1 op eigen adressen (61 pagina's), beelden en lettertypen los, oude adressen geldig
+- [x] Interactieve Quickscan V14.1 op de echte vragenbank (2.3.6 live-compatibel; 2.3.7/2.4.1 voorbereid en als testversie)
+- [x] Formulieren op de bestaande aanvraagverwerking met werkelijke status; testverkeer buiten dimac.be afgeschermd
+- [x] Tests, typecheck, build, budgetten; Chromium desktop en mobiel met nagebootste server
+- [ ] Server: kort formulier (familienaam facultatief), rapport 2.4.1 en mail/PDF in de stijl — afzonderlijke uitrol door David (`docs/v14-activering.md`)
+- [ ] Daarna de ene frontendwijziging `ACTIVE_QUICKSCAN = "next-2.3.7"` — pas na backendcontrole
+- [ ] Firefox, WebKit en fysieke toestellen op de nieuwe schermen — nog niet gedraaid
+- [ ] Publicatie op dimac.be — coördineert David
 
 ## Quickscan verbeterpunten zaakvoerster — 23 december 2026
 - [x] Vragenlijst `qs-questions-2.3.7` (17 thema's) als geïsoleerde module; normalisatie naar het bevroren 2.3.6-model

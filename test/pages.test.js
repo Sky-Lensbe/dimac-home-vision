@@ -37,7 +37,7 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
 `);
   const projects = path.join(work, "src/projects.json");
   const original = await readFile(projects, "utf8");
-  const updated = [{ slug: "nieuw", name: "Nieuw testproject", location: "Test", summary: 'Een "woning" & <project>', status: "Gerealiseerd", type: "Nieuwbouw" }, ...JSON.parse(original)];
+  const updated = [{ slug: "nieuw", name: "Nieuw testproject", location: "Test", summary: 'Een "woning" & <project>' }, ...JSON.parse(original)];
   await writeFile(projects, JSON.stringify(updated));
 
   const build = (allowIndexing, overrides = {}) => {
@@ -67,20 +67,34 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.ok(!html.includes("/lite/"));
   assert.match(html, /noindex, nofollow/);
   assert.ok(!html.includes("sb_publishable_test_key"));
-  assert.match(await read("projecten/nieuw/index.html"), /data-project-slug="nieuw"/);
-  assert.match(await read("projecten/nieuw/index.html"), /<title>Nieuw testproject, Test \| Dimac<\/title>/);
-  assert.match(await read("projecten/nieuw/index.html"), /content="Een &quot;woning&quot; &amp; &lt;project&gt;"/);
-  for (const page of discoverPages(path.join(work, "src/frontend/pages")).filter((page) => !page.kind)) {
-    const output = page.url === "/" ? "index.html" : `${page.url.slice(1)}/index.html`;
-    const generated = await read(output);
+  // V14.1: elk openbaar adres heeft een eigen HTML-bestand met eigen titel, beschrijving, canoniek adres en deelbeeld.
+  const project = await read("projecten/nieuw/index.html");
+  assert.match(project, /<title>Nieuw testproject \| DIMAC<\/title>/);
+  assert.match(project, /content="Een &quot;woning&quot; &amp; &lt;project&gt;"/);
+  assert.match(project, /<link rel="canonical" href="https:\/\/example\.test\/projecten\/nieuw" \/>/);
+  const { createPaths } = await import("../src/frontend/v14/paths.js");
+  const { sitePages } = createPaths(JSON.parse(await readFile(path.join(work, "src/data/renovaties.json"), "utf8")), updated);
+  for (const page of sitePages()) {
+    const generated = await read(page.url === "/" ? "index.html" : `${page.url.slice(1)}/index.html`);
+    assert.ok(generated.includes(entries.site.file), page.url);
+    assert.ok(generated.includes('<main id="detail"') && generated.includes('<main id="keuze"'), page.url);
+    assert.ok(generated.includes(`<title>${page.title.replaceAll("&", "&amp;")}</title>`), page.url);
+    assert.ok(generated.includes(`<link rel="canonical" href="https://example.test${page.canonical ?? page.url}" />`), page.url);
+    assert.ok(generated.includes(`<meta property="og:image" content="https://example.test${page.image}" />`), page.url);
+    assert.doesNotMatch(generated, /data:image|data:font|base64,|demo12|desk12|Demonstratie|proefversie/i, `${page.url}: geen ingesloten bundel of demonstratiedelen`);
+    assert.match(generated, /noindex, nofollow/, page.url);
+  }
+  assert.match(await read("index.html"), /fetchpriority="high"/);
+  assert.match(await read("renovaties/index.html"), /<main id="keuze" hidden>[\s\S]*loading="lazy"/, "buiten het keuzescherm laden de keuzefoto's uitgesteld");
+  for (const page of discoverPages(path.join(work, "src/frontend/pages"))) {
+    const generated = await read(`${page.url.slice(1)}/index.html`);
     assert.ok(generated.includes("<dimac-app></dimac-app>"));
     assert.ok(generated.includes(entries[page.name].file));
-    assert.doesNotMatch(generated, /__DIMAC_HEAD__|__DIMAC_LEGACY_REDIRECT__|__PROJECT_(?:SLUG|TITLE|DESCRIPTION)__/);
   }
   const notFound = await read("404.html");
-  assert.match(notFound, /<title>Pagina niet gevonden \| Dimac<\/title>/);
+  assert.match(notFound, /<title>Pagina niet gevonden \| DIMAC<\/title>/);
   assert.match(notFound, /content="noindex, nofollow"/);
-  assert.ok(notFound.includes('location.replace("/totaalrenovaties" + location.search + location.hash)'));
+  assert.ok(notFound.includes('location.replace("/renovaties" + location.search + location.hash)'));
   assert.ok(notFound.includes('location.replace("/projecten" + location.search + location.hash)'));
   assert.match(await read("modelformulier-herroeping.txt"), /test@example\.test/);
   const bundles = (await readdir(path.join(work, "dist/frontend"))).filter((file) => file.endsWith(".js"));
@@ -89,25 +103,20 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
   assert.ok(bundleContents.some((content) => content.includes("sb_publishable_test_key")));
   assert.ok(bundleContents.every((content) => !content.includes("server_only_test_secret")));
   assert.ok(bundleContents.some((content) => content.includes("test@example.test")));
-  assert.ok(bundleContents.some((content) => content.includes("Nieuw testproject") && content.includes("Gerealiseerd") && content.includes("Nieuwbouw")));
+  assert.ok(bundleContents.some((content) => content.includes("Nieuw testproject")));
   assert.match(await read("robots.txt"), /Disallow: \//);
   assert.match(await read("robots.txt"), /Sitemap: https:\/\/example\.test\/sitemap\.xml/);
-  const woningscan = await read("woningscan/index.html");
-  const breadcrumb = woningscan.match(/<script type="application\/ld\+json" data-page-breadcrumbs>([\s\S]*?)<\/script>/);
-  assert.ok(breadcrumb);
-  assert.deepEqual(JSON.parse(breadcrumb[1]), {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://example.test/" },
-      { "@type": "ListItem", position: 2, name: "Woningscan" },
-    ],
-  });
-  assert.ok(!(await read("index.html")).includes("data-page-breadcrumbs"));
+  const organization = (await read("index.html")).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(organization);
+  assert.equal(JSON.parse(organization[1])["@type"], "Organization");
+  assert.equal(JSON.parse(organization[1]).email, "test@example.test");
   const sitemap = await read("sitemap.xml");
   assert.ok(sitemap.includes("https://example.test/voorbeeld/proef"));
   assert.ok(sitemap.includes("https://example.test/projecten/nieuw"));
   assert.ok(!sitemap.includes("/admin/quickscan"));
+  // Een tweede adres voor dezelfde inhoud en de aanvraagpagina staan niet in de sitemap.
+  for (const hidden of ["/totaalrenovaties<", "/projecten<", "/woningscan/aanvraag", "/404"]) assert.ok(!sitemap.includes(`https://example.test${hidden}`), hidden);
+  assert.ok(sitemap.includes("https://example.test/renovaties/laadpalen") && sitemap.includes("https://example.test/woningscan/quickscan"));
 
   await writeFile(path.join(work, "dist/achtergebleven.txt"), "oud");
   await writeFile(path.join(work, "dist/assets/achtergebleven.jpg"), "oud");
@@ -160,11 +169,10 @@ class TestPage extends PublicElement { render() { return html\`<p>Voorbeeld</p>\
     await build("false");
     await assert.rejects(read("projecten/diest/index.html"), { code: "ENOENT" });
     assert.ok(!(await read("sitemap.xml")).includes("/projecten/diest"));
-    assert.match(await read("projecten/index.html"), /<meta name="robots" content="noindex, nofollow"/);
   });
 
   await writeFile(component, `
-export const page = { path: "/contact", title: "Dubbel", description: "Dubbel" };
+export const page = { path: "/admin/quickscan", title: "Dubbel", description: "Dubbel" };
 @customElement("dimac-page-proef") class TestPage {}
 `);
   assert.throws(() => discoverPages(path.join(work, "src/frontend/pages")), /Duplicate page path/);

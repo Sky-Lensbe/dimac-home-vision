@@ -277,13 +277,16 @@ test('reloading during the extra drainage questions resumes there and does not r
   // The wizard stores the flag and derives the state on resume; a skipped optional question can be passed again.
 });
 
-test('the wizard stores and restores the catch-up state and lets a skipped optional question be passed again', async () => {
-  const src = await readFile(path.join(root, 'src/frontend/elements/quickscan.ts'), 'utf8');
-  assert.match(src, /catchUp: this\.catchUp,/);
-  assert.match(src, /this\.catchUp = resumesCatchUp\(saved, /);
-  assert.match(src, /answers\[q\.id\] === SKIP && !\(q\.optional && !q\.safety\)/);
-  // A safety block is evaluated on the stored answers before anything is resumed.
-  assert.match(src, /resolveAcuteSafety\(saved\.answers \?\? \{\}\)\.blocked \? saved\.answers/);
+test('the wizard returns to earlier questions that became relevant and lets a skipped optional question be passed again', async () => {
+  const src = await readFile(path.join(root, 'src/frontend/v14/quickscan.js'), 'utf8');
+  // After the last question the first open question is asked, wherever it sits; only without open questions the result is computed.
+  assert.match(src, /const now=vis12\(\), row=now\.find\(z=>z\.id===id\),missing=now\.find\(z=>!answered13\(z\)\)/);
+  assert.match(src, /if\(!missing\)\{edit13=false;return calculate12\(\)\}/);
+  assert.match(src, /const missing=vis12\(\)\.find\(q=>!answered13\(q\)\)\s*if\(missing\)return question12\(missing\.id\)/, 'a reload with open questions resumes there, never with a result');
+  assert.match(src, /\$\('\[data-skip\]'\)\.onclick=\(\)=>\{write\(id,qs12\.SKIP\);forward\(\)\}/);
+  // A safety block is evaluated before anything is shown or resumed.
+  assert.match(src, /function question12\(id\)\{\s*if\(block12\(\)\)return/);
+  assert.match(src, /function calculate12\(delay=true\)\{\s*if\(block12\(\)\)return/);
 });
 
 test('the online 2.4.1 report shows the stored safety advice at the top, where the plan and the advice refer to it', async () => {

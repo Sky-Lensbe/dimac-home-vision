@@ -61,7 +61,7 @@ export function discoverPages(directory = "src/frontend/pages") {
     for (const field of ["needsForms", "noindex"]) {
       if (options[field] !== undefined && typeof options[field] !== "boolean") throw new Error(`Invalid ${field} in ${file}`);
     }
-    if (options.style !== undefined && !["pages", "quickscan", "admin", "v11", "v11-home"].includes(options.style)) throw new Error(`Invalid style in ${file}`);
+    if (options.style !== undefined && !["pages", "quickscan", "admin"].includes(options.style)) throw new Error(`Invalid style in ${file}`);
     if (options.kind !== undefined && !["project-detail", "not-found"].includes(options.kind)) throw new Error(`Invalid kind in ${file}`);
     if (options.kind === "project-detail" && url === "/") throw new Error(`Project page path cannot be the site root in ${file}`);
     pages.push({ name, file, url, ...options, style: options.style ?? "pages", needsForms: options.needsForms ?? false });
@@ -71,9 +71,6 @@ export function discoverPages(directory = "src/frontend/pages") {
     if (paths.has(page.url)) throw new Error(`Duplicate page path: ${page.url}`);
     paths.add(page.url);
   }
-  for (const kind of ["project-detail", "not-found"]) {
-    if (pages.filter((page) => page.kind === kind).length !== 1) throw new Error(`Expected one ${kind} page`);
-  }
-  if (!paths.has("/")) throw new Error("Missing home page at /");
+  // De openbare pagina's staan sinds V14.1 in src/frontend/v14/paths.js; hier blijven alleen pagina's met een eigen component (beheer).
   return pages;
 }

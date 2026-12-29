@@ -292,7 +292,7 @@ body.taking .copy,body.taking .half:not(.active) .copy,body.taking #keuze:after,
 .opening #keuze:after{animation:shine .72s 2.21s ease both}
 .opening .copy h2{animation:appear .84s 2.66s var(--ease) both}
 .opening header :is(.begin,nav){animation:shine .67s 2.88s both}
-.opening header :is(.begin a,nav button){pointer-events:none}
+.opening header :is(.begin a,nav a,nav button){pointer-events:none}
 @media(max-width:760px){
  :root{--disc:clamp(84px,min(27vw,13svh),125px);--nav:74px;--small:70px;--inset:5.5vw}
  .half{width:100%;bottom:auto;left:0;right:0}

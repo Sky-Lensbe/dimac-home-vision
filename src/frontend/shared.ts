@@ -7,9 +7,8 @@ if (!sharedText) throw new Error("The inline shared stylesheet is missing.");
 const sharedStyles = new CSSStyleSheet();
 sharedStyles.replaceSync(sharedText);
 
-export type RouteStyle = "pages" | "quickscan" | "admin" | "v11" | "v11-home";
-type V11Sheet = "v11-base" | "v11-pages" | "v11-motion";
-type StyleName = "pages" | "forms" | "quickscan" | "admin" | V11Sheet;
+export type RouteStyle = "pages" | "quickscan" | "admin";
+type StyleName = "pages" | "forms" | "quickscan" | "admin";
 const styles = new Map<StyleName, CSSStyleSheet>();
 const pendingStyles = new Map<StyleName, Promise<CSSStyleSheet>>();
 
@@ -29,29 +28,9 @@ function loadStyle(name: StyleName): Promise<CSSStyleSheet> {
   return request;
 }
 
-/** V11 pages bring their own header and footer; the shell only needs a neutral <main>. */
-const v11Shell = new CSSStyleSheet();
-v11Shell.replaceSync(":host{display:block}main{display:block;outline:none}");
-const V11_SHEETS: Record<"v11" | "v11-home", V11Sheet[]> = { "v11-home": ["v11-base", "v11-pages"], v11: ["v11-base", "v11-pages", "v11-motion"] };
-export const isV11 = (name: RouteStyle): name is "v11" | "v11-home" => name === "v11" || name === "v11-home";
-
 export async function loadRouteStyles(name: RouteStyle, needsForms = true) {
-  if (isV11(name)) {
-    // The existing request form inside a V11 page keeps its own look, so it still needs its two stylesheets.
-    await Promise.all([...V11_SHEETS[name], ...(needsForms ? ["forms", "pages"] as const : [])].map(loadStyle));
-    return [v11Shell];
-  }
   const [route, forms] = await Promise.all([loadStyle(name), needsForms ? loadStyle("forms") : undefined]);
   return forms ? [sharedStyles, forms, route] : [sharedStyles, route];
-}
-
-/** Stylesheets of a V11 page, in the order of the approved design; they must be loaded before the element is created. */
-export function v11Styles(name: "v11" | "v11-home") {
-  return V11_SHEETS[name].map((sheet) => {
-    const loaded = styles.get(sheet);
-    if (!loaded) throw new Error(`${sheet} styles must load before component creation.`);
-    return loaded;
-  });
 }
 
 function routeStyles(name: "pages" | "quickscan" | "admin", needsForms = true) {

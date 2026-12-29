@@ -78,7 +78,6 @@
  .timelineSite13 #jaar132{padding-top:50px}
 }
 
-#dialog #modal-body figure figcaption{color:white;background:#15191fbb}
 .rpage footer.footSite13 .footInfo13{grid-column:auto}
 .rpage .chapter10{cursor:pointer}
 .rpage .chapter10 h3 button{font:inherit;letter-spacing:inherit;text-align:left;color:inherit;line-height:inherit}
@@ -395,8 +394,6 @@
 .rpage .copyZ p{max-width:43ch;font-size:clamp(1.02rem,1.22vw,1.44rem);line-height:1.6}
 .introZ .copyZ .thin{margin:0}.introZ .ctas{gap:26px}
 .serieZ{width:min(100%,57svh,650px);min-width:min(100%,300px);justify-self:center}
-.kaderZ{overflow:hidden;position:relative;aspect-ratio:4/4.66;border-radius:12px;background:#d3bc9c}
-.rpage #detail .serieZ .hoofdfotoZ{position:absolute;inset:0;height:100%;width:100%;object-position:center 14%;touch-action:pan-y pinch-zoom}
 .rpage .bridge .detailZ{overflow:hidden;position:relative;margin:0;padding:0}
 @media(max-width:980px){.rpage .introZ{gap:4vw}.rpage .introZ h1{font-size:4.7vw}}
 @media(max-width:760px){
@@ -408,8 +405,6 @@
 .rpage .introZ .copyZ p{order:4;max-width:100%;margin:0}
 .rpage .introZ .copyZ p+p{margin-top:-14px}
 .rpage .introZ .copyZ .ctas{order:5;margin:0;gap:18px}
-.kaderZ{aspect-ratio:4/4.66}
-.rpage .onderschriftZ{margin:12px 0}
 .rpage .bridge .detailZ{height:58vw}
 }
 @media(max-width:370px){.rpage .introZ{gap:19px}.rpage .introZ .copyZ .ctas{gap:16px}.introZ .ctas .thin{font-size:.875rem}}
@@ -423,10 +418,9 @@
 .rpage .storyGrid{grid-template-columns:minmax(0,49fr) minmax(0,51fr);gap:clamp(42px,5.5vw,150px)}
 .rpage #detail .storyImages{width:100%;height:auto;aspect-ratio:1.39;max-height:68svh;isolation:isolate}
 .rpage #detail .storyImages .scene14{width:100%;height:100%;object-position:50% 24%;object-fit:cover}
-.rpage #detail .storyImages .stage1{object-position:56% 22%}
 .rpage #detail .storyImages .stage3{object-position:50% 49%}
-.rpage #detail .storyImages .tape14{object-position:43% 5%}
-.rpage #detail .storyImages .inspect13{object-position:62% 5%}
+
+
 .rpage #detail .storyImages .report13{object-position:center}
 .rpage #detail .storyImages span{background:#121c24c2;line-height:1.25;color:#fff;white-space:nowrap;pointer-events:none}
 .rpage #detail .storyImages .soortZ{font-weight:550}
@@ -477,8 +471,8 @@
  .rpage #detail .bridge>div:last-child{padding:42px var(--gutter) 54px}
 }
 /* V14.1 */
-.rpage #detail .storyImages .tape14{inset:auto auto 0 0;width:190%;max-width:none;height:191%;object-position:0 74%;transform-origin:27% 75%}
-.rpage #detail .storyImages .inspect13{inset:-83% auto auto -13%;width:213%;max-width:none;height:213%;object-position:38% 60%;transform-origin:35% 63%}
+
+
 .rpage #detail .storyImages .stage5{object-position:center 36%}
 .rpage #detail .storyImages .stage4{object-position:center 55%}
 .rpage #detail .storyImages .ruimte6{object-position:center 60%}
@@ -486,15 +480,55 @@
 .rpage #detail .bridge .detailZ img{object-position:50% 50%}
 .rpage #detail .plan13:nth-child(2)>div:first-child img{object-position:50% 40%}
 .rpage #detail .plan13:nth-child(3)>div:first-child img{object-position:50% 53%}
-.rpage .introZ {min-height:0;padding-block:clamp(54px,7vw,125px);gap:clamp(45px,6.6vw,120px)}
-.rpage #detail .introZ .serieZ {width:min(100%,36vw,385px);min-width:0;margin:0}
-.rpage #detail .serieZ .hoofdfotoZ{touch-action:auto;object-position:50% 14%}
-.rpage .onderschriftZ{margin:12px 0 0;letter-spacing:.015em;font-size:.92rem}
+.rpage .sub12:has(>.introZ){animation:none}
+.rpage .introZ{min-height:0;overflow:clip;padding-block:0 clamp(54px,6vw,110px);gap:clamp(45px,6.6vw,120px)}
+@media(min-width:761px){
+ .rpage .introZ .copyZ{padding-top:clamp(40px,5vw,95px)}
+}
 @media (max-width:760px){
- .rpage .introZ{gap:20px;padding-block:32px 42px}
- .rpage #detail .introZ .serieZ {width:min(100%,340px);justify-self:start}
- .rpage #detail .introZ .kaderZ{aspect-ratio:1.04}
- .rpage .onderschriftZ{font-size:.84rem;margin-top:8px}
+ .rpage .introZ{gap:20px;padding-bottom:42px}
+ .rpage .introZ .serieZ{order:0}
 }
 
-</head>
+
+/* De bovenste lus ligt buiten het zichtbare vlak van 440 × 608. */
+.rpage #detail .introZ .serieZ{width:min(100%,36vw,456px,max(338px,49svh));min-width:0;margin:0;justify-self:center;align-self:start}
+.pasZ{position:relative;width:100%;aspect-ratio:440/608;isolation:isolate;container-type:inline-size}
+.pasZ:not(.stillZ,.valtZ):has(button:disabled){visibility:hidden}
+.rpage #detail .serieZ .lintZ{stroke:none;stroke-width:1;stroke-linecap:butt;width:100%;height:100%;overflow:hidden;position:absolute;inset:0;z-index:2;pointer-events:none;filter:drop-shadow(1px 2px 1.4px #251c121f) drop-shadow(4px 8px 6px #31231329)}
+.rpage #detail .serieZ .kaartZ{
+  display:block;position:absolute;left:23.40909%;top:44.572368%;width:53.18182%;height:48.684211%;
+  min-width:0;min-height:0;padding:0;overflow:hidden;border:none;border-radius:3cqw;background:linear-gradient(112deg,#fff 8%,#f1f0eb 76%,#faf8f6);
+  color:#28231f;box-shadow:inset 0 0 0 1px #352a1917,0 1px 1px #322b222b,0 2.4cqw 6.2cqw -2.5cqw #42302150,0 .8cqw 1cqw -.8cqw #31201445;
+  transform-origin:50% 6.756757%;touch-action:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent;
+  transition:box-shadow .24s;opacity:1
+}
+.rpage #detail .serieZ .kaartZ:focus-visible{outline:2px solid #b24b0a;outline-offset:5px}
+.rpage #detail .serieZ.vastZ .kaartZ{cursor:grabbing;box-shadow:0 3cqw 7cqw -2.4cqw #46331d69,0 2px 4px #31201421}
+.kaartZ .slotZ{display:block;position:absolute;left:40%;top:5.405405%;width:20%;height:2.702703%;border-radius:1cqw;background:linear-gradient(#b1a99e,#e9e5dc 70%);box-shadow:inset 0 .38cqw .65cqw #37261263,0 1px 0 white}
+.rpage #detail .serieZ .hoofdfotoZ{position:absolute;left:5.6%;top:12%;width:88.8%;height:65.5%;object-fit:cover;object-position:50% 9%;border-radius:1.55cqw;pointer-events:none}
+.kaartZ .pasVoetZ{display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:0;left:6.5%;width:87%;height:22.5%;font-size:3.72cqw;line-height:1;font-family:Manrope,sans-serif;font-weight:650;letter-spacing:-.04em}
+.kaartZ .pasVoetZ>span{text-align:left;white-space:nowrap;line-height:1.15}
+.kaartZ .pasVoetZ small{display:block;color:#62584f;font-size:3cqw;font-weight:500;letter-spacing:0;margin-top:.7cqw}
+.rpage #detail .serieZ .pasVoetZ img{height:65%;width:29%;object-fit:contain;pointer-events:none}
+.rpage #detail .serieZ .onderschriftZ{font-size:.82rem;text-align:center;color:#756655;letter-spacing:.01em;margin:.75em 0 0}
+.pasZ:has(button:disabled)+.onderschriftZ{visibility:hidden}
+.rpage #detail .serieZ .kaartZ:disabled{cursor:default;touch-action:auto}
+@media(max-width:760px){
+ .rpage #detail .introZ .serieZ{width:min(100%,318px)}
+ .rpage #detail .serieZ .onderschriftZ{font-size:.78rem;margin:.5em 0 .45em}
+}
+
+/* De testmelding krijgt haar eigen rij. Huis en schuifpaneel delen alleen
+   de overblijvende hoogte, ook als het bericht op meerdere regels staat. */
+.qpage .qframe:has(>.testnote14){grid-template-rows:auto minmax(0,1fr)}
+.qpage .testnote14 + .qhouse{container-type:size}
+@media(min-width:761px){
+ .qpage .testnote14 + .qhouse .model10{width:min(100%,max(240px,calc((100cqh - 158px)*1.19)))}
+}
+@media(max-width:760px){
+ .qpage .qframe:has(>.testnote14){display:grid;grid-template-columns:minmax(0,1fr)}
+ .qpage .qframe>.testnote14{font-size:.8rem;line-height:1.32;padding:7px 16px}
+ .qpage .testnote14 ~ .qpanel{grid-row:2}
+ .qpage .testnote14 + .qhouse .model10{width:min(calc(100vw - 85px),36cqh)}
+}

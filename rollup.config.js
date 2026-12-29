@@ -1,7 +1,6 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
 import { loadEnvFile } from "node:process";
 import json from "@rollup/plugin-json";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
@@ -31,14 +30,12 @@ if (!buildConfig.supabasePublishableKey?.startsWith("sb_publishable_")) {
   throw new Error("SUPABASE_PUBLISHABLE_KEY must be a public publishable key");
 }
 
-const { sitePages } = await import(pathToFileURL(path.resolve("src/frontend/v14/paths.js")));
-const routes = new Map(sitePages().map(page => [page.url, page]));
-const pages = discoverPages().map(page => ({ ...page, publicSite: routes.has(page.url) }));
-const entry = path.resolve("src/frontend/v14/entry.js");
+const pages = discoverPages();
 const virtualPrefix = "\0dimac-page:";
 const constantsPath = path.resolve("src/lib/constants.ts");
 export default {
-  input: Object.fromEntries(pages.map((page) => [page.name, `${virtualPrefix}${page.name}`])),
+  // "site" is de V14.1-site (alle openbare adressen); de overige ingangen zijn pagina's met een eigen component.
+  input: { site: "src/frontend/v14/site.js", ...Object.fromEntries(pages.map((page) => [page.name, `${virtualPrefix}${page.name}`])) },
   // A lazily loaded chunk may import from a page entry. Without this, Rollup moves the page into a separate chunk
   // behind a facade, import.meta.url no longer matches the page's script tag and the page never starts.
   preserveEntrySignatures: "allow-extension",
@@ -50,10 +47,6 @@ export default {
     dir: "dist/frontend",
     format: "es",
     sourcemap: true,
-    // Houd de browserclient van Supabase apart, ook als alleen het dashboard hem direct nodig heeft.
-    manualChunks(id) {
-      if (id.replaceAll("\\", "/").includes("/node_modules/@supabase/")) return "supabase";
-    },
     entryFileNames: "[name]-[hash].js",
     chunkFileNames: "[name]-[hash].js",
     assetFileNames: "[name]-[hash][extname]",
@@ -97,7 +90,6 @@ export default {
         if (!id.startsWith(virtualPrefix)) return;
         const page = pages.find((item) => item.name === id.slice(virtualPrefix.length));
         if (!page) throw new Error(`Unknown page entry: ${id}`);
-        if (page.publicSite) return `import ${JSON.stringify(entry)};`;
         return [
           `import ${JSON.stringify(path.resolve(page.file))};`,
           `import { html } from ${JSON.stringify(path.resolve("src/frontend/shared.ts"))};`,
@@ -112,7 +104,7 @@ export default {
       name: "page-preload-manifest",
       generateBundle(_options, bundle) {
         const manifest = {};
-        for (const { name } of pages) {
+        for (const { name } of [{ name: "site" }, ...pages]) {
           const entry = Object.values(bundle).find((chunk) => chunk.type === "chunk" && chunk.isEntry && chunk.name === name);
           if (!entry || entry.type !== "chunk") throw new Error(`Missing page entry: ${name}`);
           const imports = new Set();
@@ -138,6 +130,6 @@ export default {
         return { code: result.outputText, map: result.sourceMapText };
       },
     },
-    frontendSite(pages, { ...buildConfig, routes }),
+    frontendSite(pages, buildConfig),
   ],
 };

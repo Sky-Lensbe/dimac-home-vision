@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { jsPDF } from 'jspdf';
 import { imageInfo } from './lib/image-info.js';
 import {
-  BRAND_BUDGETS, FONT_BUDGETS, IMAGE_RULES, PDF_BUDGETS, UNREFERENCED_ALLOWED, V11_MEDIA_TOTAL_MAX_BYTES, WEB_PHOTO_TOTAL_MAX_BYTES,
+  BRAND_BUDGETS, FONT_BUDGETS, IMAGE_RULES, PDF_BUDGETS, SHARE_IMAGES_TOTAL_MAX_BYTES, UNREFERENCED_ALLOWED, V14_MEDIA_TOTAL_MAX_BYTES, WEB_PHOTO_TOTAL_MAX_BYTES,
 } from '../scripts/resource-budgets.js';
 import { BRAND } from '../supabase/functions/_shared/brand/assets.js';
+import { PACKAGE_IDS, pageMeta, sitePages } from '../src/frontend/v14/paths.js';
 import { composeReport } from '../supabase/functions/_shared/quickscan/report.ts';
 import { renderSnapshotPdf as render238 } from '../supabase/functions/_shared/quickscan/pdf/render238.ts';
 
@@ -30,9 +31,11 @@ async function walk(dir) {
   return out;
 }
 
-// src/media bevat de beelden en lettertypen van het V11-ontwerp; ze vallen onder dezelfde bewaking.
+// src/media bevat de beelden en lettertypen van het V14.1-ontwerp; ze vallen onder dezelfde bewaking.
 const productionFiles = [...await walk('src/assets'), ...await walk('src/media'), ...await walk('public')];
-const imageFiles = productionFiles.filter((file) => /\.(png|jpe?g|webp|avif|gif|svg|bmp|tiff?)$/i.test(file));
+// Het favicon is het enige vectorbestand; het heeft een eigen, vaste controle verderop.
+const imageFiles = productionFiles.filter((file) => /\.(png|jpe?g|webp|avif|gif|svg|bmp|tiff?)$/i.test(file) && file !== 'public/favicon.svg');
+const shareImages = new Set([...sitePages().map((page) => page.image), ...PACKAGE_IDS.map((id) => pageMeta(`pakket-${id}`).image)].map((image) => `public${image}`));
 const sourceFiles = [
   ...(await walk('src')).filter((file) => /\.(ts|js|json|css)$/.test(file) && !file.endsWith('.asset.json')),
   ...(await walk('scripts')).filter((file) => /\.(ts|js)$/.test(file) && !file.endsWith('resource-budgets.js')),
@@ -43,7 +46,7 @@ const allSource = [...sources.values()].join('\n');
 const projects = JSON.parse(sources.get('src/projects.json'));
 
 test('elke afbeelding valt in een categorie en blijft binnen grootte, resolutie en formaat', async () => {
-  let photoTotal = 0, v11Total = 0;
+  let photoTotal = 0, v14Total = 0, shareTotal = 0;
   for (const file of imageFiles) {
     const rule = IMAGE_RULES.find((item) => item.match.test(file));
     assert.ok(rule, `${file}: geen categorie in scripts/resource-budgets.js. Optimaliseer het bestand en wijs een budget toe.`);
@@ -57,10 +60,14 @@ test('elke afbeelding valt in een categorie en blijft binnen grootte, resolutie 
     if (rule.alpha) assert.ok(info.alpha, `${file}: PNG zonder transparantie; gebruik WebP of JPEG`);
     else assert.equal(info.alpha, false, `${file}: transparantie is hier niet functioneel nodig`);
     if (rule.category === 'webfoto' || rule.category === 'projectkaart 640 px') photoTotal += bytes.length;
-    if (rule.category.startsWith('V11 ')) v11Total += bytes.length;
+    if (rule.category.startsWith('V14 ')) v14Total += bytes.length;
+    if (rule.category === 'deelbeeld per pagina') shareTotal += bytes.length;
   }
   assert.ok(photoTotal <= WEB_PHOTO_TOTAL_MAX_BYTES, `alle webfoto's samen: ${kb(photoTotal)}, maximaal ${kb(WEB_PHOTO_TOTAL_MAX_BYTES)}`);
-  assert.ok(v11Total <= V11_MEDIA_TOTAL_MAX_BYTES, `alle V11-beelden samen: ${kb(v11Total)}, maximaal ${kb(V11_MEDIA_TOTAL_MAX_BYTES)}`);
+  assert.ok(v14Total <= V14_MEDIA_TOTAL_MAX_BYTES, `alle V14-beelden samen: ${kb(v14Total)}, maximaal ${kb(V14_MEDIA_TOTAL_MAX_BYTES)}`);
+  assert.ok(shareTotal <= SHARE_IMAGES_TOTAL_MAX_BYTES, `alle deelbeelden samen: ${kb(shareTotal)}, maximaal ${kb(SHARE_IMAGES_TOTAL_MAX_BYTES)}`);
+  const favicon = await readFile(path.join(root, 'public/favicon.svg'), 'utf8');
+  assert.ok(favicon.length <= 8_000 && favicon.startsWith('<svg') && !/<script|<image|href=/i.test(favicon), 'public/favicon.svg: klein vectorbestand zonder script of ingesloten beeld');
 });
 
 test('lettertypen: alleen de bekende, begrensde bestanden', async () => {
@@ -79,10 +86,12 @@ test('lettertypen: alleen de bekende, begrensde bestanden', async () => {
 test('geen weesbestanden in productie en geen verbroken verwijzingen', async () => {
   for (const file of productionFiles) {
     if (file.endsWith('.asset.json') || /\.(txt)$/.test(file) || UNREFERENCED_ALLOWED.has(file)) continue;
-    assert.ok(allSource.includes(path.basename(file)) || coverVariants.has(file),
+    // Een deelbeeld hoort bij een pagina uit de adressenlijst (src/frontend/v14/paths.js).
+    assert.ok(allSource.includes(path.basename(file)) || coverVariants.has(file) || shareImages.has(file),
       `${file} wordt nergens gebruikt: verplaats het naar masters/orphans of verwijs ernaar`);
   }
   const existing = new Set(productionFiles);
+  for (const image of shareImages) assert.ok(existing.has(image), `${image} ontbreekt: elke pagina heeft een deelbeeld nodig`);
   for (const [file, text] of sources) {
     if (file.startsWith('supabase/')) continue; // historische renderers verwijzen via CDN-pointers
     for (const [url] of text.matchAll(/\/assets\/[A-Za-z0-9_./-]+\.(?:webp|avif|jpe?g|png|svg|woff2|ttf)/g)) {
@@ -109,9 +118,9 @@ test('afbeeldingen onder de vouw laden uitgesteld; alleen de eerste beelden lade
     if (!file.startsWith('src/frontend/') || /quickscan-report\d*\.ts$|brand\.ts$/.test(file)) continue;
     for (const [tag] of text.matchAll(/<img\b[^>]*>/gs)) if (!tag.includes('loading="lazy"')) eager.push(`${file}: ${tag.slice(0, 60)}`);
   }
-  // Alleen het eerste zichtbare beeld van een pagina laadt direct: de twee fotokeuzes van het V11-keuzescherm,
-  // de hoofdfoto van een V11-renovatiepagina (firstPhoto) en de projectcover. Al het andere laadt uitgesteld.
-  const expected = ['pages/home.ts', 'pages/home.ts', 'v11/site.ts', 'pages/project-detail.ts'];
+  // Alleen het eerste zichtbare beeld van een pagina laadt direct: de twee fotokeuzes van het keuzescherm (shell.js; op
+  // andere pagina's zet de build ze op uitgesteld laden) en de hoofdfoto van een pagina (lead14). Al het andere laadt uitgesteld.
+  const expected = ['v14/shell.js', 'v14/shell.js', 'v14/site.js'];
   assert.equal(eager.length, expected.length, `onverwachte direct ladende afbeeldingen:\n${eager.join('\n')}`);
   for (const file of new Set(expected)) {
     assert.equal(eager.filter((item) => item.startsWith(`src/frontend/${file}:`)).length, expected.filter((item) => item === file).length, `direct ladende afbeeldingen in ${file}`);

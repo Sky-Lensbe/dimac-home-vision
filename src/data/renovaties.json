@@ -1,280 +1,280 @@
 {
- "categories": [
-  {
-   "slug": "totaalrenovaties",
-   "name": "Totaalrenovaties en verbouwingen",
-   "image": "living",
-   "intro": "Een andere indeling, extra ruimte of een woning die volledig vernieuwd moet worden? We bekijken wat kan blijven en stemmen alle werken op elkaar af.",
-   "services": [
+  "categories": [
     {
-     "slug": "totaalrenovatie-woning",
-     "title": "Totaalrenovatie woning",
-     "image": "living",
-     "text": "Van de eerste afbraak tot de laatste plint. We stemmen de indeling, technieken en afwerking af op uw manier van wonen."
+      "slug": "totaalrenovaties",
+      "name": "Totaalrenovaties en verbouwingen",
+      "image": "living",
+      "intro": "Een andere indeling, extra ruimte of een woning die volledig vernieuwd moet worden? We bekijken wat kan blijven en stemmen alle werken op elkaar af.",
+      "services": [
+        {
+          "slug": "totaalrenovatie-woning",
+          "title": "Totaalrenovatie woning",
+          "image": "living",
+          "text": "Van de eerste afbraak tot de laatste plint. We stemmen de indeling, technieken en afwerking af op uw manier van wonen."
+        },
+        {
+          "slug": "totaalrenovatie-appartement",
+          "title": "Totaalrenovatie appartement",
+          "image": "0",
+          "text": "We bespreken de werken in uw appartement en houden bij de planning rekening met de toegang en de gemeenschappelijke delen."
+        },
+        {
+          "slug": "renovatie-benedenverdieping",
+          "title": "Renovatie benedenverdieping",
+          "image": "1",
+          "text": "Een open keuken of zicht op de tuin? We bekijken hoe u de leefruimtes beter met elkaar verbindt."
+        },
+        {
+          "slug": "aanbouw-en-uitbreiding",
+          "title": "Aanbouw en uitbreiding",
+          "image": "2",
+          "text": "We combineren extra ruimte met de bestaande woning en betrekken waar nodig onze architect en stabiliteitsingenieur."
+        },
+        {
+          "slug": "zolderrenovatie",
+          "title": "Zolderrenovatie",
+          "image": "3",
+          "text": "Een extra slaapkamer of werkplek onder het dak. We bekijken de toegang, beschikbare hoogte en inrichting."
+        },
+        {
+          "slug": "kantoorrenovatie",
+          "title": "Kantoorrenovatie",
+          "image": "4",
+          "text": "We stemmen de indeling, bekabeling, verlichting en afwerking af op uw werkplekken."
+        },
+        {
+          "slug": "renovatie-handelszaak",
+          "title": "Renovatie handelszaak",
+          "image": "5",
+          "text": "Samen bepalen we hoe de indeling, technieken en afwerking van uw zaak aansluiten bij uw activiteit."
+        }
+      ]
     },
     {
-     "slug": "totaalrenovatie-appartement",
-     "title": "Totaalrenovatie appartement",
-     "image": "0",
-     "text": "We bespreken de werken in uw appartement en houden bij de planning rekening met de toegang en de gemeenschappelijke delen."
+      "slug": "interieur",
+      "name": "Interieur en afwerking",
+      "image": "bath",
+      "intro": "Een badkamer met plaats voor twee, een keuken waar u graag samenkomt of een vloer die de ruimtes met elkaar verbindt. We beginnen bij hoe u de ruimte gebruikt.",
+      "services": [
+        {
+          "slug": "badkamerrenovatie",
+          "title": "Badkamerrenovatie",
+          "image": "bath",
+          "text": "Van de eerste afbraak tot de plaatsing van uw douche en badkamermeubel. U kiest het sanitair, wij zorgen dat alles past en werkt."
+        },
+        {
+          "slug": "keukenrenovatie",
+          "title": "Keukenrenovatie",
+          "image": "reno",
+          "text": "U kiest en koopt de keuken bij uw leverancier. Wij bereiden de ruimte en aansluitingen voor, plaatsen de keuken en werken alles af."
+        },
+        {
+          "slug": "vloer-en-tegelwerken",
+          "title": "Vloer- en tegelwerken",
+          "image": "7",
+          "text": "Tegels, natuursteen, parket, laminaat, vinyl of pvc. We bekijken de ondergrond, opbouwhoogte en overgangen tussen de kamers."
+        },
+        {
+          "slug": "gyprocwerken",
+          "title": "Gyprocwerken",
+          "image": "8",
+          "text": "Met een scheidingswand, voorzetwand of verlaagd plafond geven we uw ruimte een nieuwe indeling."
+        },
+        {
+          "slug": "binnenschrijnwerk",
+          "title": "Binnenschrijnwerk",
+          "image": "9",
+          "text": "Binnendeuren, maatkasten of een vernieuwde trap. We stemmen de afmetingen en afwerking af op uw interieur."
+        }
+      ]
     },
     {
-     "slug": "renovatie-benedenverdieping",
-     "title": "Renovatie benedenverdieping",
-     "image": "1",
-     "text": "Een open keuken of zicht op de tuin? We bekijken hoe u de leefruimtes beter met elkaar verbindt."
+      "slug": "technieken",
+      "name": "Technieken",
+      "image": "tech13",
+      "intro": "Een afzonderlijke installatie of een combinatie van technieken bij uw renovatie. Onze eigen elektricien en vakmensen stemmen de aansluitingen op elkaar af.",
+      "services": [
+        {
+          "slug": "elektriciteitswerken",
+          "title": "Elektriciteitswerken",
+          "image": "c0",
+          "text": "Onze eigen elektricien past uw installatie aan, van een extra stopcontact tot de bekabeling van de hele woning."
+        },
+        {
+          "slug": "elektriciteit-conform-maken",
+          "title": "Elektriciteit conform maken",
+          "image": "10",
+          "text": "We overlopen het keuringsverslag, voeren de afgesproken aanpassingen uit en bereiden de schema’s voor de herkeuring voor."
+        },
+        {
+          "slug": "domotica",
+          "title": "Domotica",
+          "image": "11",
+          "text": "Kies welke verlichting, verwarming of andere functies u centraal wilt bedienen. We bekijken de bediening per ruimte."
+        },
+        {
+          "slug": "sanitairwerken",
+          "title": "Sanitairwerken",
+          "image": "12",
+          "text": "We vernieuwen waterleidingen en afvoeren en sluiten uw sanitaire toestellen aan."
+        },
+        {
+          "slug": "centrale-verwarming",
+          "title": "Centrale verwarming",
+          "image": "13",
+          "text": "Ook voor het vervangen van uw ketel of radiatoren kunt u rechtstreeks bij ons terecht."
+        },
+        {
+          "slug": "vloerverwarming",
+          "title": "Vloerverwarming",
+          "image": "14",
+          "text": "We bekijken de beschikbare vloerhoogte en stemmen de plaatsing af op de isolatie, dekvloer en afwerking."
+        },
+        {
+          "slug": "warmtepompen",
+          "title": "Warmtepompen",
+          "image": "15",
+          "text": "We bespreken de eigenschappen van uw woning en bekijken hoe een warmtepomp bij uw huidige verwarming past."
+        },
+        {
+          "slug": "ventilatiesystemen",
+          "title": "Ventilatiesystemen",
+          "image": "16",
+          "text": "We bekijken waar luchttoevoer en afvoer nodig zijn en hoe de kanalen in uw woning passen."
+        },
+        {
+          "slug": "airconditioning",
+          "title": "Airconditioning",
+          "image": "17",
+          "text": "We bekijken welke ruimtes u wilt koelen en waar de binnen- en buitenunit het best kunnen komen."
+        },
+        {
+          "slug": "zonnepanelen",
+          "title": "Zonnepanelen",
+          "image": "18",
+          "text": "We bespreken uw verbruik, de beschikbare ruimte en de aansluiting op uw elektrische installatie."
+        },
+        {
+          "slug": "thuisbatterijen",
+          "title": "Thuisbatterijen",
+          "image": "19",
+          "text": "We bekijken uw installatie en verbruiksprofiel en bespreken welke opslagcapaciteit bij u past."
+        },
+        {
+          "slug": "laadpalen",
+          "title": "Laadpalen",
+          "image": "charge13",
+          "text": "We bekijken de stroomvoorziening, het kabeltraject en de plaats van het laadpunt op uw oprit of in uw garage."
+        }
+      ]
     },
     {
-     "slug": "aanbouw-en-uitbreiding",
-     "title": "Aanbouw en uitbreiding",
-     "image": "2",
-     "text": "We combineren extra ruimte met de bestaande woning en betrekken waar nodig onze architect en stabiliteitsingenieur."
+      "slug": "energie",
+      "name": "Energetische renovatie en buitenschil",
+      "image": "c1",
+      "intro": "We bekijken isolatie, ramen, gevel en ventilatie in samenhang. Zo kunnen de werken aan uw woning in een logische volgorde gebeuren.",
+      "services": [
+        {
+          "slug": "energetische-renovatie",
+          "title": "Energetische renovatie",
+          "image": "21",
+          "text": "We bespreken de huidige toestand van uw woning en de volgorde waarin u isolatie, schrijnwerk en technieken kunt aanpakken."
+        },
+        {
+          "slug": "isolatiewerken",
+          "title": "Isolatiewerken",
+          "image": "22",
+          "text": "We bekijken de mogelijkheden voor uw muren, vloeren en kelderplafond."
+        },
+        {
+          "slug": "ramen-en-buitendeuren",
+          "title": "Ramen en buitendeuren",
+          "image": "23",
+          "text": "We bespreken de openingen, beglazing en profielen, met aandacht voor de aansluiting op de gevel en binnenafwerking."
+        },
+        {
+          "slug": "gevelrenovatie",
+          "title": "Gevelrenovatie",
+          "image": "24",
+          "text": "We bekijken welke delen van uw gevel herstelling nodig hebben en welke nieuwe afwerking bij de woning past."
+        },
+        {
+          "slug": "vochtbestrijding",
+          "title": "Vochtbestrijding",
+          "image": "25",
+          "text": "We bespreken waar vocht zichtbaar is en of er verder onderzoek nodig is om een gerichte aanpak te bepalen."
+        }
+      ]
     },
     {
-     "slug": "zolderrenovatie",
-     "title": "Zolderrenovatie",
-     "image": "3",
-     "text": "Een extra slaapkamer of werkplek onder het dak. We bekijken de toegang, beschikbare hoogte en inrichting."
+      "slug": "ruwbouw",
+      "name": "Ruwbouw en constructieve werken",
+      "image": "c2",
+      "intro": "Van een nieuwe muuropening tot een volledige afbraak. We bereiden de werken voor en coördineren waar nodig met een stabiliteitsingenieur.",
+      "services": [
+        {
+          "slug": "afbraak-en-uitbreekwerken",
+          "title": "Afbraak- en uitbreekwerken",
+          "image": "26",
+          "text": "Van een kamer strippen tot een gebouw volledig afbreken. We leggen samen vast wat verdwijnt en wat behouden blijft."
+        },
+        {
+          "slug": "metselwerken",
+          "title": "Metselwerken",
+          "image": "27",
+          "text": "Nieuwe binnen- en buitenmuren of openingen dichtmaken bij een verbouwing. We bespreken de aansluiting op het bestaande metselwerk."
+        },
+        {
+          "slug": "draagmuren-en-poutrellen",
+          "title": "Draagmuren en poutrellen",
+          "image": "28",
+          "text": "Voor een nieuwe doorgang of open leefruimte stemmen we de ingreep af met een stabiliteitsingenieur."
+        },
+        {
+          "slug": "beton-en-diamantboringen",
+          "title": "Beton- en diamantboringen",
+          "image": "29",
+          "text": "Ook voor één doorvoer voor een dampkap, ventilatie of leidingen kunt u ons contacteren."
+        }
+      ]
     },
     {
-     "slug": "kantoorrenovatie",
-     "title": "Kantoorrenovatie",
-     "image": "4",
-     "text": "We stemmen de indeling, bekabeling, verlichting en afwerking af op uw werkplekken."
-    },
-    {
-     "slug": "renovatie-handelszaak",
-     "title": "Renovatie handelszaak",
-     "image": "5",
-     "text": "Samen bepalen we hoe de indeling, technieken en afwerking van uw zaak aansluiten bij uw activiteit."
+      "slug": "buitenaanleg",
+      "name": "Buitenaanleg",
+      "image": "c3",
+      "intro": "Uw oprit, terras, afsluiting of bijgebouw. We verzorgen de bouwkundige werken rond uw woning, van de voorbereiding tot de afwerking.",
+      "services": [
+        {
+          "slug": "bouwkundige-buitenaanleg",
+          "title": "Bouwkundige buitenaanleg",
+          "image": "30",
+          "text": "We stemmen verhardingen, niveauverschillen, afwatering en aansluitingen rond uw woning op elkaar af."
+        },
+        {
+          "slug": "terrassen",
+          "title": "Terrassen",
+          "image": "31",
+          "text": "We plaatsen terrassen in keramiek, natuursteen, hout en composiet. Samen kiezen we een afwerking die bij uw woning past."
+        },
+        {
+          "slug": "opritten-en-verhardingen",
+          "title": "Opritten en verhardingen",
+          "image": "32",
+          "text": "Van grind tot klinkers en waterdoorlatende verharding. We bekijken de ondergrond, het gebruik en de afwatering."
+        },
+        {
+          "slug": "tuinafsluitingen-en-poorten",
+          "title": "Tuinafsluitingen en poorten",
+          "image": "33",
+          "text": "U kiest het materiaal en de uitstraling. Ook een geautomatiseerde toegangspoort behoort tot de mogelijkheden."
+        },
+        {
+          "slug": "tuinhuizen-en-bijgebouwen",
+          "title": "Tuinhuizen en bijgebouwen",
+          "image": "34",
+          "text": "Een houten of gemetseld bijgebouw voor extra opbergruimte of een werkplek in de tuin. We bespreken samen de indeling en materialen."
+        }
+      ]
     }
-   ]
-  },
-  {
-   "slug": "interieur",
-   "name": "Interieur en afwerking",
-   "image": "bath",
-   "intro": "Een badkamer met plaats voor twee, een keuken waar u graag samenkomt of een vloer die de ruimtes met elkaar verbindt. We beginnen bij hoe u de ruimte gebruikt.",
-   "services": [
-    {
-     "slug": "badkamerrenovatie",
-     "title": "Badkamerrenovatie",
-     "image": "bath",
-     "text": "Van de eerste afbraak tot de plaatsing van uw douche en badkamermeubel. U kiest het sanitair, wij zorgen dat alles past en werkt."
-    },
-    {
-     "slug": "keukenrenovatie",
-     "title": "Keukenrenovatie",
-     "image": "reno",
-     "text": "U kiest en koopt de keuken bij uw leverancier. Wij bereiden de ruimte en aansluitingen voor, plaatsen de keuken en werken alles af."
-    },
-    {
-     "slug": "vloer-en-tegelwerken",
-     "title": "Vloer- en tegelwerken",
-     "image": "7",
-     "text": "Tegels, natuursteen, parket, laminaat, vinyl of pvc. We bekijken de ondergrond, opbouwhoogte en overgangen tussen de kamers."
-    },
-    {
-     "slug": "gyprocwerken",
-     "title": "Gyprocwerken",
-     "image": "8",
-     "text": "Met een scheidingswand, voorzetwand of verlaagd plafond geven we uw ruimte een nieuwe indeling."
-    },
-    {
-     "slug": "binnenschrijnwerk",
-     "title": "Binnenschrijnwerk",
-     "image": "9",
-     "text": "Binnendeuren, maatkasten of een vernieuwde trap. We stemmen de afmetingen en afwerking af op uw interieur."
-    }
-   ]
-  },
-  {
-   "slug": "technieken",
-   "name": "Technieken",
-   "image": "c0",
-   "intro": "Een afzonderlijke installatie of een combinatie van technieken bij uw renovatie. Onze eigen elektricien en vakmensen stemmen de aansluitingen op elkaar af.",
-   "services": [
-    {
-     "slug": "elektriciteitswerken",
-     "title": "Elektriciteitswerken",
-     "image": "c0",
-     "text": "Onze eigen elektricien past uw installatie aan, van een extra stopcontact tot de bekabeling van de hele woning."
-    },
-    {
-     "slug": "elektriciteit-conform-maken",
-     "title": "Elektriciteit conform maken",
-     "image": "10",
-     "text": "We overlopen het keuringsverslag, voeren de afgesproken aanpassingen uit en bereiden de schema’s voor de herkeuring voor."
-    },
-    {
-     "slug": "domotica",
-     "title": "Domotica",
-     "image": "11",
-     "text": "Kies welke verlichting, verwarming of andere functies u centraal wilt bedienen. We bekijken de bediening per ruimte."
-    },
-    {
-     "slug": "sanitairwerken",
-     "title": "Sanitairwerken",
-     "image": "12",
-     "text": "We vernieuwen waterleidingen en afvoeren en sluiten uw sanitaire toestellen aan."
-    },
-    {
-     "slug": "centrale-verwarming",
-     "title": "Centrale verwarming",
-     "image": "13",
-     "text": "Ook voor het vervangen van uw ketel of radiatoren kunt u rechtstreeks bij ons terecht."
-    },
-    {
-     "slug": "vloerverwarming",
-     "title": "Vloerverwarming",
-     "image": "14",
-     "text": "We bekijken de beschikbare vloerhoogte en stemmen de plaatsing af op de isolatie, dekvloer en afwerking."
-    },
-    {
-     "slug": "warmtepompen",
-     "title": "Warmtepompen",
-     "image": "15",
-     "text": "We bespreken de eigenschappen van uw woning en bekijken hoe een warmtepomp bij uw huidige verwarming past."
-    },
-    {
-     "slug": "ventilatiesystemen",
-     "title": "Ventilatiesystemen",
-     "image": "16",
-     "text": "We bekijken waar luchttoevoer en afvoer nodig zijn en hoe de kanalen in uw woning passen."
-    },
-    {
-     "slug": "airconditioning",
-     "title": "Airconditioning",
-     "image": "17",
-     "text": "We bekijken welke ruimtes u wilt koelen en waar de binnen- en buitenunit het best kunnen komen."
-    },
-    {
-     "slug": "zonnepanelen",
-     "title": "Zonnepanelen",
-     "image": "18",
-     "text": "We bespreken uw verbruik, de beschikbare ruimte en de aansluiting op uw elektrische installatie."
-    },
-    {
-     "slug": "thuisbatterijen",
-     "title": "Thuisbatterijen",
-     "image": "19",
-     "text": "We bekijken uw installatie en verbruiksprofiel en bespreken welke opslagcapaciteit bij u past."
-    },
-    {
-     "slug": "laadpalen",
-     "title": "Laadpalen",
-     "image": "20",
-     "text": "We bekijken de stroomvoorziening, het kabeltraject en de plaats van het laadpunt op uw oprit of in uw garage."
-    }
-   ]
-  },
-  {
-   "slug": "energie",
-   "name": "Energetische renovatie en buitenschil",
-   "image": "c1",
-   "intro": "We bekijken isolatie, ramen, gevel en ventilatie in samenhang. Zo kunnen de werken aan uw woning in een logische volgorde gebeuren.",
-   "services": [
-    {
-     "slug": "energetische-renovatie",
-     "title": "Energetische renovatie",
-     "image": "21",
-     "text": "We bespreken de huidige toestand van uw woning en de volgorde waarin u isolatie, schrijnwerk en technieken kunt aanpakken."
-    },
-    {
-     "slug": "isolatiewerken",
-     "title": "Isolatiewerken",
-     "image": "22",
-     "text": "We bekijken de mogelijkheden voor uw muren, vloeren en kelderplafond."
-    },
-    {
-     "slug": "ramen-en-buitendeuren",
-     "title": "Ramen en buitendeuren",
-     "image": "23",
-     "text": "We bespreken de openingen, beglazing en profielen, met aandacht voor de aansluiting op de gevel en binnenafwerking."
-    },
-    {
-     "slug": "gevelrenovatie",
-     "title": "Gevelrenovatie",
-     "image": "24",
-     "text": "We bekijken welke delen van uw gevel herstelling nodig hebben en welke nieuwe afwerking bij de woning past."
-    },
-    {
-     "slug": "vochtbestrijding",
-     "title": "Vochtbestrijding",
-     "image": "25",
-     "text": "We bespreken waar vocht zichtbaar is en of er verder onderzoek nodig is om een gerichte aanpak te bepalen."
-    }
-   ]
-  },
-  {
-   "slug": "ruwbouw",
-   "name": "Ruwbouw en constructieve werken",
-   "image": "c2",
-   "intro": "Van een nieuwe muuropening tot een volledige afbraak. We bereiden de werken voor en coördineren waar nodig met een stabiliteitsingenieur.",
-   "services": [
-    {
-     "slug": "afbraak-en-uitbreekwerken",
-     "title": "Afbraak- en uitbreekwerken",
-     "image": "26",
-     "text": "Van een kamer strippen tot een gebouw volledig afbreken. We leggen samen vast wat verdwijnt en wat behouden blijft."
-    },
-    {
-     "slug": "metselwerken",
-     "title": "Metselwerken",
-     "image": "27",
-     "text": "Nieuwe binnen- en buitenmuren of openingen dichtmaken bij een verbouwing. We bespreken de aansluiting op het bestaande metselwerk."
-    },
-    {
-     "slug": "draagmuren-en-poutrellen",
-     "title": "Draagmuren en poutrellen",
-     "image": "28",
-     "text": "Voor een nieuwe doorgang of open leefruimte stemmen we de ingreep af met een stabiliteitsingenieur."
-    },
-    {
-     "slug": "beton-en-diamantboringen",
-     "title": "Beton- en diamantboringen",
-     "image": "29",
-     "text": "Ook voor één doorvoer voor een dampkap, ventilatie of leidingen kunt u ons contacteren."
-    }
-   ]
-  },
-  {
-   "slug": "buitenaanleg",
-   "name": "Buitenaanleg",
-   "image": "c3",
-   "intro": "Uw oprit, terras, afsluiting of bijgebouw. We verzorgen de bouwkundige werken rond uw woning, van de voorbereiding tot de afwerking.",
-   "services": [
-    {
-     "slug": "bouwkundige-buitenaanleg",
-     "title": "Bouwkundige buitenaanleg",
-     "image": "30",
-     "text": "We stemmen verhardingen, niveauverschillen, afwatering en aansluitingen rond uw woning op elkaar af."
-    },
-    {
-     "slug": "terrassen",
-     "title": "Terrassen",
-     "image": "31",
-     "text": "We plaatsen terrassen in keramiek, natuursteen, hout en composiet. Samen kiezen we een afwerking die bij uw woning past."
-    },
-    {
-     "slug": "opritten-en-verhardingen",
-     "title": "Opritten en verhardingen",
-     "image": "32",
-     "text": "Van grind tot klinkers en waterdoorlatende verharding. We bekijken de ondergrond, het gebruik en de afwatering."
-    },
-    {
-     "slug": "tuinafsluitingen-en-poorten",
-     "title": "Tuinafsluitingen en poorten",
-     "image": "33",
-     "text": "U kiest het materiaal en de uitstraling. Ook een geautomatiseerde toegangspoort behoort tot de mogelijkheden."
-    },
-    {
-     "slug": "tuinhuizen-en-bijgebouwen",
-     "title": "Tuinhuizen en bijgebouwen",
-     "image": "34",
-     "text": "Een houten of gemetseld bijgebouw voor extra opbergruimte of een werkplek in de tuin. We bespreken samen de indeling en materialen."
-    }
-   ]
-  }
- ]
+  ]
 }

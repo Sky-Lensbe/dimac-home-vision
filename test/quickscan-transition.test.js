@@ -60,6 +60,8 @@ test('overgang: een werkelijk onvolledige nieuwe sessie wordt geweigerd', () => 
   assert.equal(classifySubmission(noQ39, AFTER, 'qs-questions-2.3.6').ok, false);
 });
 test('overgang: de frontend stuurt zijn vragenversie mee bij inzending', async () => {
-  const src = await readFile(new URL('../src/frontend/elements/quickscan.ts', import.meta.url), 'utf8');
-  assert.match(src, /questionVersion: QUESTION_VERSION/);
+  const wizard = await readFile(new URL('../src/frontend/v14/quickscan.js', import.meta.url), 'utf8');
+  assert.match(wizard, /questionVersion:mode14\.questionVersion/);
+  const mode = await readFile(new URL('../src/frontend/v14/quickscan-mode.js', import.meta.url), 'utf8');
+  assert.match(mode, /questionVersion: engine\.QUESTION_VERSION/, 'de gewone route stuurt de versie van de live vragenlijst');
 });

@@ -13,18 +13,17 @@ export const IMAGE_RULES = [
   { category: "projectkaart 640 px", match: /^src\/assets\/[a-z0-9-]+-640\.webp$/, maxBytes: 130 * KB, maxWidth: 640, maxHeight: 960, alpha: false },
   { category: "webfoto", match: /^src\/assets\/[a-z0-9-]+\.webp$/, maxBytes: 320 * KB, maxWidth: 1600, maxHeight: 1600, alpha: false },
   { category: "PDF-illustratie", match: /^src\/assets\/dimac-(gebouw|woning)\.png$/, maxBytes: 180 * KB, maxWidth: 806, maxHeight: 700, alpha: true },
-  // V11-ontwerp: eigen map (src/media/v11) met eigen regels; de bestaande regels en plafonds blijven ongewijzigd.
-  { category: "V11 keuzebeeld (ook textuur van de voorbeeldwoning)", match: /^src\/media\/v11\/keuze-[a-z]+\.webp$/, maxBytes: 340 * KB, maxWidth: 1122, maxHeight: 1402, alpha: false },
-  { category: "V11 sfeerbeeld", match: /^src\/media\/v11\/sfeer-[a-z]+\.webp$/, maxBytes: 320 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
-  { category: "V11 dienstbeeld", match: /^src\/media\/v11\/dienst-\d{2}\.webp$/, maxBytes: 95 * KB, maxWidth: 496, maxHeight: 496, alpha: false },
-  // Originele V14.1-WebP's. De 62 schermbeelden worden per pagina geladen. Onderstaande plafonds
-  // gelden apart voor de kaarten, portretfoto, hero's en detailbeelden, naast de historische V11-budgetten.
-  { category: "V14 keuzebeeld", match: /^src\/media\/v14\/keuze-[a-z]+\.webp$/, maxBytes: 410 * KB, maxWidth: 1122, maxHeight: 1402, alpha: false },
-  { category: "V14 sfeerbeeld", match: /^src\/media\/v14\/sfeer-[a-z]+\.webp$/, maxBytes: 340 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
-  { category: "V14 dienstbeeld", match: /^src\/media\/v14\/dienst-\d{2}\.webp$/, maxBytes: 110 * KB, maxWidth: 496, maxHeight: 496, alpha: false },
-  { category: "V14 stap", match: /^src\/media\/v14\/stap-[a-z]+\.webp$/, maxBytes: 240 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
-  { category: "V14 detail", match: /^src\/media\/v14\/beeld-[a-z]+\.webp$/, maxBytes: 80 * KB, maxWidth: 502, maxHeight: 502, alpha: false },
-  { category: "V14 portret", match: /^src\/media\/v14\/portret-zaakvoerder\.webp$/, maxBytes: 365 * KB, maxWidth: 1365, maxHeight: 2048, alpha: false },
+  // V14.1-ontwerp: eigen map (src/media/v14) met eigen regels; de bestaande regels en plafonds blijven ongewijzigd.
+  { category: "V14 keuzebeeld (ook textuur van de voorbeeldwoning)", match: /^src\/media\/v14\/keuze-[a-z]+\.webp$/, maxBytes: 340 * KB, maxWidth: 1122, maxHeight: 1402, alpha: false },
+  { category: "V14 sfeerbeeld", match: /^src\/media\/v14\/sfeer-[a-z]+\.webp$/, maxBytes: 320 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
+  { category: "V14 stapbeeld", match: /^src\/media\/v14\/stap-[a-z]+\.webp$/, maxBytes: 150 * KB, maxWidth: 1536, maxHeight: 1024, alpha: false },
+  { category: "V14 dienstbeeld", match: /^src\/media\/v14\/dienst-\d{2}\.webp$/, maxBytes: 95 * KB, maxWidth: 496, maxHeight: 496, alpha: false },
+  { category: "V14 detailbeeld", match: /^src\/media\/v14\/beeld-[a-z]+\.webp$/, maxBytes: 60 * KB, maxWidth: 502, maxHeight: 502, alpha: false },
+  { category: "V14 portret", match: /^src\/media\/v14\/portret-[a-z]+\.webp$/, maxBytes: 200 * KB, maxWidth: 1000, maxHeight: 1500, alpha: false },
+  // De opening van de lus en de metalen haak moeten transparant blijven op Ons verhaal.
+  { category: "V14 nekkoord", match: /^src\/media\/v14\/nekkoord-zwart\.webp$/, maxBytes: 65 * KB, maxWidth: 1000, maxHeight: 1000, alpha: true },
+  // Deelbeeld per pagina (linkvoorbeelden): vast formaat 1200 × 630.
+  { category: "deelbeeld per pagina", match: /^public\/og\/[a-z0-9-]+\.jpg$/, maxBytes: 150 * KB, maxWidth: 1200, maxHeight: 630, alpha: false },
   { category: "favicon", match: /^public\/favicon\.png$/, maxBytes: 10 * KB, maxWidth: 64, maxHeight: 64, alpha: true },
   { category: "e-maillogo (oude berichten)", match: /^public\/logo-dimac\.png$/, maxBytes: 40 * KB, maxWidth: 256, maxHeight: 256, alpha: true },
   { category: "deelafbeelding (Open Graph)", match: /^public\/og-dimac\.jpg$/, maxBytes: 150 * KB, maxWidth: 1200, maxHeight: 900, alpha: false },
@@ -33,8 +32,10 @@ export const IMAGE_RULES = [
 /** Gemiddeld budget over alle webfoto's samen: houdt de reeks als geheel licht. */
 export const WEB_PHOTO_TOTAL_MAX_BYTES = 3_200 * KB;
 
-/** Alle beelden van het V11-ontwerp samen (keuze-, sfeer- en dienstbeelden). */
-export const V11_MEDIA_TOTAL_MAX_BYTES = 3_300 * KB;
+/** Alle beelden van het V14.1-ontwerp samen (keuze-, sfeer-, stap-, dienst- en detailbeelden en het portret). */
+export const V14_MEDIA_TOTAL_MAX_BYTES = 3_300 * KB;
+/** Alle deelbeelden samen. */
+export const SHARE_IMAGES_TOTAL_MAX_BYTES = 2_600 * KB;
 
 /** Exacte lijst: een nieuw of vervangen lettertype vraagt een bewuste budgetkeuze. */
 export const FONT_BUDGETS = {
@@ -48,7 +49,7 @@ export const FONT_BUDGETS = {
   "Inter-SemiBold.woff2": 110 * KB,
   "PlayfairDisplay-Regular.woff2": 50 * KB,
   "PlayfairDisplay-SemiBold.woff2": 50 * KB,
-  // V11-ontwerp (variabele lettertypen, src/media/v11/fonts).
+  // V14.1-ontwerp (variabele lettertypen, src/media/v14/fonts).
   "Manrope-Variable.woff2": 30 * KB,
   "Newsreader-Italic-Variable.woff2": 70 * KB,
   // PDF-lettertypen (browserdownload en mailbijlage): bevroren, niet vervangen zonder PDF-vergelijking.
@@ -85,15 +86,15 @@ export const PDF_BUDGETS = {
 /** Build-uitvoer (dist), gecontroleerd na `npm run build`. */
 export const DIST_BUDGETS = {
   assetsDirBytes: 6_000 * KB,
-  /** dist/media: beelden en lettertypen van het V11-ontwerp, per pagina en uitgesteld geladen. */
+  /** dist/media: beelden en lettertypen van het V14.1-ontwerp, per pagina en uitgesteld geladen. */
   mediaDirBytes: 3_500 * KB,
-  /** Nieuwe reeks in plaats van V11: 62 ongewijzigde foto's (5.571 kB) en twee variabele lettertypen. */
-  v14MediaDirBytes: 5_700 * KB,
+  /** De geoptimaliseerde V14.1-reeks gebruikt hetzelfde plafond; de hoofdcontrole leest deze sleutel. */
+  v14MediaDirBytes: 3_500 * KB,
   maxSingleFileBytes: 1_000 * KB, // geen enkel gepubliceerd bestand (bronkaarten uitgezonderd)
   cssFileBytes: 45 * KB,
   htmlFileBytes: 30 * KB,
   /** Eerste JavaScript per pagina (startbestand + voorgeladen modules), ongecomprimeerd. */
-  pageJsBytes: { default: 150 * KB, admin: 1_150 * KB, quickscan: 1_300 * KB },
+  pageJsBytes: { default: 150 * KB, admin: 1_150 * KB },
   /** Deze modules mogen nooit bij het openen van een pagina geladen worden. */
   lazyOnlyChunks: [/^quickscanPdf-/],
 };

@@ -21,9 +21,7 @@ button,input,textarea,select{font:inherit}
 #desk12 small,.form12 small{font-size:.83rem;color:#596366;display:block;margin:10px 0}
 #toast12{position:fixed;z-index:200;bottom:5vh;left:50%;translate:-50%;background:#10232f;color:#fff;box-shadow:0 4px 34px #0003;padding:18px 30px;border-radius:20px;max-width:90%;width:max-content}
 .legalLinks12{gap:12px 24px;font-size:.86rem}
-#dialog .legalLinks12,.lawhero12 .legalLinks12{margin-top:28px}
-#dialog .solid{display:flex;width:fit-content;gap:16px}
-#dialog .address12{margin:14px 0 -12px}
+.lawhero12 .legalLinks12{margin-top:28px}
 .rpage footer{grid-template-columns:1.28fr 1fr 1fr 1fr}
 .rpage footer div:has(>.footlogo){margin-top:-27px}
 .rpage footer strong{margin-bottom:13px;font-size:1.12rem}
@@ -320,29 +318,16 @@ body:has(#siteMenu13[open]){overflow:hidden}
 #siteMenu13 .legalLinks12 a{padding:6px 0}
 .menuFoot13{flex-wrap:wrap;border-top:1px solid #ffffff45;padding:18px 0 calc(20px + env(safe-area-inset-bottom))}
 #siteMenu13 .menuFoot13>a:not(.cta){display:flex;align-items:center;gap:12px}
-#siteMenu13 .menuFoot13 .cta,#dialog .solid{display:inline-flex;justify-content:center;align-items:center;gap:12px;min-height:48px;border-radius:40px;padding:.8rem 1.4rem;background:#fff9ee;color:#241e19;font-weight:650;font-size:1rem;letter-spacing:-.025em}
+#siteMenu13 .menuFoot13 .cta{display:inline-flex;justify-content:center;align-items:center;gap:12px;min-height:48px;border-radius:40px;padding:.8rem 1.4rem;background:#fff9ee;color:#241e19;font-weight:650;font-size:1rem;letter-spacing:-.025em}
 #siteMenu13 .menuFoot13 .cta{margin-left:auto}
-.blue #siteMenu13 .menuFoot13 .cta,.blue #dialog .solid{background:#f6fafc;color:#112837}
+.blue #siteMenu13 .menuFoot13 .cta{background:#f6fafc;color:#112837}
 @media(max-width:530px){
  #siteMenu13 .menuFoot13{flex-direction:column;justify-content:center}
  #siteMenu13 .menuFoot13 .cta{width:100%}
 }
-#dialog{width:min(92vw,510px);max-height:90dvh;padding:clamp(28px,4vw,48px);background:#faf4eb;color:#271e16;border-radius:20px;overscroll-behavior:contain}
-.blue.rpage #dialog{background:#102534;color:#fcfdff;border:1px solid #ffffff2e}
-#dialog #modal-body :is(h2,p,.tag,a:not(.solid),figcaption){color:inherit}
-#dialog .tag{font-size:.76rem;letter-spacing:.09em;text-transform:uppercase}
-#dialog #modal-title{font-size:clamp(2rem,4vw,3rem);margin:.35em 0 .45em;line-height:1.1;letter-spacing:-.052em}
-#dialog #modal-body p{margin:0;max-width:none;font-size:1rem;line-height:1.55}
-#dialog figure{position:relative;margin:0 0 18px;overflow:hidden;border-radius:9px}
-#dialog figure img{display:block;width:100%;height:clamp(110px,22svh,192px);object-fit:cover}
-#dialog #modal-body figcaption{position:absolute;bottom:10px;left:12px;color:white;font-size:.73rem;background:#181b1e91;padding:5px 10px;border-radius:15px;backdrop-filter:blur(14px)}
-#dialog .close{color:inherit;border:1px solid #8885;border-radius:50%;z-index:1}
-#dialog .solid{margin-top:22px;background:#28231e;color:white}
 .contactSite13{display:flex;flex-direction:column;align-items:flex-start}
-#dialog .contactSite13{margin-top:15px}
 .contactSite13 a,.footSite13 [data-top13]{display:inline-flex;align-items:center;gap:10px;min-height:36px;text-align:left}
-#dialog .contactSite13 a{padding:13px 0;width:100%;border-bottom:1px solid #8885}
-.contactSite13 svg,#dialog .solid svg,.footSite13 button svg{width:18px;height:18px;flex:none}
+.contactSite13 svg,.footSite13 button svg{width:18px;height:18px;flex:none}
 .contactSite13 a:hover{text-decoration:underline;text-underline-offset:4px}
 .rpage footer.footSite13{display:grid;grid-template-columns:1.6fr 1.1fr 1fr 1fr;gap:clamp(22px,3vw,60px);padding:clamp(65px,6vw,120px) var(--gutter) 32px;background:#191e20;color:#fffaf6}
 .rpage footer.footSite13 .footInfo13{margin-top:-22px}

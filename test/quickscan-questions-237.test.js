@@ -484,13 +484,15 @@ test('the Quickscan card copy is presentation only: price, id, availability and 
   assert.equal(PRODUCTS.length, 4, 'no new product');
 });
 test('the test version is local only: separate session, no submit call, no personal data', () => {
-  const wizard = readFileSync(path.join(root, 'src/frontend/elements/quickscan.ts'), 'utf8');
-  const preview = readFileSync(path.join(root, 'src/lib/quickscanTest237.ts'), 'utf8');
-  assert.equal(/integrations\/supabase|fetch\(|functions\.invoke|sessionStorage|localStorage/.test(preview), false);
-  assert.match(wizard, /async submitLead\(event: SubmitEvent\) \{\s*event\.preventDefault\(\);\s*if \(this\.testVersion\) return;/);
-  assert.match(wizard, /questionVersion: QUESTION_VERSION/, 'the normal route keeps sending the live question version');
-  assert.match(wizard, /get sessionKey\(\) \{ return this\.testVersion \? TEST_SESSION_KEY : SESSION_KEY; \}/);
+  const wizard = readFileSync(path.join(root, 'src/frontend/v14/quickscan.js'), 'utf8');
+  const mode = readFileSync(path.join(root, 'src/frontend/v14/quickscan-mode.js'), 'utf8');
+  assert.match(mode, /submits: id !== "test"/);
+  assert.match(mode, /test: "dimac-quickscan-v14-test"/, 'separate session');
+  assert.match(wizard, /if\(!mode14\.submits\|\|isIsolated\(\)\)\{server14=null;state\.opened=true;outcomeRender13\(true,false\);return\}/, 'the test version returns before the submit module is even loaded');
+  assert.ok(wizard.indexOf('if(!mode14.submits||isIsolated())') < wizard.indexOf("import('../../lib/quickscanSubmit')"));
+  assert.match(wizard, /questionVersion:mode14\.questionVersion/, 'the normal route keeps sending the live question version');
   assert.match(wizard, /<strong>Testversie<\/strong>/);
+  assert.match(wizard, /const track14=\(\.\.\.args\)=>\{if\(!testing14\)track\(\.\.\.args\)\}/, 'the test version measures nothing');
 });
 
 // =====================================================================================================
@@ -577,8 +579,8 @@ test('missing flood report: the clickable Waterinfo source is shown in the quest
     assert.equal(Q237.map[id].source({ FL00: 'onbekend' }).url, FLOOD_REPORT.source.url, id);
     assert.equal(Q237.map[id].source({ FL00: 'ja' }), undefined, id);
   }
-  const wizard = readFileSync(path.join(root, 'src/frontend/elements/quickscan.ts'), 'utf8');
-  assert.match(wizard, /help \|\| source \?/, 'a source is rendered as a link, also without help text');
+  const wizard = readFileSync(path.join(root, 'src/frontend/v14/quickscan.js'), 'utf8');
+  assert.match(wizard, /\$\{source\?`<a class="source12" href="\$\{esc12\(source\.url\)\}" target="_blank" rel="noopener noreferrer">/, 'a source is rendered as a link, also without help text');
 });
 test('renovation: first whether, then when; separate works stay reachable', () => {
   const order = QUESTIONS_237.map((q) => q.id);
@@ -741,17 +743,19 @@ test('other documents: only for Woningscan and Woningscan Plus, inside the exist
   assert.equal(validateContact({ ...request, otherDocuments: 'Bouwplannen' }).success, false, 'a separate field would be refused: no new server field or table');
 });
 test('other documents: the form sends no separate field and nothing of its content to analytics', () => {
-  const form = readFileSync(path.join(root, 'src/frontend/elements/request-form.ts'), 'utf8');
-  assert.match(form, /const \{ otherDocuments, \.\.\.values \} = Object\.fromEntries/);
-  assert.match(form, /\$\{scan \? html`<label class="field field--wide" data-other-documents hidden>/, 'rendered for the Woningscan request only, hidden until a package is chosen');
-  assert.match(form, /documents\.hidden = !offersOtherDocuments\("woningscan", pkg\?\.id\)/);
-  for (const call of form.match(/track\([^)]*\)/g)) assert.equal(/otherDocuments|message|values/.test(call), false, call);
+  const form = readFileSync(path.join(root, 'src/frontend/v14/quickscan.js'), 'utf8');
+  assert.match(form, /const composed=composeRequestMessage\(lines,book13\.documenten\)/, 'listed documents travel inside the existing explanation');
+  assert.match(form, /name="documenten"/);
+  assert.doesNotMatch(form, /otherDocuments:|documenten:/, 'no separate field is sent');
+  for (const call of form.match(/track14\([^)]*\)/g)) assert.equal(/documenten|bericht|book13\.(?!pakket|drone)|profile13/.test(call), false, call);
   assert.equal(/type="file"/.test(form), false, 'no upload');
   assert.equal(PRODUCTS.length, 4, 'no new paid product');
 });
-test('the request form submits as its own element, so type, package and start time travel with the request', () => {
-  const form = readFileSync(path.join(root, 'src/frontend/elements/request-form.ts'), 'utf8');
-  assert.match(form, /@submit=\$\{\(event: SubmitEvent\) => this\.submit\(event\)\}/, 'an unbound handler would run on the form element and send every request as a contact message');
+test('the Woningscan request carries its type, package and start time', () => {
+  const form = readFileSync(path.join(root, 'src/frontend/v14/quickscan.js'), 'utf8');
+  assert.match(form, /const request=\{type:'woningscan',/);
+  assert.match(form, /packageId:book13\.pakket,drone:!!book13\.drone/);
+  assert.match(form, /await sendRequest14\('woningscan',request,startedAt\)/);
 });
 
 // ---------- report 2.4.1: document cards, conclusion and action plan from the real answers ----------

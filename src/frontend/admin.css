@@ -67,3 +67,14 @@
 }
 @media (max-width: 600px) { .admin-charts { grid-template-columns: 1fr; } }
 @media (min-width: 768px) { .admin-detail { padding: 40px; } }
+
+
+/* Beheer blijft compact. Kleuren binnen het dashboard, zonder ingreep in historische rapporten. */
+@font-face{font-family:Manrope;src:url("/media/v14/fonts/Manrope-Variable.woff2") format("woff2");font-weight:200 800;font-display:swap}
+.admin-section{--accent:#954311;--line:#d6d5ca;--warm:#f3ede3;--warm-deep:#e5ddcf;--paper:#fffdf9;--sans:Manrope,system-ui,sans-serif;color:#152934;font-family:var(--sans)}
+.admin-heading h1,.admin-stats strong{font-family:var(--sans);font-weight:580;letter-spacing:-.04em}
+.admin-heading h1{font-size:clamp(1.95rem,3.8vw,3rem)}
+.admin-stats article,.admin-table,.admin-chart{border-radius:12px}
+.admin-stats article{background:var(--warm)}
+.admin-controls :is(input,select),.admin-table select{border-radius:7px}
+.admin-stats span,.admin-table th,.admin-chart-section>p{font-size:13px}

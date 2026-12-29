@@ -115,7 +115,6 @@
 .blue.rpage #rnav{font-size:clamp(.91rem,1.08vw,1.14rem);gap:clamp(18px,3.8vw,60px)}
 .blue.rpage header :is(a,button):hover,.blue.rpage summary:hover,.blue.rpage .thin:hover{color:#ffac70}
 .blue.rpage header a.cta:hover{color:#172734}
-.blue.rpage #dialog{color:#231d18}
 .blue.rpage .facts{background:#192e3d;color:#fff;--sub:#d7e1e7}
 .blue .facts>div+div{border-color:#ffffff30}
 .blue.rpage footer{background:#0b1821}
@@ -365,3 +364,19 @@
  .rpage .rotate10 span {gap:.4em;font-size:.81rem;white-space:nowrap}
  .rpage .rotate10 span svg {width:20px}
 }
+
+/* Toevoegingen bij de omzetting naar de echte site: statusmeldingen, laadscherm, testomgeving en nog niet beschikbare producten. */
+.status14{color:#ffb38a;font-size:.92rem;line-height:1.45;min-height:0}
+.status14:empty{display:none}
+.rpage:not(.blue) .status14{color:#a6431a}
+#load14{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0b171fcc;backdrop-filter:blur(6px);animation:load14 .2s .18s both}
+@keyframes load14{from{opacity:0}to{opacity:1}}
+.testnote14{grid-column:1/-1;position:relative;z-index:6;margin:0;padding:10px var(--gutter,5vw);background:#ff984e;color:#122530;font-size:.9rem;line-height:1.4}
+.testnote14 a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.soon14{margin:18px 0 0;padding:14px 18px;border:1px solid currentColor;border-radius:16px;opacity:.82;font-size:.94rem}
+.soon14 b{display:block}
+.small14{font-size:.84rem;line-height:1.45;opacity:.78;margin:8px 0}
+.small14 a,.lawNote14 a{text-decoration:underline;text-underline-offset:3px}
+.lawNote14{font-size:.86rem;opacity:.72;max-width:62ch}
+.lawAnchor14{display:block;position:relative;top:-110px}
+.pdf14{margin-top:10px}
