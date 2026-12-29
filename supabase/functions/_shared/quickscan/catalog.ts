@@ -81,7 +81,7 @@ export const PRODUCTS: ScanProduct[] = [
     price: 39.99,
     vatRate: VAT_RATE,
     availability: "coming_soon",
-    tagline: "Ontdek wat de renovatie van uw woning ongeveer kan kosten.",
+    tagline: "Ontdek wat de renovatie van uw woning kan kosten.",
     description:
       "Op basis van uw woninggegevens, de geplande renovatiewerken en de prijskennis van DIMAC krijgt u een persoonlijke indicatie van het mogelijke renovatiebudget, zonder plaatsbezoek.",
     audience: "Voor eigenaars en kopers die renovatiekosten online willen inschatten.",
