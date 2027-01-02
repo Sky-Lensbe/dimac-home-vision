@@ -88,7 +88,7 @@ function makePanel(choose) {
   return host;
 }
 
-export function initAnalytics(id, production) {
+export function initAnalytics(id, production, firstUrl) {
   if (!production || !/^G-[A-Z0-9]{6,20}$/.test(id) || location.protocol !== "https:" ||
       location.port || !["dimac.be", "www.dimac.be"].includes(location.hostname)) return noop;
   function excluded() {
@@ -96,6 +96,10 @@ export function initAnalytics(id, production) {
       if (isInternal(new URL(location.href))) sessionStorage.setItem(internal, "1");
       return sessionStorage.getItem(internal) === "1";
     } catch { return true; }
+  }
+  if (firstUrl && isInternal(firstUrl)) {
+    try { sessionStorage.setItem(internal, "1"); } catch { /* Geen meting zonder sessieopslag. */ }
+    return noop;
   }
   if (excluded()) return noop;
   const disable = "ga-disable-" + id;

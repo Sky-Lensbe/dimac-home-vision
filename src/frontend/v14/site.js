@@ -14,7 +14,6 @@ import { DRONE_OPTION, DRONE_PRICE, PHYSICAL_PRODUCTS, PRODUCTS, VAT_LABEL, form
 import { LEGAL_POLICY } from "../../data/legal";
 import { COMPANY } from "../../lib/constants";
 import { track, observeAnalytics } from "../../lib/analytics";
-import { initAnalytics } from "../../lib/ga4.js";
 import { isIsolated } from "../../lib/environment";
 import analyticsConfig from "../../data/analytics.json" with { type: "json" };
 import { composeOfferRequest } from "../../lib/renovationOffer";
@@ -23,8 +22,25 @@ import { LEGACY_FRAGMENTS, NOT_FOUND, hrefOf, keyOf, normalPath, pageMeta } from
 
 /** Prijzen, pakketten en beleidswaarden: uitsluitend uit de bestaande centrale bronnen. */
 const qs12={DRONE_OPTION,DRONE_PRICE,PHYSICAL_PRODUCTS,PRODUCTS,VAT_LABEL,LEGAL_POLICY,formatEuro,formatPrice,getPackage,scanTotal}
-const stats=initAnalytics(analyticsConfig.measurementId,!isIsolated())
-observeAnalytics(stats.event)
+// Houd de optionele meetcode buiten het eerste paginapakket. Onthoud alleen de huidige
+// openbare route zolang die module laadt, nooit eerdere interacties of formulierwaarden.
+const firstUrl = new URL(location.href)
+const measure = Boolean(analyticsConfig.measurementId) && !isIsolated()
+let currentPage = null
+let stats = { available: measure, page(path,title) { currentPage = [path,title] } }
+if (measure) import("../../lib/ga4.js").then(({initAnalytics}) => {
+  stats = initAnalytics(analyticsConfig.measurementId, true, firstUrl)
+  if (!stats.available) {
+    document.querySelectorAll("[data-analytics-settings]").forEach(button => button.remove())
+    return
+  }
+  observeAnalytics(stats.event)
+  if (currentPage) stats.page(...currentPage)
+  currentPage = null
+}).catch(() => {
+  stats.available = false
+  document.querySelectorAll("[data-analytics-settings]").forEach(button => button.remove())
+})
 const U=hrefOf
 /** Het scherm van het huidige adres, in de vorm die het ontwerp gebruikt ("#sleutel"). */
 const hashNow=()=>'#'+keyOf(location.pathname,location.search)
