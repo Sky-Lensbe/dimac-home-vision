@@ -160,10 +160,11 @@ export function initAnalytics(id, production, firstUrl) {
   }
   // Controleer ook een ingetrokken keuze in een andere tab en na herstel uit de browsercache.
   function sync() {
-    if (!check() || !current) return;
+    if (!check()) return;
     const answer = read();
     if (answer !== "yes") stop(enabled || started);
     if (panel) panel.hidden = !!answer;
+    if (!current) return;
     if (!answer && !panel) panel = makePanel(choose);
     if (answer === "yes") {
       enabled = true;

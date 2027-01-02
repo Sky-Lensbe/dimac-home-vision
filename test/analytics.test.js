@@ -70,7 +70,13 @@ test("toestemming, routewissels, intrekken en uitsluiten zonder echte netwerkcal
   stats.event("quickscan_start");
   assert.equal(scripts.length,0);
   assert.equal(hosts.length,1);
+  stats.page(null, "Niet gevonden");
+  buttons[1].onclick();
+  assert.equal(hosts[0].hidden, true);
+  assert.equal(scripts.length, 0);
+  hosts[0].hidden = false;
   buttons[0].onclick();
+  assert.equal(hosts[0].hidden, true);
   stats.page("/contact", "Contact");
   assert.equal(scripts.length,0);
   buttons[1].onclick();

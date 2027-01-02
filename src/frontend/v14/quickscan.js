@@ -174,7 +174,7 @@ function intro12(){
  panel12('start',`<div class="qbody">${label('Gratis online Quickscan')}<h1>Hoe staat uw<br><em>woning ervoor?</em></h1><p>Vertel ons wat u weet over de woning. U ontdekt welke onderdelen aandacht verdienen en wat u eerst kunt laten nakijken.</p><div class="qsteps">${nodes(['Uw woning','Bouwkundige toestand','Energie en installaties','Uw plannen'],(t,i)=>'<div><span>'+two8(i+1)+'</span>'+t+'</div>')}</div><div class="btns12">${primary12(resume?'Ga verder':'Start de Quickscan','begin12')}${resume?'<button id="again12" class="under12">Opnieuw beginnen</button>':''}</div><small>Uw antwoorden blijven in dit tabblad. Deze eerste indicatie vervangt geen inspectie ter plaatse.</small></div>`)
  if(matchMedia('(max-width:760px),(max-height:740px)').matches) $('.qsteps').before($('#begin12').parentElement)
  $('#begin12').onclick=()=>{if(!Q12.startedAt){Q12.startedAt=Date.now();save12();track14('quickscan_start')}question12(Q12.current)}
- if(resume)$('#again12').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();question12()}
+ if(resume)$('#again12').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();track14('quickscan_start');question12()}
 }
 function calculate12(delay=true){
  if(block12())return
@@ -710,7 +710,7 @@ function overview12(){
  all('[data-question]').forEach(b=>b.onclick=()=>{edit13=true;question12(b.dataset.question)})
  $('#toCurrent').onclick=()=>{if(['result','report'].includes(origin13)&&complete)return calculate12(false);question12(Q12.current)}
  $('#more12').onclick=()=>calculate12()
- $('#restart13').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();question12()}
+ $('#restart13').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();track14('quickscan_start');question12()}
 }
 
 function booking12(id){
