@@ -1,8 +1,8 @@
 /**
  * Lichte eventlaag voor marketingmeting.
  *
- * Er worden geen externe scripts geladen. Events gaan enkel naar
- * window.dataLayer zodat een tagmanager later kan aansluiten.
+ * De lokale eventlaag staat los van de optionele Google-tag. De publieke
+ * site geeft alleen toegestane metingen door na uitdrukkelijke toestemming.
  * Nooit persoonsgegevens meegeven. Een geopende mailapp is geen verzonden bericht.
  */
 
@@ -28,6 +28,7 @@ export type TrackEvent =
   | "quickscan_view"
   | "quickscan_start"
   | "quickscan_step_complete"
+  | "quickscan_step_view"
   | "quickscan_result_preview"
   | "quickscan_lead_form_view"
   | "quickscan_lead_submit_attempt"
@@ -67,8 +68,15 @@ declare global {
   }
 }
 
+let observer: ((name: TrackEvent, payload: TrackPayload) => void) | undefined;
+
+export function observeAnalytics(listener: typeof observer) {
+  observer = listener;
+}
+
 export function track(event: TrackEvent, payload: TrackPayload = {}) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event, ...payload });
+  try { observer?.(event, payload); } catch { /* Metingen mogen de website nooit blokkeren. */ }
 }
