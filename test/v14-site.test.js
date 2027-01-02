@@ -126,3 +126,23 @@ test('juridische pagina’s tonen geen interne publicatienotities en activeren g
     assert.match(section('Bewaartermijnen'), /nog niet bevestigd[^.]*automatisch/);
   }
 });
+
+test('cookiebeleid en privacy tonen de actieve keuzes, werkende verwijzingen en een eigen revisie', async () => {
+  const { LEGAL_PAGES, LEGAL_LINKS, legalAnchor } = await import('../src/data/legal-pages.ts');
+  const { default: analytics } = await import('../src/data/analytics.json', { with: { type: 'json' } });
+  const [privacy, cookies, terms] = LEGAL_PAGES;
+  assert.ok(cookies.revision?.version && privacy.revision?.updated);
+  assert.equal(terms.revision, undefined);
+  const text = cookies.sections.map(([, body]) => body).join(' ');
+  for (const token of ['dimac-statistics-v1', 'dimac-internal', 'dimac-quickscan-v14-237',
+    '_ga_' + analytics.measurementId.slice(2), '180 dagen', 'Weigeren', 'Toestaan', 'Cookiekeuze']) {
+    assert.ok(text.includes(token), token);
+  }
+  for (const [page, heading, links] of LEGAL_LINKS) {
+    assert.ok(LEGAL_PAGES[page].sections.some(([title]) => title === heading), heading);
+    for (const [, href] of links) {
+      if (!href.startsWith('/privacy/#')) continue;
+      assert.ok(privacy.sections.some(([title]) => legalAnchor(title) === href.split('#')[1]), href);
+    }
+  }
+});

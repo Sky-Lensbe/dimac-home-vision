@@ -33,13 +33,16 @@ test("alleen een numerieke stap, nooit vrije tekst of dossiergegevens", () => {
 
 test("toestemming, routewissels, intrekken en uitsluiten zonder echte netwerkcalls", t => {
   const scripts = [], hosts = [], writes = [], listeners = {};
-  const buttons = [{value:"no"}, {value:"yes"}];
+  const buttons = [{value:"no",focus(){}}, {value:"yes"}];
+  const status = {};
+  const root = { querySelectorAll: () => buttons, querySelector: key => key === ".choice" ? status : buttons[0] };
+  const openChoice = () => listeners.click({target:{closest: selector => selector === "[data-analytics-settings]"}});
   const store = () => {
     const data = new Map();
     return {getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v)};
   };
   const globals = {
-    sessionStorage: store(), localStorage: store(),
+    sessionStorage: store(), localStorage: store(), requestAnimationFrame: fn => fn(),
     location: new URL("https://dimac.be/?rapport=private"),
     window: { addEventListener(name, fn) { listeners[name] = fn; } },
     document: {
@@ -49,7 +52,7 @@ test("toestemming, routewissels, intrekken en uitsluiten zonder echte netwerkcal
       set cookie(val){ writes.push(val); },
       addEventListener(name, fn) { listeners[name] = fn; },
       createElement(tag) {
-        return tag === "script" ? {} : {attachShadow: () => ({ querySelectorAll: () => buttons })};
+        return tag === "script" ? {} : {attachShadow: () => root, shadowRoot: root};
       },
       head: { append: s => scripts.push(s) }, body: { append: el => hosts.push(el) }
     }
@@ -70,14 +73,26 @@ test("toestemming, routewissels, intrekken en uitsluiten zonder echte netwerkcal
   stats.event("quickscan_start");
   assert.equal(scripts.length,0);
   assert.equal(hosts.length,1);
+  assert.equal(status.hidden,true);
+  assert.match(root.innerHTML, /Mag DIMAC cookies gebruiken voor bezoekersstatistieken\?/);
+  assert.doesNotMatch(root.innerHTML, /Google/i);
+  assert.ok(root.innerHTML.includes('href="/cookies/#events"'));
+  assert.match(root.innerHTML, /Cookiebeleid/);
+  assert.match(root.innerHTML, /Privacyverklaring/);
+  assert.match(root.innerHTML, /Weigeren.*Toestaan/);
   stats.page(null, "Niet gevonden");
   buttons[1].onclick();
   assert.equal(hosts[0].hidden, true);
   assert.equal(scripts.length, 0);
-  hosts[0].hidden = false;
+  openChoice();
+  assert.equal(hosts[0].hidden, false);
+  assert.match(status.textContent,/toegestaan/);
   buttons[0].onclick();
   assert.equal(hosts[0].hidden, true);
   stats.page("/contact", "Contact");
+  openChoice();
+  assert.equal(status.hidden,false);
+  assert.match(status.textContent,/geweigerd/);
   assert.equal(scripts.length,0);
   buttons[1].onclick();
   assert.equal(scripts.length,1);

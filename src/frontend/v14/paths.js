@@ -75,9 +75,9 @@ export function createPaths(catalog, projects) {
     verhaal: ["Ons verhaal | DIMAC", "Van de eerste eigen panden in Diest tot renovaties en technisch advies voor klanten.", "verhaal"],
     contact: ["Contact | DIMAC", "Stel uw vraag over renovaties of een Woningscan aan het team in Diest.", "contact"],
     projecten: ["Onze projecten | DIMAC", "Bekijk de renovaties van DIMAC in Diest en omstreken.", "projecten"],
-    privacy: ["Privacyverklaring | DIMAC", "Hoe DIMAC uw persoonsgegevens verwerkt en welke rechten u heeft.", "privacy"],
+    privacy: ["Privacyverklaring | DIMAC", "Hoe DIMAC uw gegevens verwerkt bij een websitebezoek, Quickscan of aanvraag en hoe u uw privacyrechten uitoefent.", "privacy"],
     voorwaarden: ["Algemene voorwaarden | DIMAC", "Voor de Quickscan, Woningscan en Woningscan Plus van DIMAC.", "voorwaarden"],
-    cookies: ["Cookiebeleid | DIMAC", "Welke browseropslag DIMAC gebruikt op deze website.", "cookies"],
+    cookies: ["Cookiebeleid | DIMAC", "Lees welke cookies DIMAC gebruikt, hoe lang uw keuze geldt en hoe u statistische cookies weigert of uw toestemming intrekt.", "cookies"],
     [NOT_FOUND]: ["Pagina niet gevonden | DIMAC", "De gevraagde pagina werd niet gevonden.", "start"],
   };
   const PACKAGE_META = {
