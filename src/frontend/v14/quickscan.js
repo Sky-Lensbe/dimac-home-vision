@@ -174,7 +174,7 @@ function intro12(){
  panel12('start',`<div class="qbody">${label('Gratis online Quickscan')}<h1>Hoe staat uw<br><em>woning ervoor?</em></h1><p>Vertel ons wat u weet over de woning. U ontdekt welke onderdelen aandacht verdienen en wat u eerst kunt laten nakijken.</p><div class="qsteps">${nodes(['Uw woning','Bouwkundige toestand','Energie en installaties','Uw plannen'],(t,i)=>'<div><span>'+two8(i+1)+'</span>'+t+'</div>')}</div><div class="btns12">${primary12(resume?'Ga verder':'Start de Quickscan','begin12')}${resume?'<button id="again12" class="under12">Opnieuw beginnen</button>':''}</div><small>Uw antwoorden blijven in dit tabblad. Deze eerste indicatie vervangt geen inspectie ter plaatse.</small></div>`)
  if(matchMedia('(max-width:760px),(max-height:740px)').matches) $('.qsteps').before($('#begin12').parentElement)
  $('#begin12').onclick=()=>{if(!Q12.startedAt){Q12.startedAt=Date.now();save12();track14('quickscan_start')}question12(Q12.current)}
- if(resume)$('#again12').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();question12()}
+ if(resume)$('#again12').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();track14('quickscan_start');question12()}
 }
 function calculate12(delay=true){
  if(block12())return
@@ -598,6 +598,7 @@ function question12(id){
  Q12.current=id
  const help=hint13(q),source=q.source?.(Q12.a),opts=opts13(q),many=isMany13(q),auto=!many&&!['B04','FL00'].includes(id)&&!(id==='Q44'&&Q12.a.H01?.length>1),card=['motive','Q02','roof','frame','facade','G01','Q24','Q30'].includes(id)
  const heading=mode14.stepTitle(q.step,Q12.a)
+ track14('quickscan_step_view',{value:q.step})
  const intro=`<div class="qprogress"><span>${two8(q.step)}　${heading}</span><span>${q.late?'Bij uw keuze':['FL00','B04'].includes(id)?'Overzicht':many?'Meerdere keuzes':'Eén keuze'}</span></div><div class="stepLine13" aria-label="Stap ${q.step} van 4">${[1,2,3,4].map(n=>'<i class="'+(n<q.step?'done':n===q.step?'now':'')+'"></i>').join('')}</div>`
  panel12('question',`<div class="qbody qmain13" data-q="${id}">${intro}<h1>${esc12(topic13(q))}</h1>${help?'<p class="help12">'+esc12(help)+'</p>':''}${source?`<a class="source12" href="${esc12(source.url)}" target="_blank" rel="noopener noreferrer">${esc12(source.label)} ↗</a>`:''}<div class="qoptions ${card?'cards13':''} ${id==='Q34'?'epc13':''}">${fields13(q)}</div><div id="follow13">${follow13(q)}</div>${q.optional&&!q.safety?'<button class="under12" data-skip>Vraag overslaan</button>':''}<p id="qerr" role="alert"></p></div><div class="qactions"><button id="back12">${left} ${edit13?'Overzicht':'Vorige'}</button>${primary12('Verder','next12')}</div>`)
  model13(q.id)
@@ -709,7 +710,7 @@ function overview12(){
  all('[data-question]').forEach(b=>b.onclick=()=>{edit13=true;question12(b.dataset.question)})
  $('#toCurrent').onclick=()=>{if(['result','report'].includes(origin13)&&complete)return calculate12(false);question12(Q12.current)}
  $('#more12').onclick=()=>calculate12()
- $('#restart13').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();question12()}
+ $('#restart13').onclick=()=>{reset13();Q12.startedAt=Date.now();save12();track14('quickscan_start');question12()}
 }
 
 function booking12(id){

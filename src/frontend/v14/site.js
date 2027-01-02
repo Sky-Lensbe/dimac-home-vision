@@ -13,13 +13,34 @@ import developments from "../../projects.json" with { type: "json" };
 import { DRONE_OPTION, DRONE_PRICE, PHYSICAL_PRODUCTS, PRODUCTS, VAT_LABEL, formatEuro, formatPrice, getPackage, scanTotal } from "../../data/woningscan";
 import { LEGAL_POLICY } from "../../data/legal";
 import { COMPANY } from "../../lib/constants";
-import { track } from "../../lib/analytics";
+import { track, observeAnalytics } from "../../lib/analytics";
+import { isIsolated } from "../../lib/environment";
+import analyticsConfig from "../../data/analytics.json" with { type: "json" };
 import { composeOfferRequest } from "../../lib/renovationOffer";
 import { pics } from "./media.js";
 import { LEGACY_FRAGMENTS, NOT_FOUND, hrefOf, keyOf, normalPath, pageMeta } from "./paths.js";
 
 /** Prijzen, pakketten en beleidswaarden: uitsluitend uit de bestaande centrale bronnen. */
 const qs12={DRONE_OPTION,DRONE_PRICE,PHYSICAL_PRODUCTS,PRODUCTS,VAT_LABEL,LEGAL_POLICY,formatEuro,formatPrice,getPackage,scanTotal}
+// Houd de optionele meetcode buiten het eerste paginapakket. Onthoud alleen de huidige
+// openbare route zolang die module laadt, nooit eerdere interacties of formulierwaarden.
+const firstUrl = new URL(location.href)
+const measure = Boolean(analyticsConfig.measurementId) && !isIsolated()
+let currentPage = null
+let stats = { available: measure, page(path,title) { currentPage = [path,title] } }
+if (measure) import("../../lib/ga4.js").then(({initAnalytics}) => {
+  stats = initAnalytics(analyticsConfig.measurementId, true, firstUrl)
+  if (!stats.available) {
+    document.querySelectorAll("[data-analytics-settings]").forEach(button => button.remove())
+    return
+  }
+  observeAnalytics(stats.event)
+  if (currentPage) stats.page(...currentPage)
+  currentPage = null
+}).catch(() => {
+  stats.available = false
+  document.querySelectorAll("[data-analytics-settings]").forEach(button => button.remove())
+})
 const U=hrefOf
 /** Het scherm van het huidige adres, in de vorm die het ontwerp gebruikt ("#sleutel"). */
 const hashNow=()=>'#'+keyOf(location.pathname,location.search)
@@ -627,7 +648,7 @@ function wireForm(){
  $('#again').onclick=()=>{f.reset();picker.open=false;refresh();f.hidden=false;$('#thanks').hidden=true;jumpTo('offerte')}
 }
 function related(){return `<section class="wrap more5 reveal5">${label('Verder kijken')}<h2>Ook interessant <em>voor u.</em></h2>${nodes((curr?.page?curr.page.related.map(i=>work[i]):curr?.key==='badkamerrenovatie'?work.filter(s=>['sanitairwerken','vloer-en-tegelwerken','ventilatiesystemen'].includes(s.key)):group(cat).filter(s=>s!==curr).slice(0,3)),s=>link(s.key,s.title+rise))}</section>`}
-function legalLinks12(){return '<div class="legalLinks12">'+link('privacy','Privacy')+link('voorwaarden','Algemene voorwaarden')+link('cookies','Cookies')+'</div>'}
+function legalLinks12(){return '<div class="legalLinks12">'+link('privacy','Privacy')+link('voorwaarden','Algemene voorwaarden')+link('cookies','Cookies')+(stats.available?'<button type="button" data-analytics-settings>Cookiekeuze</button>':'')+'</div>'}
 function footer(){return footerSite13()}
 const checks10=[
  // Plaats in de maquette (x,y,z), kijkrichting, aanbevolen beeldhoek
@@ -1376,6 +1397,10 @@ function totalSite13(){
 function meta13(key){
  const m=pageMeta(key===undefined?hashNow().slice(1):key)
  document.title=m.title
+ // Alleen adressen uit de vaste router. Rapportnummers, hashes en invoer blijven lokaal.
+ const route=keyOf(location.pathname,location.search)
+ try {stats.page(route===NOT_FOUND || route.startsWith('pakket-') ? null : hrefOf(route),m.title)}
+ catch { /* De pagina moet ook zonder statistieken werken. */ }
  const set=(sel,attr,value)=>{const tag=document.head.querySelector(sel);if(tag)tag.setAttribute(attr,value)}
  set('meta[name="description"]','content',m.description)
  set('meta[property="og:title"]','content',m.title)
