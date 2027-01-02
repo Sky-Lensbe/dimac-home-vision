@@ -68,7 +68,9 @@ function makePanel(choose) {
       h2 { font-size:17px; margin:0; letter-spacing:-.3px }
       h2::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px;
         border-radius:50%; background:#ed6c0d; vertical-align:2px }
-      p { margin:8px 0 14px } a { color:inherit; text-underline-offset:2px }
+      p { margin:8px 0 } a { color:inherit; text-underline-offset:3px }
+      .links { margin:12px 0; font-size:13px }
+      .choice { font-weight:700; font-size:13px }
       div { display:flex; gap:8px; flex-wrap:wrap }
       button { flex:1 1 98px; min-height:44px; cursor:pointer; padding:9px; font:inherit;
         font-weight:700; color:#fff; background:#1b222a; border:0; border-radius:9px }
@@ -77,10 +79,13 @@ function makePanel(choose) {
       @media print { :host { display:none } }
     </style>
     <section role="region" aria-labelledby="cookie-title">
-      <h2 id="cookie-title">Statistische cookies</h2>
-      <p>Mag DIMAC met Google Analytics meten welke pagina’s u bekijkt en hoe u de Quickscan gebruikt?
-      We delen geen ingevulde antwoorden. U kunt uw keuze altijd wijzigen via Cookiekeuze.
-      <a href="/cookies/">Cookiebeleid</a> · <a href="/privacy/">Privacy</a></p>
+      <h2 id="cookie-title">Cookies voor statistieken</h2>
+      <p>Met uw toestemming gebruikt DIMAC Google Analytics om de website te verbeteren.
+      We meten paginabezoeken, klikken op de belknop en stappen in de Quickscan.
+      Uw antwoorden gaan niet naar Google.</p>
+      <p>Ook als u weigert, werkt de hele site. U kunt uw toestemming altijd intrekken via <strong>Cookiekeuze</strong>.</p>
+      <p class="links"><a href="/cookies/">Cookiebeleid</a> · <a href="/privacy/">Privacyverklaring</a></p>
+      <p class="choice" hidden></p>
       <div><button type="button" value="no">Weigeren</button><button type="button" value="yes">Toestaan</button></div>
     </section>`;
   for (const button of root.querySelectorAll("button")) button.onclick = () => choose(button.value);
@@ -158,14 +163,23 @@ export function initAnalytics(id, production, firstUrl) {
     previous = current.url;
     lastStep = null;
   }
+  function showChoice() {
+    if (!panel) panel = makePanel(choose);
+    const status = panel.shadowRoot.querySelector(".choice");
+    const answer = read();
+    status.hidden = !answer;
+    status.textContent = answer === "yes" ? "U hebt statistische cookies toegestaan."
+      : answer === "no" ? "U hebt statistische cookies geweigerd." : "";
+    panel.hidden = false;
+  }
   // Controleer ook een ingetrokken keuze in een andere tab en na herstel uit de browsercache.
   function sync() {
     if (!check()) return;
     const answer = read();
     if (answer !== "yes") stop(enabled || started);
-    if (panel) panel.hidden = !!answer;
+    if (panel && answer) panel.hidden = true;
     if (!current) return;
-    if (!answer && !panel) panel = makePanel(choose);
+    if (!answer) showChoice();
     if (answer === "yes") {
       enabled = true;
       pageview();
@@ -200,8 +214,7 @@ export function initAnalytics(id, production, firstUrl) {
   }
   document.addEventListener("click", e => {
     if (e.target.closest?.("[data-analytics-settings]") && check()) {
-      if (!panel) panel = makePanel(choose);
-      panel.hidden = false;
+      showChoice();
       requestAnimationFrame(() => panel.shadowRoot.querySelector("button")?.focus());
     }
     if (e.target.closest?.('a[href^="tel:"]')) event("phone_click");
