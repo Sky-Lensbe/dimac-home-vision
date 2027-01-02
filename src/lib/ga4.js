@@ -79,9 +79,9 @@ function makePanel(choose) {
       @media print { :host { display:none } }
     </style>
     <section role="region" aria-labelledby="cookie-title">
-      <h2 id="cookie-title">Mag DIMAC uw bezoek meten met cookies van Google Analytics?</h2>
+      <h2 id="cookie-title">Mag DIMAC cookies gebruiken voor bezoekersstatistieken?</h2>
       <p>De site werkt ook als u weigert. Intrekken kan via ‘Cookiekeuze’.</p>
-      <p class="links"><a href="/cookies/">Cookiebeleid</a> · <a href="/privacy/">Privacyverklaring</a></p>
+      <p class="links"><a href="/cookies/#events">Cookiebeleid (1 partner)</a> · <a href="/privacy/">Privacyverklaring</a></p>
       <p class="choice" hidden></p>
       <div><button type="button" value="no">Weigeren</button><button type="button" value="yes">Toestaan</button></div>
     </section>`;

@@ -74,7 +74,9 @@ test("toestemming, routewissels, intrekken en uitsluiten zonder echte netwerkcal
   assert.equal(scripts.length,0);
   assert.equal(hosts.length,1);
   assert.equal(status.hidden,true);
-  assert.match(root.innerHTML, /Mag DIMAC uw bezoek meten met cookies van Google Analytics\?/);
+  assert.match(root.innerHTML, /Mag DIMAC cookies gebruiken voor bezoekersstatistieken\?/);
+  assert.doesNotMatch(root.innerHTML, /Google/i);
+  assert.ok(root.innerHTML.includes('href="/cookies/#events"'));
   assert.match(root.innerHTML, /Cookiebeleid/);
   assert.match(root.innerHTML, /Privacyverklaring/);
   assert.match(root.innerHTML, /Weigeren.*Toestaan/);
