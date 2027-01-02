@@ -65,7 +65,7 @@ function makePanel(choose) {
       :host([hidden]),:host([inert]) { display:none !important }
       section { padding:20px; background:white; border:1px solid #dfe1e4; border-radius:18px;
         max-height:72dvh; overflow:auto; box-shadow:0 10px 40px #10172235 }
-      h2 { font-size:17px; margin:0; letter-spacing:-.3px }
+      h2 { font-size:17px; line-height:1.35; margin:0; letter-spacing:-.3px; text-wrap:balance }
       h2::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px;
         border-radius:50%; background:#ed6c0d; vertical-align:2px }
       p { margin:8px 0 } a { color:inherit; text-underline-offset:3px }
@@ -79,11 +79,8 @@ function makePanel(choose) {
       @media print { :host { display:none } }
     </style>
     <section role="region" aria-labelledby="cookie-title">
-      <h2 id="cookie-title">Cookies voor statistieken</h2>
-      <p>Met uw toestemming gebruikt DIMAC Google Analytics om de website te verbeteren.
-      We meten paginabezoeken, klikken op de belknop en stappen in de Quickscan.
-      Uw antwoorden gaan niet naar Google.</p>
-      <p>Ook als u weigert, werkt de hele site. U kunt uw toestemming altijd intrekken via <strong>Cookiekeuze</strong>.</p>
+      <h2 id="cookie-title">Mag DIMAC uw bezoek meten met cookies van Google Analytics?</h2>
+      <p>De site werkt ook als u weigert. Intrekken kan via ‘Cookiekeuze’.</p>
       <p class="links"><a href="/cookies/">Cookiebeleid</a> · <a href="/privacy/">Privacyverklaring</a></p>
       <p class="choice" hidden></p>
       <div><button type="button" value="no">Weigeren</button><button type="button" value="yes">Toestaan</button></div>
